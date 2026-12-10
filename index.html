@@ -168,12 +168,13 @@
 
     #canvas-wrap {
       width: 100%;
-      height: 36dvh;
-      min-height: 220px;
-      max-height: 310px;
+      height: 37dvh;
+      min-height: 230px;
+      max-height: 320px;
       background: #0d0d0c;
       touch-action: none;
       position: relative;
+      overflow: hidden;
     }
 
     .vp-overlay-top {
@@ -183,6 +184,7 @@
       right: 10px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       pointer-events: none;
       z-index: 5;
     }
@@ -191,11 +193,23 @@
       background: rgba(20, 19, 17, 0.84);
       backdrop-filter: blur(6px);
       border: 1px solid var(--border);
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.68rem;
+      font-size: 0.69rem;
       font-weight: 700;
       color: #f28c5e;
+      pointer-events: auto;
+    }
+
+    .vp-pill.interactive {
+      cursor: pointer;
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .vp-pill.interactive.crawling {
+      background: rgba(204, 85, 34, 0.88);
+      color: #fff;
     }
 
     .vp-hint {
@@ -204,9 +218,9 @@
       left: 50%;
       transform: translateX(-50%);
       background: rgba(18, 18, 17, 0.72);
-      color: var(--muted);
+      color: #d6d0c4;
       font-size: 0.64rem;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       pointer-events: none;
       white-space: nowrap;
@@ -326,7 +340,7 @@
       margin-top: 1px;
     }
 
-    /* Compact Horizontal Customizer Dock (Keeps 3D Rig Visible!) */
+    /* Compact Horizontal Customizer Dock */
     .dock-wrap {
       padding: 10px 14px 0;
     }
@@ -344,7 +358,7 @@
       color: var(--muted);
       border-radius: 9px;
       padding: 7px 6px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -382,7 +396,7 @@
     }
 
     .dock-lbl {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--muted);
       font-weight: 700;
       text-transform: uppercase;
@@ -758,7 +772,7 @@
   <section id="onboarding-screen" class="onboarding-wrap" style="display:none;">
     <div class="hero-banner">
       <h1>Welcome to Your Garage</h1>
-      <p>Build a 3D model of your truck, SUV, or dirt bike, track service intervals, and plan your next mods—offline or synced with friends.</p>
+      <p>Build a 3D model of your truck, SUV, or dirt bike with real trail articulation, track service intervals, and plan your next mods.</p>
     </div>
 
     <div class="card">
@@ -778,7 +792,7 @@
         </div>
 
         <div class="full">
-          <label>Optional VIN / Model Lookup (Uses Internet)</label>
+          <label>Optional VIN Lookup (Uses Internet)</label>
           <div style="display:flex; gap:6px;">
             <input type="text" id="ob-vin" placeholder="17-char VIN (optional)" maxlength="17" />
             <button type="button" class="secondary" id="ob-lookup-btn" style="white-space:nowrap;">Auto-Fill</button>
@@ -808,12 +822,23 @@
         </div>
 
         <div>
+          <label>Trail Setting</label>
+          <select id="ob-env">
+            <option value="mountains">Alpine Mountain Pass</option>
+            <option value="desert">Moab Red Rock</option>
+            <option value="forest">Pine Forest Trail</option>
+            <option value="saltflats">Salt Flats</option>
+            <option value="shop">Shop / Garage Bay</option>
+          </select>
+        </div>
+
+        <div>
           <label>Current Odometer / Hrs</label>
           <input type="number" id="ob-odo" value="0" inputmode="numeric" />
         </div>
 
-        <div>
-          <label>Unit</label>
+        <div class="full">
+          <label>Tracking Unit</label>
           <select id="ob-unit">
             <option value="Miles">Miles</option>
             <option value="Hours">Hours</option>
@@ -821,13 +846,13 @@
         </div>
 
         <div class="full">
-          <button type="submit" class="primary">Park in Garage</button>
+          <button type="submit" class="primary">Hit the Trail</button>
         </div>
       </form>
     </div>
   </section>
 
-  <!-- MAIN APP PAGES (Shown once at least 1 rig exists) -->
+  <!-- MAIN APP PAGES -->
   <div id="main-app-shell">
 
     <!-- PAGE 1: PINNED 3D SHOWROOM CAROUSEL + COMPACT DOCK -->
@@ -836,9 +861,9 @@
         <div id="canvas-wrap">
           <div class="vp-overlay-top">
             <span class="vp-pill" id="vp-badge-left">SHOWROOM 1 / 1</span>
-            <span class="vp-pill" id="vp-badge-right">Active Rig</span>
+            <button class="vp-pill interactive crawling" id="crawl-toggle-btn">▶ Trail Crawl</button>
           </div>
-          <div class="vp-hint">Drag 3D model to orbit • Swipe bar below to switch rigs</div>
+          <div class="vp-hint">Drag 3D rig to orbit • Swipe bar below to switch rigs</div>
         </div>
 
         <div class="carousel-card" id="carousel-swipe-zone">
@@ -852,7 +877,7 @@
           </div>
 
           <div class="select-bar" id="select-rig-bar">
-            <span>Viewing showroom rig</span>
+            <span>Previewing showroom rig</span>
             <button class="icon-btn accent" id="confirm-select-rig">Select Active Rig</button>
           </div>
 
@@ -877,19 +902,29 @@
         </div>
       </div>
 
-      <!-- Compact Dock (Never scrolls the 3D rig off-screen!) -->
+      <!-- Compact Horizontal Customizer Dock -->
       <div class="dock-wrap">
         <div class="dock-tabs">
-          <button class="dock-tab active" data-dock="dock-paint">🎨 Paint</button>
+          <button class="dock-tab active" data-dock="dock-paint">🏔️ Scene</button>
           <button class="dock-tab" data-dock="dock-stance">🛞 Stance</button>
           <button class="dock-tab" data-dock="dock-armor">🛡️ Armor</button>
           <button class="dock-tab" data-dock="dock-specs">📋 Specs</button>
         </div>
 
-        <!-- Dock 1: Paint & Body Archetype -->
+        <!-- Dock 1: Environment, Paint & Body -->
         <div id="dock-paint" class="dock-panel active">
           <div class="dock-row">
-            <span class="dock-lbl">Body Color</span>
+            <span class="dock-lbl">Setting</span>
+            <select id="cfg-env" style="max-width: 215px; padding: 5px 8px; font-size: 0.78rem;">
+              <option value="mountains">Alpine Mountain Pass</option>
+              <option value="desert">Moab Red Rock</option>
+              <option value="forest">Pine Forest Trail</option>
+              <option value="saltflats">Salt Flats</option>
+              <option value="shop">Shop / Garage Bay</option>
+            </select>
+          </div>
+          <div class="dock-row">
+            <span class="dock-lbl">Paint</span>
             <div class="chip-wrap" id="cfg-paint">
               <button class="swatch" style="background:#b9471c" data-val="#b9471c" title="Burnt Orange"></button>
               <button class="swatch" style="background:#d9cdb8" data-val="#d9cdb8" title="Almond Beige"></button>
@@ -902,7 +937,7 @@
           </div>
           <div class="dock-row">
             <span class="dock-lbl">3D Body</span>
-            <select id="cfg-archetype" style="max-width: 210px; padding: 5px 8px; font-size: 0.78rem;">
+            <select id="cfg-archetype" style="max-width: 215px; padding: 5px 8px; font-size: 0.78rem;">
               <option value="suv_classic">Classic SUV (4Runner / Cruiser)</option>
               <option value="pickup_modern">Modern Pickup (Tundra / Tacoma)</option>
               <option value="pickup_classic">Classic Solid-Axle Pickup</option>
@@ -1224,11 +1259,21 @@
           </select>
         </div>
         <div>
+          <label>Trail Setting</label>
+          <select id="md-env">
+            <option value="mountains">Alpine Mountain Pass</option>
+            <option value="desert">Moab Red Rock</option>
+            <option value="forest">Pine Forest Trail</option>
+            <option value="saltflats">Salt Flats</option>
+            <option value="shop">Shop / Garage Bay</option>
+          </select>
+        </div>
+        <div>
           <label>Current Odometer / Hrs</label>
           <input type="number" id="md-odo" value="0" inputmode="numeric" />
         </div>
-        <div>
-          <label>Unit</label>
+        <div class="full">
+          <label>Tracking Unit</label>
           <select id="md-unit">
             <option value="Miles">Miles</option>
             <option value="Hours">Hours</option>
@@ -1241,18 +1286,19 @@
     </div>
   </div>
 
-  <!-- APP & 3D SHOWROOM ENGINE -->
+  <!-- APP & 3D TRAIL-CRAWL ENGINE -->
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    const DB_KEY = 'virtual_garage_showroom_v3';
+    const DB_KEY = 'virtual_garage_trail_v4';
 
     const PRESETS = {
       '4runner85': {
         name: '1985 Toyota 4Runner SR5',
         motor: '2.4L 22R-E • 4WD',
         arch: 'suv_classic',
+        env: 'mountains',
         color: '#b9471c',
         tire: 29,
         wheel: 'chrome',
@@ -1267,45 +1313,43 @@
         name: '1996 Toyota Land Cruiser FZJ80',
         motor: '4.5L 1FZ-FE • Full-Time 4WD',
         arch: 'suv_classic',
+        env: 'mountains',
         color: '#3e4a3d',
         tire: 33,
         wheel: 'chrome',
         unit: 'Miles',
         specs: 'Engine Oil: 7.8 qt 5W-30 / 10W-30\nFront/Rear Diff: 80W-90 GL-5 (2.8 qt F / 3.4 qt R)\nTransfer Case: 75W-90 (1.8 qt) • Coolant: 13.7 qt Toyota Red',
-        intervals: [
-          { id: 'int_oil', name: 'Engine Oil & Filter', every: 5000, last: 0 }
-        ]
+        intervals: [{ id: 'int_oil', name: 'Engine Oil & Filter', every: 5000, last: 0 }]
       },
       'tundra': {
         name: '2018 Toyota Tundra CrewMax',
         motor: '5.7L 3UR-FE V8 • 4WD',
         arch: 'pickup_modern',
+        env: 'desert',
         color: '#d9cdb8',
         tire: 33,
         wheel: 'black',
         unit: 'Miles',
         specs: 'Engine Oil: 7.9 qt 0W-20 Synthetic\nFront Diff: 75W-85 (2.2 qt) • Rear Diff: 75W-85 (3.9 qt)\nLug Nuts: 97 ft-lbs (Alloy) / 154 ft-lbs (Steel)',
-        intervals: [
-          { id: 'int_oil', name: '0W-20 Full Synthetic Oil & Filter', every: 5000, last: 0 }
-        ]
+        intervals: [{ id: 'int_oil', name: '0W-20 Full Synthetic Oil & Filter', every: 5000, last: 0 }]
       },
       'tacoma': {
         name: '2021 Toyota Tacoma TRD Off-Road',
         motor: '3.5L 2GR-FKS V6 • 4WD',
         arch: 'pickup_modern',
+        env: 'forest',
         color: '#2d4a6e',
         tire: 31,
         wheel: 'black',
         unit: 'Miles',
         specs: 'Engine Oil: 6.2 qt 0W-20 Synthetic\nFront Diff: 75W-85 (1.6 qt) • Rear Diff: 75W-85 (3.2 qt)\nLug Nuts: 83 ft-lbs',
-        intervals: [
-          { id: 'int_oil', name: '0W-20 Synthetic Oil & Filter', every: 5000, last: 0 }
-        ]
+        intervals: [{ id: 'int_oil', name: '0W-20 Synthetic Oil & Filter', every: 5000, last: 0 }]
       },
       'dirtbike': {
         name: 'Enduro / MX Dirt Bike',
         motor: '250cc–450cc • Chain Drive',
         arch: 'dirtbike',
+        env: 'desert',
         color: '#b9471c',
         tire: 21,
         wheel: 'black',
@@ -1320,25 +1364,20 @@
         name: 'Dual-Sport / ADV Bike',
         motor: '650cc Thumper / Twin',
         arch: 'dualsport',
+        env: 'mountains',
         color: '#2d4a6e',
         tire: 21,
         wheel: 'bronze',
         unit: 'Miles',
         specs: 'Engine Oil: 10W-40 JASO MA2\nTire Pressure: 28 PSI Street / 18 PSI Dirt\nChain Lube: Every 400 miles or after wet/dusty rides',
-        intervals: [
-          { id: 'int_oil', name: 'Engine Oil & Filter', every: 3000, last: 0 }
-        ]
+        intervals: [{ id: 'int_oil', name: 'Engine Oil & Filter', every: 3000, last: 0 }]
       }
     };
 
-    let db = JSON.parse(localStorage.getItem(DB_KEY)) || {
-      activeId: null,
-      rigs: []
-    };
-
+    let db = JSON.parse(localStorage.getItem(DB_KEY)) || { activeId: null, rigs: [] };
     let carouselIndex = 0;
     let previewPlanned = false;
-    const SPACING = 7.5; // 3D showroom spacing between vehicles
+    let isCrawling = true;
 
     function saveDB() {
       localStorage.setItem(DB_KEY, JSON.stringify(db));
@@ -1355,14 +1394,14 @@
       return db.rigs[carouselIndex];
     }
 
-    // --- THREE.JS 3D SHOWROOM ENGINE ---
+    // --- THREE.JS SCENE & ENVIRONMENTS ---
     const container = document.getElementById('canvas-wrap');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0d0d0c);
-    scene.fog = new THREE.Fog(0x0d0d0c, 12, 28);
+    scene.background = new THREE.Color(0x1b2430);
+    scene.fog = new THREE.FogExp2(0x1b2430, 0.022);
 
-    const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 100);
-    camera.position.set(4.4, 2.15, 4.6);
+    const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 140);
+    camera.position.set(4.6, 2.2, 4.9);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -1375,33 +1414,218 @@
     controls.dampingFactor = 0.08;
     controls.target.set(0, 0.85, 0);
     controls.minDistance = 2.4;
-    controls.maxDistance = 10.5;
-    controls.maxPolarAngle = Math.PI / 2 + 0.1;
+    controls.maxDistance = 11;
+    controls.maxPolarAngle = Math.PI / 2 - 0.02;
 
-    scene.add(new THREE.HemisphereLight(0xfff5e8, 0x2b2620, 1.25));
-    const keyLight = new THREE.DirectionalLight(0xfff0dd, 2.0);
-    keyLight.position.set(5, 9, 6);
-    keyLight.castShadow = true;
-    scene.add(keyLight);
+    const hemiLight = new THREE.HemisphereLight(0xdce8ff, 0x3b3328, 1.35);
+    scene.add(hemiLight);
 
-    const rimLight = new THREE.DirectionalLight(0x88aaff, 0.65);
-    rimLight.position.set(-6, 4, -5);
+    const sunLight = new THREE.DirectionalLight(0xfff1dc, 2.2);
+    sunLight.position.set(8, 14, 9);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    scene.add(sunLight);
+
+    const rimLight = new THREE.DirectionalLight(0x88b0ff, 0.65);
+    rimLight.position.set(-7, 5, -6);
     scene.add(rimLight);
 
-    // Showroom Floor & Grid
-    const grid = new THREE.GridHelper(60, 120, 0x3b362f, 0x201e1a);
-    scene.add(grid);
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(60, 60),
-      new THREE.MeshStandardMaterial({ color: 0x131210, roughness: 0.9 })
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.002;
-    floor.receiveShadow = true;
-    scene.add(floor);
+    // Environment & Trail Belt Groups
+    const envBackdropGroup = new THREE.Group();
+    const trailBeltGroup = new THREE.Group();
+    const rigHolder = new THREE.Group();
+    scene.add(envBackdropGroup);
+    scene.add(trailBeltGroup);
+    scene.add(rigHolder);
 
-    const showroomGroup = new THREE.Group();
-    scene.add(showroomGroup);
+    // Procedural Obstacle Field (Staggered rocks/ledges that scroll along Z)
+    const BELT_LEN = 36;
+    let trailObstacles = []; // { x, zBase, radius, height }
+    let scrollDistance = 0;
+    let activeEnvType = '';
+
+    function generateTrailObstacles(envType) {
+      trailObstacles = [];
+      if (envType === 'shop' || envType === 'saltflats') return;
+
+      // Deterministic staggered boulder / ledge pattern across left & right wheel tracks
+      const patterns = [
+        { x: -0.82, z: 4.0, r: 0.72, h: 0.18 },
+        { x:  0.84, z: 7.2, r: 0.78, h: 0.21 },
+        { x: -0.78, z: 10.8, r: 0.85, h: 0.24 },
+        { x:  0.80, z: 13.5, r: 0.68, h: 0.16 },
+        { x: -0.85, z: 17.4, r: 0.82, h: 0.22 },
+        { x:  0.82, z: 21.0, r: 0.90, h: 0.25 },
+        { x: -0.80, z: 24.8, r: 0.74, h: 0.19 },
+        { x:  0.78, z: 28.6, r: 0.84, h: 0.23 },
+        { x: -0.82, z: 32.2, r: 0.76, h: 0.17 }
+      ];
+      const scaleH = envType === 'desert' ? 1.15 : envType === 'mountains' ? 1.05 : 0.85;
+      patterns.forEach(p => {
+        trailObstacles.push({ x: p.x, zBase: p.z, r: p.r, h: p.h * scaleH });
+      });
+    }
+
+    // Sample terrain height under any wheel (x, z)
+    function sampleGroundHeight(wx, wz) {
+      let maxH = 0;
+      for (let i = 0; i < trailObstacles.length; i++) {
+        const ob = trailObstacles[i];
+        // Wrapped Z position in [-BELT_LEN/2, BELT_LEN/2]
+        let zCur = ((ob.zBase - scrollDistance) % BELT_LEN + BELT_LEN) % BELT_LEN - (BELT_LEN / 2);
+        const dx = wx - ob.x;
+        const dz = wz - zCur;
+        const distSq = dx * dx + dz * dz;
+        const rSq = ob.r * ob.r;
+        if (distSq < rSq) {
+          const t = 1 - (distSq / rSq);
+          const h = ob.h * t * t; // Smooth dome rock profile
+          if (h > maxH) maxH = h;
+        }
+      }
+      return maxH;
+    }
+
+    function buildEnvironment(envType) {
+      if (activeEnvType === envType && envBackdropGroup.children.length > 0) return;
+      activeEnvType = envType;
+
+      while (envBackdropGroup.children.length) envBackdropGroup.remove(envBackdropGroup.children[0]);
+      while (trailBeltGroup.children.length) trailBeltGroup.remove(trailBeltGroup.children[0]);
+
+      generateTrailObstacles(envType);
+
+      const themes = {
+        mountains: { sky: 0x1d2938, fog: 0x1d2938, ground: 0x3b352d, track: 0x4d4438, rock: 0x625d56, light: 0xfff3e0, hemiSky: 0xbfd8ff },
+        desert:    { sky: 0x362318, fog: 0x362318, ground: 0x7c4328, track: 0x945232, rock: 0xa65c38, light: 0xffdfb8, hemiSky: 0xffcfa3 },
+        forest:    { sky: 0x16221b, fog: 0x16221b, ground: 0x262b20, track: 0x383226, rock: 0x4c4e48, light: 0xe8f5dc, hemiSky: 0x9ec4a3 },
+        saltflats: { sky: 0x232d3b, fog: 0x232d3b, ground: 0xc9ccd1, track: 0xd8dce0, rock: 0x737880, light: 0xffffff, hemiSky: 0xdbe8ff },
+        shop:      { sky: 0x121211, fog: 0x121211, ground: 0x1c1b19, track: 0x252320, rock: 0x33302b, light: 0xfff0dd, hemiSky: 0x99958c }
+      };
+      const t = themes[envType] || themes.mountains;
+
+      scene.background.setHex(t.sky);
+      scene.fog.color.setHex(t.fog);
+      sunLight.color.setHex(t.light);
+      hemiLight.color.setHex(t.hemiSky);
+
+      // Base Ground Plane
+      const groundMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(140, 140),
+        new THREE.MeshStandardMaterial({ color: t.ground, roughness: 0.94 })
+      );
+      groundMesh.rotation.x = -Math.PI / 2;
+      groundMesh.position.y = -0.005;
+      groundMesh.receiveShadow = true;
+      envBackdropGroup.add(groundMesh);
+
+      // Two-Track Trail Ribbon (except in shop)
+      if (envType !== 'shop') {
+        const trackMat = new THREE.MeshStandardMaterial({ color: t.track, roughness: 0.92 });
+        [-0.82, 0.82].forEach(xTrack => {
+          const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 90), trackMat);
+          strip.rotation.x = -Math.PI / 2;
+          strip.position.set(xTrack, 0.001, 0);
+          strip.receiveShadow = true;
+          envBackdropGroup.add(strip);
+        });
+      } else {
+        const grid = new THREE.GridHelper(24, 48, 0x474239, 0x292622);
+        envBackdropGroup.add(grid);
+      }
+
+      // Distant Horizon Geometry (Mountains, Mesas, or Ridges)
+      if (envType === 'mountains' || envType === 'forest' || envType === 'saltflats') {
+        const peakMat = new THREE.MeshStandardMaterial({ color: 0x484d54, roughness: 0.85 });
+        const snowMat = new THREE.MeshStandardMaterial({ color: 0xe6ecf2, roughness: 0.6 });
+        const count = 18;
+        for (let i = 0; i < count; i++) {
+          const angle = (i / count) * Math.PI * 2;
+          const dist = envType === 'saltflats' ? 52 : 38 + (i % 3) * 6;
+          const h = envType === 'saltflats' ? 5 + (i % 4) * 2 : 13 + (i % 5) * 3.5;
+          const r = 9 + (i % 4) * 2.5;
+          const mGroup = new THREE.Group();
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), peakMat);
+          cone.position.y = h / 2 - 0.5;
+          mGroup.add(cone);
+
+          if (envType === 'mountains' && h > 14) {
+            const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.38, h * 0.38, 6), snowMat);
+            cap.position.y = h * 0.81 - 0.5;
+            mGroup.add(cap);
+          }
+          mGroup.position.set(Math.cos(angle) * dist, 0, Math.sin(angle) * dist);
+          mGroup.rotation.y = i * 0.7;
+          envBackdropGroup.add(mGroup);
+        }
+      } else if (envType === 'desert') {
+        const mesaMat = new THREE.MeshStandardMaterial({ color: 0x8f4324, roughness: 0.88 });
+        const capMat = new THREE.MeshStandardMaterial({ color: 0xb55a34, roughness: 0.82 });
+        for (let i = 0; i < 12; i++) {
+          const angle = (i / 12) * Math.PI * 2;
+          const dist = 36 + (i % 3) * 7;
+          const h = 7 + (i % 4) * 2.5;
+          const rTop = 4.5 + (i % 3) * 1.5;
+          const mesa = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rTop * 1.65, h, 7), mesaMat);
+          mesa.position.set(Math.cos(angle) * dist, h / 2 - 0.2, Math.sin(angle) * dist);
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(rTop * 1.02, rTop * 1.02, 1.1, 7), capMat);
+          cap.position.set(mesa.position.x, h - 0.6, mesa.position.z);
+          envBackdropGroup.add(mesa, cap);
+        }
+      }
+
+      // Scrolling Trail Obstacles (Rocks/Ledges) + Perimeter Trees/Boulders
+      const rockMat = new THREE.MeshStandardMaterial({ color: t.rock, roughness: 0.88 });
+      trailObstacles.forEach(ob => {
+        const rGeo = new THREE.DodecahedronGeometry(ob.r, 1);
+        rGeo.scale(1, ob.h / ob.r, 1);
+        const rockMesh = new THREE.Mesh(rGeo, rockMat);
+        rockMesh.castShadow = true;
+        rockMesh.receiveShadow = true;
+        rockMesh.userData = { x: ob.x, zBase: ob.zBase };
+        trailBeltGroup.add(rockMesh);
+      });
+
+      // Perimeter Pine Trees / Desert Boulders along the scrolling belt
+      if (envType === 'mountains' || envType === 'forest') {
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3d2b1f, roughness: 0.9 });
+        const pineMat = new THREE.MeshStandardMaterial({ color: envType === 'forest' ? 0x1e3b24 : 0x26422c, roughness: 0.85 });
+        const treeSpots = [
+          { x: -4.2, z: 2 }, { x: 4.5, z: 5 }, { x: -5.4, z: 9 }, { x: 4.0, z: 12 },
+          { x: -3.8, z: 16 }, { x: 5.2, z: 19 }, { x: -4.8, z: 23 }, { x: 4.3, z: 27 },
+          { x: -5.0, z: 31 }, { x: 4.7, z: 34 }
+        ];
+        treeSpots.forEach((sp, idx) => {
+          const tg = new THREE.Group();
+          const sc = 0.85 + (idx % 3) * 0.25;
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * sc, 0.2 * sc, 1.2 * sc, 7), trunkMat);
+          trunk.position.y = 0.6 * sc;
+          tg.add(trunk);
+          [1.4, 2.2, 2.9].forEach((py, tier) => {
+            const cone = new THREE.Mesh(new THREE.ConeGeometry((1.15 - tier * 0.28) * sc, 1.4 * sc, 7), pineMat);
+            cone.position.y = py * sc;
+            cone.castShadow = true;
+            tg.add(cone);
+          });
+          tg.userData = { x: sp.x, zBase: sp.z };
+          trailBeltGroup.add(tg);
+        });
+      } else if (envType === 'desert') {
+        const sideSpots = [
+          { x: -3.8, z: 3 }, { x: 4.2, z: 8 }, { x: -4.6, z: 14 }, { x: 3.9, z: 20 }, { x: -4.1, z: 26 }, { x: 4.5, z: 32 }
+        ];
+        sideSpots.forEach((sp, idx) => {
+          const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7 + (idx % 3) * 0.3, 0), rockMat);
+          b.position.y = 0.35;
+          b.castShadow = true;
+          b.userData = { x: sp.x, zBase: sp.z };
+          trailBeltGroup.add(b);
+        });
+      }
+    }
+
+    // --- ARTICULATED RIG BUILDER ---
+    let activeAnimRig = null; // Holds references to axles, wheels, sprung body for real-time articulation
 
     function makeBox(w, h, d, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -1430,18 +1654,18 @@
       return cfg;
     }
 
-    function buildSingleRigMesh(rig) {
-      const root = new THREE.Group();
-      const cfg = getEffectiveConfig(rig);
+    function buildCenteredRig() {
+      while (rigHolder.children.length) rigHolder.remove(rigHolder.children[0]);
+      activeAnimRig = null;
 
-      // Showroom Pedestal Ring
-      const padRing = new THREE.Mesh(
-        new THREE.RingGeometry(2.15, 2.25, 48),
-        new THREE.MeshBasicMaterial({ color: 0x3b352c, side: THREE.DoubleSide })
-      );
-      padRing.rotation.x = -Math.PI / 2;
-      padRing.position.y = 0.002;
-      root.add(padRing);
+      const rig = getShowroomRig();
+      if (!rig) return;
+
+      const cfg = getEffectiveConfig(rig);
+      buildEnvironment(cfg.env || 'mountains');
+
+      const root = new THREE.Group();
+      rigHolder.add(root);
 
       const paintMat = new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.32, metalness: 0.25 });
       const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf0a848, roughness: 0.45 });
@@ -1457,52 +1681,44 @@
 
       if (isBike) {
         const liftOffset = cfg.lift * 0.025;
-        const bikeBody = new THREE.Group();
-        bikeBody.position.y = liftOffset;
-        root.add(bikeBody);
+        const bikeChassis = new THREE.Group();
+        root.add(bikeChassis);
 
         // Trellis Frame & Finned Engine Block
-        bikeBody.add(makeBox(0.24, 0.44, 0.72, axleMat, 0, 0.72, 0, 0.15));
-        bikeBody.add(makeBox(0.32, 0.34, 0.44, new THREE.MeshStandardMaterial({ color: 0x82868a, metalness: 0.7, roughness: 0.35 }), 0, 0.56, 0.05));
-        bikeBody.add(makeBox(0.18, 0.24, 0.22, trimMat, 0, 0.68, 0.18, -0.25)); // Cylinder head
+        bikeChassis.add(makeBox(0.24, 0.44, 0.72, axleMat, 0, 0.72, 0, 0.15));
+        bikeChassis.add(makeBox(0.32, 0.34, 0.44, new THREE.MeshStandardMaterial({ color: 0x82868a, metalness: 0.7, roughness: 0.35 }), 0, 0.56, 0.05));
+        bikeChassis.add(makeBox(0.18, 0.24, 0.22, trimMat, 0, 0.68, 0.18, -0.25));
 
-        // Sculpted Tank & Radiator Shrouds
         const tankW = cfg.archetype === 'dualsport' ? 0.46 : 0.34;
         const tankH = cfg.archetype === 'dualsport' ? 0.34 : 0.25;
-        bikeBody.add(makeBox(tankW, tankH, 0.56, paintMat, 0, 0.96, 0.26, -0.18));
-        bikeBody.add(makeBox(tankW + 0.08, 0.28, 0.34, paintMat, 0, 0.84, 0.42, -0.22)); // Shrouds
+        bikeChassis.add(makeBox(tankW, tankH, 0.56, paintMat, 0, 0.96, 0.26, -0.18));
+        bikeChassis.add(makeBox(tankW + 0.08, 0.28, 0.34, paintMat, 0, 0.84, 0.42, -0.22));
+        bikeChassis.add(makeBox(0.23, 0.11, 0.78, trimMat, 0, 0.93, -0.34, 0.08));
+        bikeChassis.add(makeBox(0.22, 0.05, 0.58, paintMat, 0, 0.94, -0.82, 0.24));
+        bikeChassis.add(makeBox(0.30, 0.20, 0.46, new THREE.MeshStandardMaterial({ color: 0xf2f0eb }), 0, 0.82, -0.52));
 
-        // Gripper Seat
-        bikeBody.add(makeBox(0.23, 0.11, 0.78, trimMat, 0, 0.93, -0.34, 0.08));
+        // Exhaust
+        bikeChassis.add(makeBox(0.08, 0.08, 0.52, wheelMat, 0.19, 0.54, 0.02, 0.1));
+        bikeChassis.add(makeBox(0.11, 0.13, 0.62, wheelMat, 0.20, 0.85, -0.55, 0.18));
 
-        // Rear Fender & Side Number Plates
-        bikeBody.add(makeBox(0.22, 0.05, 0.58, paintMat, 0, 0.94, -0.82, 0.24));
-        bikeBody.add(makeBox(0.30, 0.20, 0.46, new THREE.MeshStandardMaterial({ color: 0xf2f0eb }), 0, 0.82, -0.52));
-
-        // Exhaust Header & Muffler
-        bikeBody.add(makeBox(0.08, 0.08, 0.52, wheelMat, 0.19, 0.54, 0.02, 0.1));
-        bikeBody.add(makeBox(0.11, 0.13, 0.62, wheelMat, 0.20, 0.85, -0.55, 0.18));
-
-        // High Fender, Inverted Gold Forks & Handlebars
-        bikeBody.add(makeBox(0.18, 0.05, 0.52, paintMat, 0, 0.96, 0.78, -0.12));
+        // Fender, Forks, Bars
+        bikeChassis.add(makeBox(0.18, 0.05, 0.52, paintMat, 0, 0.96, 0.78, -0.12));
         const forkMat = new THREE.MeshStandardMaterial({ color: 0xc99b3b, metalness: 0.78, roughness: 0.24 });
-        bikeBody.add(makeBox(0.06, 0.94 + liftOffset, 0.06, forkMat, -0.11, 0.78, 0.68, -0.38));
-        bikeBody.add(makeBox(0.06, 0.94 + liftOffset, 0.06, forkMat,  0.11, 0.78, 0.68, -0.38));
-        bikeBody.add(makeBox(0.78, 0.04, 0.04, wheelMat, 0, 1.24, 0.48));
-
-        // Swingarm & Rear Monoshock
-        root.add(makeBox(0.22, 0.08, 0.68, wheelMat, 0, 0.46, -0.46, -0.12));
-        root.add(makeBox(0.09, 0.34, 0.09, shockMat, 0, 0.68, -0.32, -0.35));
+        bikeChassis.add(makeBox(0.06, 0.94 + liftOffset, 0.06, forkMat, -0.11, 0.78, 0.68, -0.38));
+        bikeChassis.add(makeBox(0.06, 0.94 + liftOffset, 0.06, forkMat,  0.11, 0.78, 0.68, -0.38));
+        bikeChassis.add(makeBox(0.78, 0.04, 0.04, wheelMat, 0, 1.24, 0.48));
+        bikeChassis.add(makeBox(0.22, 0.08, 0.68, wheelMat, 0, 0.46, -0.46, -0.12));
+        bikeChassis.add(makeBox(0.09, 0.34, 0.09, shockMat, 0, 0.68, -0.32, -0.35));
 
         if (cfg.addons.handguards) {
-          bikeBody.add(makeBox(0.16, 0.11, 0.14, paintMat, -0.38, 1.23, 0.53));
-          bikeBody.add(makeBox(0.16, 0.11, 0.14, paintMat,  0.38, 1.23, 0.53));
+          bikeChassis.add(makeBox(0.16, 0.11, 0.14, paintMat, -0.38, 1.23, 0.53));
+          bikeChassis.add(makeBox(0.16, 0.11, 0.14, paintMat,  0.38, 1.23, 0.53));
         }
         if (cfg.addons.skidPlate) {
-          bikeBody.add(makeBox(0.30, 0.06, 0.48, wheelMat, 0, 0.39, 0.08));
+          bikeChassis.add(makeBox(0.30, 0.06, 0.48, wheelMat, 0, 0.39, 0.08));
         }
         if (cfg.addons.rallyScreen || cfg.archetype === 'dualsport') {
-          bikeBody.add(makeBox(0.26, 0.34, 0.05, glassMat, 0, 1.28, 0.64, -0.35));
+          bikeChassis.add(makeBox(0.26, 0.34, 0.05, glassMat, 0, 1.28, 0.64, -0.35));
         }
 
         function makeBikeWheel(radius, width) {
@@ -1510,17 +1726,20 @@
           const tGeo = new THREE.TorusGeometry(radius - 0.05, width, 12, 28);
           tGeo.rotateY(Math.PI / 2);
           wg.add(new THREE.Mesh(tGeo, rubberMat));
+          // Knobby lugs for visible wheel spin
+          for (let i = 0; i < 14; i++) {
+            const a = (i / 14) * Math.PI * 2;
+            const knob = new THREE.Mesh(new THREE.BoxGeometry(width * 1.6, 0.04, 0.05), rubberMat);
+            knob.position.set(0, Math.cos(a) * radius, Math.sin(a) * radius);
+            knob.rotation.x = -a;
+            wg.add(knob);
+          }
           const rGeo = new THREE.CylinderGeometry(radius - 0.09, radius - 0.09, 0.05, 22);
           rGeo.rotateZ(Math.PI / 2);
           wg.add(new THREE.Mesh(rGeo, wheelMat));
-          // Brake rotor
-          const dGeo = new THREE.CylinderGeometry(radius * 0.55, radius * 0.55, 0.02, 18);
-          dGeo.rotateZ(Math.PI / 2);
-          const disc = new THREE.Mesh(dGeo, new THREE.MeshStandardMaterial({ color: 0xb0b5ba, metalness: 0.85 }));
-          disc.position.x = -0.05;
-          wg.add(disc);
           return wg;
         }
+
         const fWheel = makeBikeWheel(0.37, 0.055);
         fWheel.position.set(0, 0.37, 0.86);
         root.add(fWheel);
@@ -1529,33 +1748,43 @@
         rWheel.position.set(0, 0.34, -0.78);
         root.add(rWheel);
 
+        activeAnimRig = {
+          isBike: true,
+          baseSprungY: liftOffset,
+          chassis: bikeChassis,
+          fWheel,
+          rWheel,
+          fRadius: 0.37,
+          rRadius: 0.34,
+          smoothY: liftOffset,
+          smoothPitch: 0
+        };
+
       } else {
-        // --- DETAILED TRUCK & SUV ARCHETYPES ---
+        // --- ARTICULATED SOLID-AXLE TRUCK / SUV ---
         const isModern = cfg.archetype === 'pickup_modern';
         const bodyLen = isModern ? 4.45 : 3.95;
         const bodyW = isModern ? 1.78 : 1.62;
         const wheelZ = isModern ? [1.50, -1.42] : [1.32, -1.25];
+        const trackHalfW = bodyW / 2 + 0.04;
 
         const tireScale = cfg.tire / 29;
         const baseR = 0.42;
         const newR = baseR * tireScale;
         const liftMeters = cfg.lift * 0.032;
-        const sprungY = (newR - baseR) + liftMeters;
+        const baseSprungY = (newR - baseR) + liftMeters;
 
         const sprung = new THREE.Group();
-        sprung.position.y = sprungY;
-        const unsprung = new THREE.Group();
-        unsprung.position.y = newR;
+        sprung.position.y = baseSprungY;
         root.add(sprung);
-        root.add(unsprung);
 
-        // Boxed Frame Rails & Crossmembers
+        // Frame Rails & Crossmembers
         sprung.add(makeBox(0.11, 0.13, bodyLen - 0.1, axleMat, -0.44, 0.55, 0));
         sprung.add(makeBox(0.11, 0.13, bodyLen - 0.1, axleMat,  0.44, 0.55, 0));
         sprung.add(makeBox(0.95, 0.09, 0.12, axleMat, 0, 0.55, 0.4));
         sprung.add(makeBox(0.95, 0.09, 0.12, axleMat, 0, 0.55, -0.6));
 
-        // Lower Body Tub + Rocker Trim
+        // Body Tub + Rocker Trim
         sprung.add(makeBox(bodyW, isModern ? 0.56 : 0.48, bodyLen, paintMat, 0, isModern ? 0.88 : 0.84, 0));
         sprung.add(makeBox(bodyW + 0.02, 0.07, bodyLen - 0.2, trimMat, 0, 0.63, 0));
 
@@ -1563,16 +1792,16 @@
           sprung.add(makeBox(bodyW + 0.015, 0.055, bodyLen - 0.25, stripeMat, 0, 0.98, -0.05));
         }
 
-        // Sculpted Hood & Cowl
+        // Hood & Cowl
         const hoodZ = isModern ? 1.54 : 1.32;
         sprung.add(makeBox(bodyW - 0.04, 0.14, 1.32, paintMat, 0, isModern ? 1.20 : 1.11, hoodZ, 0.04));
-        sprung.add(makeBox(bodyW * 0.52, 0.04, 1.05, paintMat, 0, isModern ? 1.27 : 1.17, hoodZ - 0.05, 0.04)); // Hood bulge
+        sprung.add(makeBox(bodyW * 0.52, 0.04, 1.05, paintMat, 0, isModern ? 1.27 : 1.17, hoodZ - 0.05, 0.04));
 
-        // Recessed Grille, Headlights & Amber Turn Signals
+        // Grille, Headlights & Turn Signals
         sprung.add(makeBox(bodyW - 0.08, isModern ? 0.44 : 0.34, 0.08, trimMat, 0, isModern ? 0.98 : 0.92, bodyLen / 2 + 0.01));
         sprung.add(makeBox(0.58, 0.12, 0.09, wheelMat, 0, isModern ? 1.02 : 0.94, bodyLen / 2 + 0.015));
-        const lightMat = new THREE.MeshStandardMaterial({ color: 0xfff8e6, emissive: 0xffeed0, emissiveIntensity: 0.45 });
-        const amberMat = new THREE.MeshStandardMaterial({ color: 0xff8c1a, emissive: 0xff6600, emissiveIntensity: 0.35 });
+        const lightMat = new THREE.MeshStandardMaterial({ color: 0xfff8e6, emissive: 0xffeed0, emissiveIntensity: 0.5 });
+        const amberMat = new THREE.MeshStandardMaterial({ color: 0xff8c1a, emissive: 0xff6600, emissiveIntensity: 0.4 });
         sprung.add(makeBox(0.28, 0.18, 0.09, lightMat, -(bodyW * 0.34), isModern ? 1.02 : 0.94, bodyLen / 2 + 0.015));
         sprung.add(makeBox(0.28, 0.18, 0.09, lightMat,  (bodyW * 0.34), isModern ? 1.02 : 0.94, bodyLen / 2 + 0.015));
         sprung.add(makeBox(0.11, 0.14, 0.09, amberMat, -(bodyW * 0.45), isModern ? 1.02 : 0.94, bodyLen / 2 + 0.015));
@@ -1588,10 +1817,6 @@
         sprung.add(makeBox(bodyW - 0.12, 0.62, 0.15, paintMat, 0, roofY - 0.29, cabZ - cabLen / 2, isModern ? 0 : 0.16));
         sprung.add(makeBox(bodyW - 0.14, 0.46, cabLen - 0.24, glassMat, 0, roofY - 0.30, cabZ + 0.03));
 
-        // Door Handles
-        sprung.add(makeBox(0.05, 0.04, 0.14, trimMat, -(bodyW / 2 + 0.01), 1.02, cabZ - 0.15));
-        sprung.add(makeBox(0.05, 0.04, 0.14, trimMat,  (bodyW / 2 + 0.01), 1.02, cabZ - 0.15));
-
         // SUV Shell vs Pickup Bed
         if (cfg.archetype === 'suv_classic') {
           sprung.add(makeBox(1.32, 0.06, 0.06, trimMat, 0, 1.60, -1.15));
@@ -1606,7 +1831,7 @@
           sprung.add(makeBox(bodyW - 0.24, 0.36, 1.45, trimMat, 0, isModern ? 1.02 : 0.92, -(bodyLen / 2 - 0.82)));
         }
 
-        // Bumpers & Winch Option
+        // Bumpers & Add-ons
         if (cfg.addons.winchBumper) {
           sprung.add(makeBox(bodyW + 0.14, 0.22, 0.26, trimMat, 0, 0.68, bodyLen / 2 + 0.12));
           sprung.add(makeBox(0.46, 0.18, 0.22, wheelMat, 0, 0.82, bodyLen / 2 + 0.14));
@@ -1616,7 +1841,6 @@
         }
         sprung.add(makeBox(bodyW + 0.10, 0.14, 0.16, wheelMat, 0, 0.64, -(bodyLen / 2 + 0.08)));
 
-        // Optional Snorkel, Roof Rack, Rock Sliders
         if (cfg.addons.snorkel) {
           sprung.add(makeBox(0.09, 0.68, 0.11, trimMat, bodyW / 2 + 0.04, 1.34, cabZ + cabLen / 2 + 0.05));
           sprung.add(makeBox(0.11, 0.14, 0.18, trimMat, bodyW / 2 + 0.04, 1.70, cabZ + cabLen / 2 + 0.02));
@@ -1638,16 +1862,7 @@
         sprung.add(makeBox(0.18, 0.14, 0.08, trimMat, -(bodyW / 2 + 0.08), roofY - 0.44, cabZ + cabLen / 2 - 0.1));
         sprung.add(makeBox(0.18, 0.14, 0.08, trimMat,  (bodyW / 2 + 0.08), roofY - 0.44, cabZ + cabLen / 2 - 0.1));
 
-        // Axles, Leaf Packs & Red Shocks
-        wheelZ.forEach(zPos => {
-          unsprung.add(makeBox(bodyW, 0.11, 0.11, axleMat, 0, 0, zPos));
-          unsprung.add(makeBox(0.24, 0.22, 0.24, axleMat, 0.12, 0, zPos));
-          [-0.44, 0.44].forEach(xLeaf => {
-            unsprung.add(makeBox(0.08, 0.06, 0.95, axleMat, xLeaf, 0.08, zPos)); // Leaf pack
-            unsprung.add(makeBox(0.07, 0.42 + liftMeters, 0.07, shockMat, xLeaf * 0.82, 0.24 + liftMeters * 0.5, zPos - 0.1, 0.22)); // Shock
-          });
-        });
-
+        // Independent Articulating Front & Rear Solid Axles
         function createTruckWheel() {
           const wg = new THREE.Group();
           const tGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.29, 28);
@@ -1669,13 +1884,28 @@
           return wg;
         }
 
-        wheelZ.forEach(zPos => {
-          [-(bodyW / 2 + 0.04), (bodyW / 2 + 0.04)].forEach(xPos => {
-            const w = createTruckWheel();
-            w.position.set(xPos, 0, zPos);
-            unsprung.add(w);
+        function buildSolidAxleAssembly(zPos, diffOffsetX) {
+          const axleGroup = new THREE.Group();
+          axleGroup.position.set(0, newR, zPos);
+          axleGroup.add(makeBox(bodyW, 0.11, 0.11, axleMat, 0, 0, 0));
+          axleGroup.add(makeBox(0.24, 0.22, 0.24, axleMat, diffOffsetX, 0, 0));
+          [-0.44, 0.44].forEach(xLeaf => {
+            axleGroup.add(makeBox(0.08, 0.06, 0.95, axleMat, xLeaf, 0.08, 0));
+            axleGroup.add(makeBox(0.07, 0.42 + liftMeters, 0.07, shockMat, xLeaf * 0.82, 0.24 + liftMeters * 0.5, -0.1, 0.22));
           });
-        });
+
+          const leftWheel = createTruckWheel();
+          leftWheel.position.set(-trackHalfW, 0, 0);
+          const rightWheel = createTruckWheel();
+          rightWheel.position.set(trackHalfW, 0, 0);
+
+          axleGroup.add(leftWheel, rightWheel);
+          root.add(axleGroup);
+          return { axleGroup, leftWheel, rightWheel, zPos };
+        }
+
+        const frontAxle = buildSolidAxleAssembly(wheelZ[0], 0.18);
+        const rearAxle = buildSolidAxleAssembly(wheelZ[1], 0);
 
         if (cfg.archetype === 'suv_classic') {
           const spare = createTruckWheel();
@@ -1684,31 +1914,19 @@
           spare.position.set(0.24, 0.98, -(bodyLen / 2 + 0.16));
           sprung.add(spare);
         }
-      }
 
-      return root;
-    }
-
-    function rebuildShowroom() {
-      while (showroomGroup.children.length) showroomGroup.remove(showroomGroup.children[0]);
-      db.rigs.forEach((rig, idx) => {
-        const mesh = buildSingleRigMesh(rig);
-        mesh.position.x = idx * SPACING;
-        showroomGroup.add(mesh);
-      });
-    }
-
-    // Smooth Camera Glide to Centered Showroom Rig
-    let targetCenterX = 0;
-    let currentCenterX = 0;
-
-    function syncCameraToCarousel(instant = false) {
-      targetCenterX = carouselIndex * SPACING;
-      if (instant) {
-        const dx = targetCenterX - currentCenterX;
-        currentCenterX = targetCenterX;
-        controls.target.x += dx;
-        camera.position.x += dx;
+        activeAnimRig = {
+          isBike: false,
+          sprung,
+          baseSprungY,
+          tireRadius: newR,
+          trackHalfW,
+          frontAxle,
+          rearAxle,
+          smoothY: baseSprungY,
+          smoothPitch: 0,
+          smoothRoll: 0
+        };
       }
     }
 
@@ -1720,18 +1938,90 @@
     }
     window.addEventListener('resize', resizeRenderer);
 
-    function animate() {
+    // --- REAL-TIME ANIMATION & SUSPENSION ARTICULATION LOOP ---
+    let lastTime = performance.now();
+
+    function animate(now) {
       requestAnimationFrame(animate);
-      if (Math.abs(targetCenterX - currentCenterX) > 0.001) {
-        const step = (targetCenterX - currentCenterX) * 0.14;
-        currentCenterX += step;
-        controls.target.x += step;
-        camera.position.x += step;
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const crawlSpeed = (isCrawling && activeEnvType !== 'shop') ? 1.35 : 0; // Meters per second
+      scrollDistance += crawlSpeed * dt;
+
+      // Update scrolling trail obstacles & trees
+      trailBeltGroup.children.forEach(obj => {
+        const ud = obj.userData;
+        if (!ud) return;
+        const zCur = ((ud.zBase - scrollDistance) % BELT_LEN + BELT_LEN) % BELT_LEN - (BELT_LEN / 2);
+        obj.position.set(ud.x, obj.position.y, zCur);
+      });
+
+      // Update Rig Suspension Articulation & Wheel Spin
+      if (activeAnimRig) {
+        if (activeAnimRig.isBike) {
+          const r = activeAnimRig;
+          r.fWheel.rotation.x += (crawlSpeed / r.fRadius) * dt;
+          r.rWheel.rotation.x += (crawlSpeed / r.rRadius) * dt;
+
+          const hF = sampleGroundHeight(0, 0.86);
+          const hR = sampleGroundHeight(0, -0.78);
+          r.fWheel.position.y = r.fRadius + hF;
+          r.rWheel.position.y = r.rRadius + hR;
+
+          const targetY = r.baseSprungY + (hF + hR) * 0.35;
+          const targetPitch = -Math.atan2(hF - hR, 1.64) * 0.75;
+          r.smoothY += (targetY - r.smoothY) * 0.16;
+          r.smoothPitch += (targetPitch - r.smoothPitch) * 0.16;
+
+          r.chassis.position.y = r.smoothY;
+          r.chassis.rotation.x = r.smoothPitch;
+        } else {
+          const r = activeAnimRig;
+          const spinDelta = (crawlSpeed / r.tireRadius) * dt;
+          r.frontAxle.leftWheel.rotation.x += spinDelta;
+          r.frontAxle.rightWheel.rotation.x += spinDelta;
+          r.rearAxle.leftWheel.rotation.x += spinDelta;
+          r.rearAxle.rightWheel.rotation.x += spinDelta;
+
+          // Sample exact terrain height under each of the 4 tires
+          const hFL = sampleGroundHeight(-r.trackHalfW, r.frontAxle.zPos);
+          const hFR = sampleGroundHeight( r.trackHalfW, r.frontAxle.zPos);
+          const hRL = sampleGroundHeight(-r.trackHalfW, r.rearAxle.zPos);
+          const hRR = sampleGroundHeight( r.trackHalfW, r.rearAxle.zPos);
+
+          // Solid front & rear axles tilt independently to keep tires planted!
+          const frontCenterH = (hFL + hFR) * 0.5;
+          const frontTiltZ = Math.atan2(hFR - hFL, r.trackHalfW * 2);
+          r.frontAxle.axleGroup.position.y = r.tireRadius + frontCenterH;
+          r.frontAxle.axleGroup.rotation.z = frontTiltZ;
+
+          const rearCenterH = (hRL + hRR) * 0.5;
+          const rearTiltZ = Math.atan2(hRR - hRL, r.trackHalfW * 2);
+          r.rearAxle.axleGroup.position.y = r.tireRadius + rearCenterH;
+          r.rearAxle.axleGroup.rotation.z = rearTiltZ;
+
+          // Sprung chassis averages wheel heights with soft suspension damping
+          const avgH = (hFL + hFR + hRL + hRR) * 0.25;
+          const targetY = r.baseSprungY + avgH * 0.72;
+          const wheelbase = r.frontAxle.zPos - r.rearAxle.zPos;
+          const targetPitch = -Math.atan2(frontCenterH - rearCenterH, wheelbase) * 0.65;
+          const targetRoll = ((frontTiltZ + rearTiltZ) * 0.5) * 0.55;
+
+          r.smoothY += (targetY - r.smoothY) * 0.14;
+          r.smoothPitch += (targetPitch - r.smoothPitch) * 0.14;
+          r.smoothRoll += (targetRoll - r.smoothRoll) * 0.14;
+
+          r.sprung.position.y = r.smoothY;
+          r.sprung.rotation.x = r.smoothPitch;
+          r.sprung.rotation.z = r.smoothRoll;
+        }
       }
+
       controls.update();
       renderer.render(scene, camera);
     }
-    animate();
+    requestAnimationFrame(animate);
 
     // --- PRESET & VIN LOOKUP HELPERS ---
     function applyPresetToFields(presetKey, prefix) {
@@ -1740,6 +2030,7 @@
       document.getElementById(`${prefix}-name`).value = p.name;
       document.getElementById(`${prefix}-motor`).value = p.motor;
       document.getElementById(`${prefix}-arch`).value = p.arch;
+      document.getElementById(`${prefix}-env`).value = p.env;
       document.getElementById(`${prefix}-unit`).value = p.unit;
     }
 
@@ -1793,6 +2084,7 @@
         specs: p ? p.specs : 'Engine Oil:\nDiff / Gear Oil:\nLug Nut Torque:',
         config: {
           archetype: document.getElementById(`${prefix}-arch`).value,
+          env: document.getElementById(`${prefix}-env`).value,
           color: p ? p.color : '#b9471c',
           lift: 0,
           tire: p ? p.tire : 31,
@@ -1826,9 +2118,8 @@
       const isBike = effCfg.archetype === 'dirtbike' || effCfg.archetype === 'dualsport';
 
       document.getElementById('header-active-label').textContent = `Active: ${activeRig.name}`;
-      document.getElementById('vp-badge-left').textContent = `SHOWROOM ${carouselIndex + 1} / ${db.rigs.length}`;
       const isSelected = showRig.id === activeRig.id;
-      document.getElementById('vp-badge-right').textContent = isSelected ? '★ Active Rig' : 'Previewing';
+      document.getElementById('vp-badge-left').textContent = `${isSelected ? '★ ' : ''}RIG ${carouselIndex + 1} / ${db.rigs.length}`;
       document.getElementById('select-rig-bar').classList.toggle('visible', !isSelected);
 
       // Carousel Title, Dots & 4-Stat Bar
@@ -1847,7 +2138,8 @@
       healthEl.textContent = dueCount === 0 ? 'All Good' : `${dueCount} Due`;
       healthEl.style.color = dueCount === 0 ? 'var(--green)' : 'var(--amber)';
 
-      // Customizer Dock (Controls whichever rig is currently centered in Showroom)
+      // Customizer Dock
+      document.getElementById('cfg-env').value = showRig.config.env || 'mountains';
       document.getElementById('cfg-archetype').value = showRig.config.archetype;
       document.getElementById('row-tires').style.display = isBike ? 'none' : 'flex';
       document.getElementById('row-truck-gear').style.display = isBike ? 'none' : 'flex';
@@ -1861,7 +2153,7 @@
 
       document.getElementById('specs-display').textContent = showRig.specs || 'No specs saved yet.';
 
-      // Maintenance & Mods Pages (Bound to Active Rig)
+      // Maintenance & Mods Pages
       const intList = document.getElementById('intervals-list');
       intList.innerHTML = activeRig.intervals.length === 0
         ? `<div class="empty">No recurring intervals tracked for ${esc(activeRig.name)}.</div>`
@@ -1942,15 +2234,14 @@
             `;
           }).join('');
 
-      rebuildShowroom();
+      buildCenteredRig();
       setTimeout(resizeRenderer, 10);
     }
 
-    // --- CAROUSEL SWIPE & ARROWS ---
+    // --- CAROUSEL SWIPE & CRAWL TOGGLE ---
     function stepCarousel(dir) {
       if (db.rigs.length <= 1) return;
       carouselIndex = (carouselIndex + dir + db.rigs.length) % db.rigs.length;
-      syncCameraToCarousel(false);
       renderAll();
     }
 
@@ -1973,6 +2264,12 @@
       renderAll();
     });
 
+    document.getElementById('crawl-toggle-btn').addEventListener('click', e => {
+      isCrawling = !isCrawling;
+      e.target.textContent = isCrawling ? '▶ Trail Crawl' : '❚❚ Parked';
+      e.target.classList.toggle('crawling', isCrawling);
+    });
+
     // --- DOCK TABS & CUSTOMIZER EVENTS ---
     document.querySelectorAll('.dock-tab').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1983,6 +2280,11 @@
       });
     });
 
+    document.getElementById('cfg-env').addEventListener('change', e => {
+      getShowroomRig().config.env = e.target.value;
+      saveDB();
+      renderAll();
+    });
     document.getElementById('cfg-archetype').addEventListener('change', e => {
       getShowroomRig().config.archetype = e.target.value;
       saveDB();
@@ -2078,7 +2380,7 @@
       renderAll();
     };
 
-    // Page Navigation & Sub-tabs
+    // Navigation & Sub-tabs
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -2114,7 +2416,6 @@
       db.activeId = rig.id;
       carouselIndex = 0;
       saveDB();
-      syncCameraToCarousel(true);
       renderAll();
     });
 
@@ -2131,7 +2432,6 @@
       e.target.reset();
       modal.classList.remove('open');
       saveDB();
-      syncCameraToCarousel(false);
       renderAll();
     });
 
@@ -2188,7 +2488,7 @@
       previewPlanned = !previewPlanned;
       e.target.textContent = `Preview Planned: ${previewPlanned ? 'ON' : 'OFF'}`;
       e.target.classList.toggle('active', previewPlanned);
-      rebuildShowroom();
+      buildCenteredRig();
     });
 
     // Share & Backup
@@ -2224,7 +2524,6 @@
         }
         document.getElementById('import-box').value = '';
         saveDB();
-        syncCameraToCarousel(true);
         renderAll();
         alert('Imported into your showroom!');
       } catch (err) {
@@ -2239,16 +2538,13 @@
         db.activeId = db.rigs.length ? db.rigs[0].id : null;
         carouselIndex = 0;
         saveDB();
-        syncCameraToCarousel(true);
         renderAll();
       }
     });
 
-    // Initial Boot
     if (db.rigs.length > 0) {
       const idx = db.rigs.findIndex(r => r.id === db.activeId);
       carouselIndex = idx >= 0 ? idx : 0;
-      syncCameraToCarousel(true);
     }
     renderAll();
   </script>
