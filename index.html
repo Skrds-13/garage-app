@@ -129,7 +129,7 @@
   <section id="onboarding-screen" class="onboarding-wrap" style="display:none;">
     <div class="hero-banner">
       <h1>Welcome to Your Garage</h1>
-      <p>Build a 3D model of your truck, van, SUV, or dirt bike with clearcoat paint, layered details, solid-axle/coil/IFS suspension, and hardcore trails.</p>
+      <p>Build a 3D model of your truck, van, SUV, or dirt bike with layered details, solid-axle/coil/IFS suspension, and hardcore trails.</p>
     </div>
     <div class="card">
       <h2 class="card-title" style="margin-bottom:10px;">Add Your First Vehicle or Bike</h2>
@@ -337,7 +337,7 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    const DB_KEY = 'virtual_garage_trail_v10';
+    const DB_KEY = 'virtual_garage_trail_v11';
     const PRESETS = {
       '4runner85': { grp:'Solid Axle Hero Rigs', name:'1985 Toyota 4Runner SR5', motor:'2.4L 22R-E • 4WD', arch:'4runner85', env:'mountains', color:'#b9471c', tire:29, wheel:'chrome', unit:'Miles', specs:'Engine Oil: 4.9 qt 10W-30\nFront/Rear Diff: 80W-90 GL-5 (2.3 qt F / 2.5 qt R)\nTransfer Case: 75W-90 GL-4 (1.7 qt)\nLug Nuts: 76 ft-lbs • Knuckle Studs: 71 ft-lbs', intervals:[{id:'int_kn',name:'Front Axle Knuckle & Birfield Service',every:30000,last:0},{id:'int_oil',name:'Engine Oil & Filter (10W-30)',every:3000,last:0}] },
       'hdj81':     { grp:'Solid Axle Hero Rigs', name:'JDM 80 Series Land Cruiser HDJ81', motor:'4.2L 1HD-T Turbo Diesel • 4WD', arch:'hdj81', env:'snow', color:'#3e4a3d', tire:33, wheel:'chrome', unit:'Miles', specs:'Engine Oil: 9.8 qt 15W-40 Diesel\nFront/Rear Diff: 80W-90 GL-5 (2.8 qt F / 3.4 qt R)\nFuel Filter: Every 10k mi • BEB Check: Crucial on 1HD-T', intervals:[{id:'int_oil',name:'15W-40 Diesel Oil & Filter',every:5000,last:0},{id:'int_fuel',name:'Diesel Fuel Filter & Water Sep',every:10000,last:0}] },
@@ -374,7 +374,7 @@
     }
     populateSelects();
 
-    let db = JSON.parse(localStorage.getItem(DB_KEY)) || JSON.parse(localStorage.getItem('virtual_garage_trail_v9')) || { activeId:null, rigs:[] };
+    let db = JSON.parse(localStorage.getItem(DB_KEY)) || JSON.parse(localStorage.getItem('virtual_garage_trail_v10')) || { activeId:null, rigs:[] };
     db.rigs.forEach(r => { if (r.config.archetype === 'suv_classic') r.config.archetype = '4runner85'; if (!r.config.diff) r.config.diff = 'hardcore'; });
 
     let carouselIndex = 0, previewPlanned = false, speedIdx = 1, isNightMode = false, camIdx = 0;
@@ -443,16 +443,12 @@
     const castIronTex = makeGrainTexture('#292826','#171615','#3e3d3a',1800,0,2);
     const rubberTex   = makeGrainTexture('#181818','#0c0c0c','#262626',1600,0,2);
 
-    // --- THREE.JS SCENE & ENVIRONMENT REFLECTIONS ---
+    // --- THREE.JS SCENE ---
     const container = document.getElementById('canvas-wrap');
     const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1d2938); scene.fog = new THREE.FogExp2(0x1d2938, 0.017);
     const camera = new THREE.PerspectiveCamera(38, 16/9, 0.1, 180); camera.position.set(4.5, 2.2, 4.8);
     const renderer = new THREE.WebGLRenderer({ antialias:true }); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
-
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(scene, 0.04).texture;
-    scene.environment = envTex; scene.environmentIntensity = 0.55;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping=true; controls.dampingFactor=0.08; controls.target.set(0,0.85,0); controls.minDistance=1.8; controls.maxDistance=11.5; controls.maxPolarAngle=Math.PI/2-0.01;
@@ -688,7 +684,7 @@
       shape.moveTo(-halfL, lowerY); shape.lineTo(rearZ-archR, lowerY); shape.absarc(rearZ, lowerY, archR, Math.PI, 0, true);
       shape.lineTo(frontZ-archR, lowerY); shape.absarc(frontZ, lowerY, archR, Math.PI, 0, true);
       shape.lineTo(halfL, lowerY); shape.lineTo(halfL, upperY); shape.lineTo(-halfL, upperY); shape.closePath();
-      const geo=new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:true,bevelSize:0.015,bevelThickness:0.015,bevelSegments:2});
+      const geo=new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false});
       const mesh=new THREE.Mesh(geo,mat); mesh.rotation.y=-Math.PI/2; mesh.castShadow=true; mesh.receiveShadow=true; return mesh;
     }
 
@@ -756,10 +752,9 @@
       buildEnvironment(cfg.env||'mountains', isBike, cfg.diff||'hardcore');
       const root = new THREE.Group(); rigHolder.add(root);
 
-      // Clearcoat Automotive Paint + Layered Detail Materials
-      const paintMat    = new THREE.MeshPhysicalMaterial({color:cfg.color, roughness:0.24, metalness:0.22, clearcoat:0.85, clearcoatRoughness:0.14});
+      const paintMat    = new THREE.MeshStandardMaterial({color:cfg.color, roughness:0.28, metalness:0.26});
       const bedlinerMat = new THREE.MeshStandardMaterial({map:bedlinerTex, bumpMap:bedlinerTex, bumpScale:0.03, roughness:0.88, metalness:0.1});
-      const glassMat    = new THREE.MeshPhysicalMaterial({color:0x13202b, roughness:0.08, metalness:0.85, clearcoat:1.0, transparent:true, opacity:0.74});
+      const glassMat    = new THREE.MeshStandardMaterial({color:0x13202b, roughness:0.1, metalness:0.85, transparent:true, opacity:0.74});
       const rubberMat   = new THREE.MeshStandardMaterial({map:rubberTex, bumpMap:rubberTex, bumpScale:0.02, roughness:0.92});
       const castIronMat = new THREE.MeshStandardMaterial({map:castIronTex, bumpMap:castIronTex, bumpScale:0.025, roughness:0.62, metalness:0.48});
       const steelMat    = new THREE.MeshStandardMaterial({color:0xa2a8ad, roughness:0.26, metalness:0.86});
@@ -769,7 +764,7 @@
       const lightMat    = new THREE.MeshStandardMaterial({color:0xfff8e6, emissive:0xffeed0, emissiveIntensity:0.65});
       const amberMat    = new THREE.MeshStandardMaterial({color:0xff8c1a, emissive:0xff6600, emissiveIntensity:0.55});
       const redLightMat = new THREE.MeshStandardMaterial({color:0xd9261c, emissive:0xaa1108, emissiveIntensity:0.45});
-      const whiteMat    = new THREE.MeshPhysicalMaterial({color:0xf2f0eb, roughness:0.28, clearcoat:0.7});
+      const whiteMat    = new THREE.MeshStandardMaterial({color:0xf2f0eb, roughness:0.32});
 
       const headlights = [];
       function attachHeadlightSpot(parent, x, y, z) {
@@ -777,42 +772,32 @@
         const target=new THREE.Object3D(); target.position.set(x*0.7,y-0.65,z+7.5); parent.add(spot,target); spot.target=target; headlights.push(spot);
       }
 
-      // ======================== MULTI-PART MOTORCYCLES ========================
+      // ======================== MOTORCYCLES ========================
       if (isBike) {
         const liftOffset = cfg.lift * 0.025, bikeChassis = new THREE.Group(); root.add(bikeChassis);
         const isTwoStroke = arch === 'ktm300';
         const isKLR = arch === 'klr650', isXR = arch === 'xr600r', isKTM = arch === 'ktm300' || arch === 'ktm500', isDRZ = arch === 'drz400';
+        const frameMat = isKTM ? new THREE.MeshStandardMaterial({color:0xe85a14, roughness:0.35}) : castIronMat;
 
-        // Frame, Engine Case, Side Radiators & Louvers, Footpegs & Pedals
-        const frameMat = isKTM ? new THREE.MeshPhysicalMaterial({color:0xe85a14, roughness:0.3, clearcoat:0.7}) : castIronMat;
         bikeChassis.add(
-          makeBox(0.22,0.42,0.70,frameMat,0,0.72,0,0.15),
-          makeBox(0.32,0.34,0.42,steelMat,0,0.56,0.05),
-          makeBox(0.18,0.24,0.22,bedlinerMat,0,0.68,0.18,-0.25),
-          makeBox(0.06,0.26,0.24,steelMat,-0.24,0.72,0.34,-0.12),
-          makeBox(0.06,0.26,0.24,steelMat, 0.24,0.72,0.34,-0.12),
-          makeBox(0.09,0.025,0.08,steelMat,-0.22,0.42,-0.02),
-          makeBox(0.09,0.025,0.08,steelMat, 0.22,0.42,-0.02),
-          makeBox(0.02,0.06,0.12,steelMat,-0.21,0.46,0.06),
+          makeBox(0.22,0.42,0.70,frameMat,0,0.72,0,0.15), makeBox(0.32,0.34,0.42,steelMat,0,0.56,0.05),
+          makeBox(0.18,0.24,0.22,bedlinerMat,0,0.68,0.18,-0.25), makeBox(0.06,0.26,0.24,steelMat,-0.24,0.72,0.34,-0.12),
+          makeBox(0.06,0.26,0.24,steelMat, 0.24,0.72,0.34,-0.12), makeBox(0.09,0.025,0.08,steelMat,-0.22,0.42,-0.02),
+          makeBox(0.09,0.025,0.08,steelMat, 0.22,0.42,-0.02), makeBox(0.02,0.06,0.12,steelMat,-0.21,0.46,0.06),
           makeBox(0.02,0.06,0.12,steelMat, 0.21,0.46,0.06)
         );
         if (isXR) { for (let f=0; f<6; f++) bikeChassis.add(makeBox(0.35,0.018,0.26,steelMat,0,0.51+f*0.04,0.10)); }
 
-        // Tank, Radiator Shrouds, Ribbed Seat & Rear Subframe
         const tankW = isKLR ? 0.50 : (arch==='dualsport' ? 0.46 : 0.34);
         const tankH = isKLR ? 0.38 : (arch==='dualsport' ? 0.34 : 0.25);
         bikeChassis.add(
-          makeBox(tankW,tankH,0.58,paintMat,0,0.97,0.26,-0.16),
-          makeBox(tankW+0.08,0.28,0.34,paintMat,0,0.84,0.42,-0.22),
-          makeBox(tankW+0.10,0.03,0.26,bedlinerMat,0,1.11,0.26,-0.16),
-          makeBox(0.23,0.11,0.78,bedlinerMat,0,0.93,-0.34,0.08),
-          makeBox(0.20,0.08,0.62,frameMat,0,0.85,-0.46,0.06),
-          makeBox(0.22,0.05,0.58,paintMat,0,0.94,-0.82,0.24),
+          makeBox(tankW,tankH,0.58,paintMat,0,0.97,0.26,-0.16), makeBox(tankW+0.08,0.28,0.34,paintMat,0,0.84,0.42,-0.22),
+          makeBox(tankW+0.10,0.03,0.26,bedlinerMat,0,1.11,0.26,-0.16), makeBox(0.23,0.11,0.78,bedlinerMat,0,0.93,-0.34,0.08),
+          makeBox(0.20,0.08,0.62,frameMat,0,0.85,-0.46,0.06), makeBox(0.22,0.05,0.58,paintMat,0,0.94,-0.82,0.24),
           makeBox(0.30,0.20,0.46,whiteMat,0,0.82,-0.52)
         );
         if (isKLR || isDRZ) bikeChassis.add(makeBox(0.28,0.03,0.36,bedlinerMat,0,0.99,-0.82), makeBox(0.22,0.06,0.08,redLightMat,0,0.86,-1.08));
 
-        // Exhaust (2-Stroke Expansion Chamber vs 4-Stroke Header + Silencer)
         if (isTwoStroke) {
           const expCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0.08,0.66,0.28), new THREE.Vector3(0.26,0.60,0.34), new THREE.Vector3(0.25,0.58,0.05), new THREE.Vector3(0.20,0.85,-0.65)]);
           bikeChassis.add(new THREE.Mesh(new THREE.TubeGeometry(expCurve,20,0.068,10,false), steelMat), makeBox(0.08,0.10,0.42,wheelMat,0.20,0.86,-0.66,0.18));
@@ -821,19 +806,12 @@
           bikeChassis.add(new THREE.Mesh(new THREE.TubeGeometry(pipeCurve,18,0.038,8,false), steelMat), makeBox(0.10,0.12,0.42,wheelMat,0.20,0.87,-0.64,0.18));
         }
 
-        // Multi-Piece Front Fender, Forks, Gaiters, Handlebars, Grips, Brake Calipers & Headlight
-        bikeChassis.add(
-          makeBox(0.18,0.05,0.52,paintMat,0,0.96,0.78,-0.12),
-          makeBox(0.14,0.035,0.22,bedlinerMat,0,0.92,0.98,-0.28)
-        );
+        bikeChassis.add(makeBox(0.18,0.05,0.52,paintMat,0,0.96,0.78,-0.12), makeBox(0.14,0.035,0.22,bedlinerMat,0,0.92,0.98,-0.28));
         const forkMat = (isKTM||arch==='klx300') ? new THREE.MeshStandardMaterial({color:0xc99b3b,metalness:0.78,roughness:0.24}) : steelMat;
         bikeChassis.add(
-          makeBox(0.06,0.94+liftOffset,0.06,forkMat,-0.11,0.78,0.68,-0.38),
-          makeBox(0.06,0.94+liftOffset,0.06,forkMat, 0.11,0.78,0.68,-0.38),
-          makeBox(0.11,0.07,0.09,shockMat,0.11,0.44,0.84),
-          makeBox(0.78,0.04,0.04,wheelMat,0,1.24,0.48),
-          makeBox(0.14,0.05,0.05,rubberMat,-0.36,1.24,0.48),
-          makeBox(0.14,0.05,0.05,rubberMat, 0.36,1.24,0.48),
+          makeBox(0.06,0.94+liftOffset,0.06,forkMat,-0.11,0.78,0.68,-0.38), makeBox(0.06,0.94+liftOffset,0.06,forkMat, 0.11,0.78,0.68,-0.38),
+          makeBox(0.11,0.07,0.09,shockMat,0.11,0.44,0.84), makeBox(0.78,0.04,0.04,wheelMat,0,1.24,0.48),
+          makeBox(0.14,0.05,0.05,rubberMat,-0.36,1.24,0.48), makeBox(0.14,0.05,0.05,rubberMat, 0.36,1.24,0.48),
           makeBox(0.24,0.05,0.08,bedlinerMat,0,1.18,0.54,-0.38)
         );
         if (isXR || isKLR) bikeChassis.add(makeBox(0.085,0.34,0.085,rubberMat,-0.11,0.66,0.74,-0.38), makeBox(0.085,0.34,0.085,rubberMat,0.11,0.66,0.74,-0.38));
@@ -852,11 +830,7 @@
         if ((cfg.addons.rallyScreen || arch==='dualsport') && !isKLR) bikeChassis.add(makeBox(0.26,0.34,0.05,glassMat,0,1.28,0.64,-0.35));
 
         const swingarmPivot = new THREE.Group(); swingarmPivot.position.set(0,0.50,-0.18);
-        swingarmPivot.add(
-          makeBox(0.05,0.08,0.64,steelMat,-0.11,0,-0.30), makeBox(0.05,0.08,0.64,steelMat,0.11,0,-0.30),
-          makeBox(0.025,0.025,0.64,bedlinerMat,-0.15,0.07,-0.30), makeBox(0.025,0.025,0.64,bedlinerMat,-0.15,-0.07,-0.30),
-          makeBox(0.10,0.07,0.09,shockMat,0.10,-0.14,-0.58)
-        );
+        swingarmPivot.add(makeBox(0.05,0.08,0.64,steelMat,-0.11,0,-0.30), makeBox(0.05,0.08,0.64,steelMat,0.11,0,-0.30), makeBox(0.025,0.025,0.64,bedlinerMat,-0.15,0.07,-0.30), makeBox(0.025,0.025,0.64,bedlinerMat,-0.15,-0.07,-0.30), makeBox(0.10,0.07,0.09,shockMat,0.10,-0.14,-0.58));
         root.add(swingarmPivot);
 
         function makeBikeWheel(radius,width,hasSprocket) {
@@ -874,7 +848,7 @@
         return;
       }
 
-      // ======================== MULTI-PART 4x4 TRUCKS, SUVs & QUIGLEY VAN ========================
+      // ======================== 4x4 TRUCKS, SUVs & QUIGLEY VAN ========================
       const SPECS = {
         '4runner85':      { len:3.98, w:1.62, wZ:[1.30,-1.24], front:'leaf', rear:'leaf', cabLen:1.12, cabZ:0.16,  roofY:1.66, rhd:false, isDiesel:false, rollGain:1.0 },
         'hdj81':          { len:4.36, w:1.76, wZ:[1.42,-1.36], front:'coil', rear:'coil', cabLen:2.72, cabZ:-0.48, roofY:1.76, rhd:true,  isDiesel:true,  rollGain:1.05 },
@@ -882,7 +856,7 @@
         'tundra1':        { len:4.55, w:1.86, wZ:[1.52,-1.44], front:'ifs',  rear:'leaf', cabLen:1.62, cabZ:0.24,  roofY:1.76, rhd:false, isDiesel:false, rollGain:1.25 },
         'frontier2':      { len:4.36, w:1.76, wZ:[1.46,-1.38], front:'ifs',  rear:'leaf', cabLen:1.64, cabZ:0.20,  roofY:1.74, rhd:false, isDiesel:false, rollGain:1.25 },
         'tacoma3':        { len:4.44, w:1.78, wZ:[1.48,-1.40], front:'ifs',  rear:'leaf', cabLen:1.72, cabZ:0.22,  roofY:1.76, rhd:false, isDiesel:false, rollGain:1.25 },
-        'transit16':      { len:4.82, w:1.90, wZ:[1.58,-1.52], front:'ifs',  rear:'leaf', cabLen:3.72, cabZ:-0.32, roofY:2.28, rhd:false, isDiesel:false, rollGain:1.55 },
+        'transit16':      { len:4.82, w:1.90, wZ:[1.58,-1.52], front:'ifs',  rear:'leaf', cabLen:3.72, cabZ:-0.32, roofY:2.24, rhd:false, isDiesel:false, rollGain:1.55 },
         'f150_13':        { len:4.72, w:1.90, wZ:[1.56,-1.48], front:'ifs',  rear:'leaf', cabLen:1.86, cabZ:0.22,  roofY:1.80, rhd:false, isDiesel:false, rollGain:1.30 },
         'pickup_classic': { len:4.08, w:1.64, wZ:[1.34,-1.28], front:'leaf', rear:'leaf', cabLen:1.14, cabZ:0.22,  roofY:1.66, rhd:false, isDiesel:false, rollGain:1.05 },
         'pickup_modern':  { len:4.45, w:1.78, wZ:[1.48,-1.40], front:'ifs',  rear:'leaf', cabLen:1.72, cabZ:0.22,  roofY:1.78, rhd:false, isDiesel:false, rollGain:1.25 }
@@ -904,32 +878,29 @@
         const fDiff=new THREE.Mesh(new THREE.SphereGeometry(0.14,12,10),castIronMat); fDiff.position.set(0,0.48,wheelZ[0]); sprung.add(fDiff);
       }
 
-      const lowerY=0.60, upperY=(arch==='tundra1'||arch==='tacoma3'||arch==='frontier2'||arch==='hdj81'||arch==='f150_13'||arch==='transit16')?1.16:1.08, archR=0.50;
+      // Shared Beltline Height & Cutout Side Panels
+      const lowerY=0.60, upperY=1.10, archR=0.50;
+      const beltMidY=(lowerY+upperY)/2, beltH=upperY-lowerY;
       sprung.add(makeBox(bodyW-0.28,0.26,bodyLen-0.12,bedlinerMat,0,0.76,0));
       const leftPanel=createCutoutSidePanel(bodyLen,lowerY,upperY,wheelZ[0],wheelZ[1],archR,0.14,paintMat); leftPanel.position.x=-(bodyW/2)+0.14;
       const rightPanel=createCutoutSidePanel(bodyLen,lowerY,upperY,wheelZ[0],wheelZ[1],archR,0.14,paintMat); rightPanel.position.x=(bodyW/2);
-      sprung.add(leftPanel,rightPanel,makeBox(bodyW-0.04,upperY-lowerY,0.12,paintMat,0,(lowerY+upperY)/2,bodyLen/2-0.06),makeBox(bodyW-0.04,upperY-lowerY,0.12,paintMat,0,(lowerY+upperY)/2,-(bodyLen/2-0.06)));
+      const frontFaceZ=bodyLen/2+0.01, rearFaceZ=-(bodyLen/2+0.01);
+      sprung.add(leftPanel, rightPanel, makeBox(bodyW-0.04,beltH,0.12,paintMat,0,beltMidY,bodyLen/2-0.06), makeBox(bodyW-0.04,beltH,0.12,paintMat,0,beltMidY,-(bodyLen/2-0.06)));
 
-      // Layered Side Door Handles, Seams & Fuel Door
+      // Door Handles, Seams & Fuel Door on Both Sides
       [-1,1].forEach(s => {
         sprung.add(
-          makeBox(0.03,0.04,0.11,bedlinerMat,s*(bodyW/2+0.01),upperY-0.14,0.38),
-          makeBox(0.03,0.04,0.11,bedlinerMat,s*(bodyW/2+0.01),upperY-0.14,-0.32),
-          makeBox(0.02,0.44,0.02,bedlinerMat,s*(bodyW/2+0.005),upperY-0.24,0.52),
-          makeBox(0.02,0.44,0.02,bedlinerMat,s*(bodyW/2+0.005),upperY-0.24,-0.18),
-          makeBox(0.02,0.14,0.12,paintMat,s*(bodyW/2+0.008),upperY-0.16,-0.78)
+          makeBox(0.03,0.04,0.11,bedlinerMat,s*(bodyW/2+0.01),upperY-0.12,0.38),
+          makeBox(0.03,0.04,0.11,bedlinerMat,s*(bodyW/2+0.01),upperY-0.12,-0.32),
+          makeBox(0.02,0.40,0.02,bedlinerMat,s*(bodyW/2+0.005),upperY-0.22,0.52),
+          makeBox(0.02,0.40,0.02,bedlinerMat,s*(bodyW/2+0.005),upperY-0.22,-0.18),
+          makeBox(0.02,0.14,0.12,paintMat,s*(bodyW/2+0.008),upperY-0.14,-0.78)
         );
       });
 
-      const frontFaceZ = bodyLen/2 + 0.01, rearFaceZ = -(bodyLen/2 + 0.01);
-
-      // --- LAYERED MODEL-SPECIFIC FRONT, SIDE & REAR DETAILS ---
+      // --- FRONT CLIP & MODEL-SPECIFIC DETAILS ---
       if (arch === 'tj') {
-        sprung.add(
-          makeBox(bodyW*0.64,0.22,1.18,paintMat,0,upperY+0.06,1.05,0.02),
-          makeBox(bodyW*0.66,0.44,0.08,paintMat,0,upperY-0.08,frontFaceZ),
-          makeBox(bodyW*0.68,0.46,0.05,bedlinerMat,0,upperY-0.08,frontFaceZ-0.02)
-        );
+        sprung.add(makeBox(bodyW*0.64,0.22,1.18,paintMat,0,upperY+0.06,1.05,0.02), makeBox(bodyW*0.66,0.44,0.08,paintMat,0,upperY-0.08,frontFaceZ), makeBox(bodyW*0.68,0.46,0.05,bedlinerMat,0,upperY-0.08,frontFaceZ-0.02));
         for (let s=-3; s<=3; s++) sprung.add(makeBox(0.042,0.28,0.09,bedlinerMat,s*0.09,upperY-0.08,frontFaceZ+0.01));
         [-0.44,0.44].forEach(hx=>{
           const bezel=new THREE.Mesh(new THREE.CylinderGeometry(0.125,0.125,0.07,16),bedlinerMat); bezel.rotation.x=Math.PI/2; bezel.position.set(hx,upperY-0.04,frontFaceZ+0.005);
@@ -938,7 +909,6 @@
         });
         [-0.51,0.51].forEach(lx=>sprung.add(makeBox(0.04,0.07,0.06,bedlinerMat,lx,upperY+0.04,1.42)));
         sprung.add(makeBox(0.42,0.02,0.10,bedlinerMat,0,upperY+0.16,0.50));
-        // Multi-piece flat flares + external door hinges + square taillights + rear bumperettes
         wheelZ.forEach(z=>[-1,1].forEach(s=>{
           sprung.add(makeBox(0.22,0.05,0.88,bedlinerMat,s*(bodyW/2+0.05),upperY-0.04,z), makeBox(0.05,0.12,0.88,bedlinerMat,s*(bodyW/2+0.15),upperY-0.09,z));
           sprung.add(makeBox(0.04,0.07,0.05,bedlinerMat,s*(bodyW/2+0.01),upperY-0.10,0.48), makeBox(0.04,0.07,0.05,bedlinerMat,s*(bodyW/2+0.01),upperY-0.36,0.48));
@@ -947,8 +917,6 @@
       } else {
         const hoodLen = arch==='transit16' ? 0.68 : arch==='hdj81' ? 1.25 : 1.32;
         sprung.add(makeBox(bodyW-0.06, 0.12, hoodLen, paintMat, 0, upperY+0.04, bodyLen/2-hoodLen/2, arch==='transit16'?0.22:0.04));
-        // Windshield Wipers
-        sprung.add(makeBox(0.02,0.02,0.44,bedlinerMat,-0.28,upperY+0.11,cabZ+sp.cabLen/2+0.02,0,0.2), makeBox(0.02,0.02,0.44,bedlinerMat,0.28,upperY+0.11,cabZ+sp.cabLen/2+0.02,0,0.2));
 
         if (arch === 'tacoma3') {
           sprung.add(makeBox(0.46,0.07,0.52,paintMat,0,upperY+0.12,bodyLen/2-0.78,0.04), makeBox(0.38,0.04,0.05,bedlinerMat,0,upperY+0.13,bodyLen/2-0.52));
@@ -980,18 +948,17 @@
             makeBox(0.32,0.24,0.09,lightMat,(bodyW*0.37),upperY-0.14,frontFaceZ+0.005,0,0,-0.15),
             makeBox(bodyW-0.10,0.10,0.10,bedlinerMat,0,0.56,frontFaceZ+0.04)
           );
-          sprung.add(makeBox(0.03,0.95,0.03,bedlinerMat,bodyW/2+0.01,1.35,-0.25), makeBox(0.04,1.42,0.04,bedlinerMat,0,1.45,rearFaceZ));
-          [-0.84,0.84].forEach(tx=>sprung.add(makeBox(0.10,0.44,0.07,redLightMat,tx,1.25,rearFaceZ), makeBox(0.08,0.09,0.075,whiteMat,tx,1.05,rearFaceZ)));
+          sprung.add(makeBox(0.03,0.95,0.03,bedlinerMat,bodyW/2+0.01,1.35,-0.25), makeBox(0.04,1.30,0.04,bedlinerMat,0,1.40,rearFaceZ));
+          [-0.84,0.84].forEach(tx=>sprung.add(makeBox(0.10,0.40,0.07,redLightMat,tx,1.25,rearFaceZ), makeBox(0.08,0.09,0.075,whiteMat,tx,1.06,rearFaceZ)));
         } else if (arch === 'hdj81') {
           sprung.add(makeBox(bodyW-0.14,0.36,0.08,bedlinerMat,0,upperY-0.15,frontFaceZ), makeBox(0.68,0.08,0.10,wheelMat,0,upperY-0.15,frontFaceZ+0.01));
           [-0.64,-0.44,0.44,0.64].forEach(hx=>sprung.add(makeBox(0.15,0.14,0.09,lightMat,hx,upperY-0.14,frontFaceZ+0.01)));
           sprung.add(makeBox(0.11,0.15,0.09,amberMat,-(bodyW*0.46),upperY-0.14,frontFaceZ+0.01), makeBox(0.11,0.15,0.09,amberMat,(bodyW*0.46),upperY-0.14,frontFaceZ+0.01));
           sprung.add(makeBox(0.03,0.18,0.03,bedlinerMat,-(bodyW/2-0.08),upperY+0.14,bodyLen/2-0.32), makeBox(0.11,0.08,0.05,bedlinerMat,-(bodyW/2-0.06),upperY+0.24,bodyLen/2-0.32));
-          sprung.add(makeBox(bodyW+0.02,0.025,bodyLen-0.2,wheelMat,0,upperY-0.02,0), makeBox(bodyW-0.24,0.06,0.18,paintMat,0,sp.roofY+0.02,-(bodyLen/2-0.12),0.2), makeBox(bodyW-0.16,0.03,0.04,bedlinerMat,0,upperY-0.04,rearFaceZ-0.01));
+          sprung.add(makeBox(bodyW+0.02,0.025,bodyLen-0.2,wheelMat,0,upperY-0.02,0), makeBox(bodyW-0.24,0.06,0.18,paintMat,0,sp.roofY+0.02,-(bodyLen/2-0.12),0.2));
           wheelZ.forEach(z=>[-1,1].forEach(s=>sprung.add(makeBox(0.15,0.12,0.96,paintMat,s*(bodyW/2+0.04),upperY-0.06,z))));
           [-0.76,0.76].forEach(tx=>sprung.add(makeBox(0.12,0.26,0.07,redLightMat,tx,upperY-0.16,rearFaceZ), makeBox(0.08,0.07,0.075,amberMat,tx,upperY-0.06,rearFaceZ)));
         } else {
-          // 1985 4Runner & Classic Pickup: Tri-tone side stripes + lower valance + classic square headlights
           sprung.add(
             makeBox(bodyW+0.025,0.032,bodyLen-0.28,new THREE.MeshStandardMaterial({color:0xf2b632}),0,1.01,-0.04),
             makeBox(bodyW+0.025,0.032,bodyLen-0.28,new THREE.MeshStandardMaterial({color:0xd95b26}),0,0.975,-0.04),
@@ -1010,8 +977,10 @@
         attachHeadlightSpot(sprung, (bodyW*0.34),upperY-0.14,frontFaceZ+0.05);
       }
 
-      // Cab, Pillars, Roof Drip Rails, Roll Cage / Shell / Van Roof / Pickup Bed
+      // --- CLEAN ANCHORED CAB, WINDSHIELD, ROOF / SHELL / BED ---
       const cabLen=sp.cabLen, cabZ=sp.cabZ, roofY=sp.roofY, steerX=sp.rhd?0.34:-0.34;
+      const cabMidY=(upperY+roofY)/2, cabSpanY=Math.max(0.45, roofY-upperY);
+
       sprung.add(
         makeBox(bodyW-0.36,0.20,0.34,bedlinerMat,0,upperY+0.05,cabZ+cabLen/2-0.14),
         makeBox(0.38,0.46,0.14,bedlinerMat,-0.34,upperY+0.16,cabZ-0.18,-0.14),
@@ -1019,49 +988,50 @@
       );
       const stWheel=new THREE.Mesh(new THREE.TorusGeometry(0.13,0.02,8,16),bedlinerMat); stWheel.position.set(steerX,upperY+0.18,cabZ+cabLen/2-0.34); stWheel.rotation.x=0.4; sprung.add(stWheel);
 
-      const wsH = arch==='transit16' ? 0.92 : 0.60;
-      sprung.add(makeBox(bodyW-0.18,wsH,0.08,paintMat,0,roofY-wsH*0.48,cabZ+cabLen/2+0.08,-0.30), makeBox(bodyW-0.30,wsH-0.10,0.09,glassMat,0,roofY-wsH*0.48,cabZ+cabLen/2+0.085,-0.30));
+      // Windshield centered cleanly between upperY and roofY
+      sprung.add(makeBox(bodyW-0.18,cabSpanY,0.08,paintMat,0,cabMidY,cabZ+cabLen/2+0.06,-0.28), makeBox(bodyW-0.30,cabSpanY-0.10,0.09,glassMat,0,cabMidY,cabZ+cabLen/2+0.065,-0.28));
 
       if (arch === 'tj') {
-        [-0.58,0.58].forEach(rx=>sprung.add(makeBox(0.06,0.58,0.06,bedlinerMat,rx,roofY-0.30,cabZ-0.15), makeBox(0.06,0.06,cabLen-0.2,bedlinerMat,rx,roofY-0.02,cabZ), makeBox(0.06,0.62,0.06,bedlinerMat,rx,roofY-0.32,cabZ-cabLen/2+0.18,0.32)));
+        [-0.58,0.58].forEach(rx=>sprung.add(makeBox(0.06,cabSpanY,0.06,bedlinerMat,rx,cabMidY,cabZ-0.15), makeBox(0.06,0.06,cabLen-0.2,bedlinerMat,rx,roofY-0.02,cabZ), makeBox(0.06,cabSpanY,0.06,bedlinerMat,rx,cabMidY,cabZ-cabLen/2+0.18,0.32)));
         sprung.add(makeBox(1.22,0.06,0.06,bedlinerMat,0,roofY-0.02,cabZ-0.15));
-        if (cfg.addons.shellTop) sprung.add(makeBox(bodyW-0.14,0.08,cabLen,bedlinerMat,0,roofY+0.02,cabZ), makeBox(bodyW-0.12,0.58,cabLen-0.08,bedlinerMat,0,roofY-0.28,cabZ), makeBox(bodyW-0.10,0.38,cabLen-0.42,glassMat,0,roofY-0.26,cabZ-0.08));
+        if (cfg.addons.shellTop) {
+          sprung.add(makeBox(bodyW-0.14,0.08,cabLen,bedlinerMat,0,roofY+0.02,cabZ), makeBox(bodyW-0.12,cabSpanY-0.04,cabLen-0.08,bedlinerMat,0,cabMidY,cabZ), makeBox(bodyW-0.10,cabSpanY*0.64,cabLen-0.42,glassMat,0,cabMidY+0.02,cabZ-0.08));
+        }
       } else if (arch === 'hdj81' || arch === 'transit16') {
-        const wallH = roofY - upperY;
         sprung.add(
           makeBox(bodyW-0.12,0.08,cabLen,paintMat,0,roofY,cabZ),
-          makeBox(bodyW-0.10,wallH,cabLen-0.10,paintMat,0,upperY+wallH/2,cabZ),
-          makeBox(bodyW-0.08,wallH*0.62,cabLen*0.78,glassMat,0,upperY+wallH*0.56,cabZ+0.12),
-          makeBox(0.03,wallH*0.64,0.05,paintMat,-(bodyW/2+0.005),upperY+wallH*0.56,cabZ+0.12),
-          makeBox(0.03,wallH*0.64,0.05,paintMat, (bodyW/2+0.005),upperY+wallH*0.56,cabZ+0.12),
-          makeBox(0.03,wallH*0.64,0.05,paintMat,-(bodyW/2+0.005),upperY+wallH*0.56,cabZ-0.55),
-          makeBox(0.03,wallH*0.64,0.05,paintMat, (bodyW/2+0.005),upperY+wallH*0.56,cabZ-0.55)
+          makeBox(bodyW-0.10,cabSpanY,cabLen-0.10,paintMat,0,cabMidY,cabZ),
+          makeBox(bodyW-0.08,cabSpanY*0.60,cabLen*0.76,glassMat,0,cabMidY+0.02,cabZ+0.10),
+          makeBox(0.03,cabSpanY*0.62,0.05,paintMat,-(bodyW/2+0.005),cabMidY+0.02,cabZ+0.10),
+          makeBox(0.03,cabSpanY*0.62,0.05,paintMat, (bodyW/2+0.005),cabMidY+0.02,cabZ+0.10)
         );
       } else {
         sprung.add(
           makeBox(bodyW-0.16,0.08,cabLen,paintMat,0,roofY,cabZ),
-          makeBox(bodyW-0.12,0.62,0.15,paintMat,0,roofY-0.29,cabZ-cabLen/2,arch==='4runner85'?0.16:0),
-          makeBox(bodyW-0.14,0.46,cabLen-0.24,glassMat,0,roofY-0.30,cabZ+0.03),
-          makeBox(0.03,0.52,0.05,paintMat,-(bodyW/2+0.005),roofY-0.29,cabZ-0.05),
-          makeBox(0.03,0.52,0.05,paintMat, (bodyW/2+0.005),roofY-0.29,cabZ-0.05)
+          makeBox(bodyW-0.12,cabSpanY,0.15,paintMat,0,cabMidY,cabZ-cabLen/2,arch==='4runner85'?0.16:0),
+          makeBox(bodyW-0.14,cabSpanY*0.76,cabLen-0.24,glassMat,0,cabMidY,cabZ+0.03),
+          makeBox(0.03,cabSpanY*0.85,0.05,paintMat,-(bodyW/2+0.005),cabMidY,cabZ-0.05),
+          makeBox(0.03,cabSpanY*0.85,0.05,paintMat, (bodyW/2+0.005),cabMidY,cabZ-0.05)
         );
         if (arch === '4runner85') {
-          sprung.add(makeBox(1.32,0.06,0.06,bedlinerMat,0,1.60,-1.15), makeBox(0.06,0.55,0.06,bedlinerMat,-0.63,1.33,-1.15), makeBox(0.06,0.55,0.06,bedlinerMat,0.63,1.33,-1.15));
-          if (cfg.addons.shellTop) sprung.add(makeBox(1.48,0.09,1.56,bedlinerMat,0,1.66,-1.18), makeBox(1.52,0.58,1.54,bedlinerMat,0,1.36,-1.18), makeBox(1.54,0.38,1.15,glassMat,0,1.38,-1.18), makeBox(0.03,0.40,0.05,bedlinerMat,-(bodyW/2+0.025),1.38,-1.18), makeBox(0.03,0.40,0.05,bedlinerMat,(bodyW/2+0.025),1.38,-1.18));
+          sprung.add(makeBox(1.32,0.06,0.06,bedlinerMat,0,1.58,-1.15), makeBox(0.06,0.52,0.06,bedlinerMat,-0.63,1.32,-1.15), makeBox(0.06,0.52,0.06,bedlinerMat,0.63,1.32,-1.15));
+          if (cfg.addons.shellTop) {
+            sprung.add(makeBox(1.48,0.09,1.54,bedlinerMat,0,1.64,-1.18), makeBox(1.52,0.54,1.52,bedlinerMat,0,1.35,-1.18), makeBox(1.54,0.34,1.12,glassMat,0,1.37,-1.18));
+          }
         } else {
-          sprung.add(makeBox(bodyW-0.28,0.12,1.48,bedlinerMat,0,0.86,-(bodyLen/2-0.82)), makeBox(bodyW-0.10,0.03,1.52,bedlinerMat,0,upperY+0.01,-(bodyLen/2-0.82)));
+          sprung.add(makeBox(bodyW-0.28,0.12,1.44,bedlinerMat,0,0.86,-(bodyLen/2-0.80)), makeBox(bodyW-0.10,0.03,1.48,bedlinerMat,0,upperY+0.01,-(bodyLen/2-0.80)));
         }
       }
 
-      // Tow Hooks / Winch Bumper, Snorkel, Roof Rack, Sliders, Side Mirrors
+      // Bumpers, Tow Hooks, Snorkel, Roof Rack, Sliders, Side Mirrors
       if (cfg.addons.winchBumper) sprung.add(makeBox(bodyW+0.14,0.22,0.26,bedlinerMat,0,0.68,bodyLen/2+0.12), makeBox(0.46,0.18,0.22,wheelMat,0,0.82,bodyLen/2+0.14), makeBox(0.75,0.24,0.06,bedlinerMat,0,0.96,bodyLen/2+0.22), makeBox(0.07,0.07,0.10,shockMat,-0.42,0.58,bodyLen/2+0.24), makeBox(0.07,0.07,0.10,shockMat,0.42,0.58,bodyLen/2+0.24));
       else sprung.add(makeBox(bodyW+0.10,0.14,0.16,(arch==='tj'||arch==='transit16')?bedlinerMat:wheelMat,0,0.64,bodyLen/2+0.08), makeBox(0.06,0.06,0.10,shockMat,-0.34,0.56,bodyLen/2+0.12), makeBox(0.06,0.06,0.10,shockMat,0.34,0.56,bodyLen/2+0.12));
       sprung.add(makeBox(bodyW+0.10,0.14,0.16,(arch==='tj'||arch==='transit16')?bedlinerMat:wheelMat,0,0.64,-(bodyLen/2+0.08)));
 
-      if (cfg.addons.snorkel) sprung.add(makeBox(0.09,0.68,0.11,bedlinerMat,bodyW/2+0.04,1.34,cabZ+cabLen/2+0.04), makeBox(0.11,0.14,0.18,bedlinerMat,bodyW/2+0.04,1.70,cabZ+cabLen/2+0.01));
+      if (cfg.addons.snorkel) sprung.add(makeBox(0.09,0.64,0.11,bedlinerMat,bodyW/2+0.04,upperY+0.24,cabZ+cabLen/2+0.04), makeBox(0.11,0.14,0.18,bedlinerMat,bodyW/2+0.04,upperY+0.58,cabZ+cabLen/2+0.01));
       if (cfg.addons.roofRack || arch==='frontier2') sprung.add(makeBox(bodyW-0.26,0.08,Math.min(cabLen+0.5,2.6),bedlinerMat,0,roofY+0.08,cabZ-0.12), makeBox(bodyW-0.44,0.07,0.07,lightMat,0,roofY+0.11,cabZ+cabLen/2-0.02));
       if (cfg.addons.sliders) sprung.add(makeBox(0.12,0.07,bodyLen*0.38,bedlinerMat,-(bodyW/2+0.06),0.56,0), makeBox(0.12,0.07,bodyLen*0.38,bedlinerMat,(bodyW/2+0.06),0.56,0));
-      sprung.add(makeBox(0.18,0.14,0.08,bedlinerMat,-(bodyW/2+0.08),roofY-0.44,cabZ+cabLen/2-0.1), makeBox(0.18,0.14,0.08,bedlinerMat,(bodyW/2+0.08),roofY-0.44,cabZ+cabLen/2-0.1));
+      sprung.add(makeBox(0.18,0.14,0.08,bedlinerMat,-(bodyW/2+0.08),roofY-0.36,cabZ+cabLen/2-0.1), makeBox(0.18,0.14,0.08,bedlinerMat,(bodyW/2+0.08),roofY-0.36,cabZ+cabLen/2-0.1));
 
       // --- WHEELS & SUSPENSION ---
       function createDetailedTruckWheel(showLockingHub) {
@@ -1125,7 +1095,7 @@
     function resizeRenderer() { if (!container.clientWidth||!container.clientHeight) return; camera.aspect=container.clientWidth/container.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(container.clientWidth,container.clientHeight); }
     window.addEventListener('resize', resizeRenderer);
 
-    // --- SPRING-DAMPED ROLL & IFS 3-WHEELING ANIMATION LOOP ---
+    // --- ANIMATION LOOP ---
     let lastTime = performance.now();
     function animate(now) {
       requestAnimationFrame(animate);
@@ -1160,14 +1130,12 @@
           const hRL=(getElevation(-r.trackHalfW,rearZ +scrollDistance)-baseElev)+sampleObstacleHeight(-r.trackHalfW,rearZ);
           const hRR=(getElevation( r.trackHalfW,rearZ +scrollDistance)-baseElev)+sampleObstacleHeight( r.trackHalfW,rearZ);
 
-          // IFS limited droop: if a front tire drops into a deep hole, IFS caps droop so the tire lifts ("3-wheeling")!
           const maxIFSDroop = -0.075;
           const hFL = r.hasIFS ? Math.max(maxIFSDroop, rawFL) : rawFL;
           const hFR = r.hasIFS ? Math.max(maxIFSDroop, rawFR) : rawFR;
 
           const fCH=(hFL+hFR)*0.5, fTZ=Math.atan2(hFR-hFL,r.trackHalfW*2), rCH=(hRL+hRR)*0.5, rTZ=Math.atan2(hRR-hRL,r.trackHalfW*2);
 
-          // Spring-damped body roll with heavier sway on IFS & Transit Mid-Roof
           const targetRoll = (((fTZ + rTZ) * 0.5) * 0.95 + (rawFR - rawFL) * 0.14) * r.rollGain;
           const rollAccel = (targetRoll - r.smoothRoll) * 42 - r.rollVel * 7.2;
           r.rollVel += rollAccel * dt;
