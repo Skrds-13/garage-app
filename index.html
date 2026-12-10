@@ -3,31 +3,92 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Garage Log • 3D Rig & Maintenance</title>
+  <title>Garage & Build Log</title>
 
   <!-- iOS Web App Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Garage Log" />
-  <meta name="theme-color" content="#141413" />
+  <meta name="apple-mobile-web-app-title" content="Garage" />
+  <meta name="theme-color" content="#121211" />
+  <link id="ios-icon" rel="apple-touch-icon" href="" />
 
-  <!-- Inline SVG App Icon for iOS Home Screen -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231c1b18'/%3E%3Cpath d='M126 62a26 26 0 0 1-33.6 24.8L58 121.2a8 8 0 0 1-11.3-11.3l34.4-34.4A26 26 0 0 1 106 42l-13 13 10 10 13-13a26 26 0 0 1 10 10z' fill='%23cc5522'/%3E%3C/svg%3E" />
+  <!-- Auto-Generate 180x180 PNG Home Screen Icon -->
+  <script>
+    (function generateAppIcon() {
+      const c = document.createElement('canvas');
+      c.width = 180;
+      c.height = 180;
+      const ctx = c.getContext('2d');
+
+      // Matte Charcoal Base
+      ctx.fillStyle = '#181715';
+      ctx.fillRect(0, 0, 180, 180);
+
+      // Retro 80s Tri-Tone Diagonal Stripes (Yellow, Burnt Orange, Crimson)
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, 115);
+      ctx.lineTo(115, 0);
+      ctx.lineTo(180, 0);
+      ctx.lineTo(0, 180);
+      ctx.closePath();
+      ctx.clip();
+
+      ctx.fillStyle = '#f2b632';
+      ctx.fillRect(0, 0, 180, 180);
+      ctx.fillStyle = '#d95b26';
+      ctx.beginPath();
+      ctx.moveTo(28, 180); ctx.lineTo(180, 28); ctx.lineTo(180, 180); ctx.fill();
+      ctx.fillStyle = '#a82820';
+      ctx.beginPath();
+      ctx.moveTo(64, 180); ctx.lineTo(180, 64); ctx.lineTo(180, 180); ctx.fill();
+      ctx.restore();
+
+      // Dark Inner Badge Plate
+      ctx.fillStyle = 'rgba(20, 19, 17, 0.90)';
+      ctx.beginPath();
+      ctx.roundRect(24, 24, 132, 132, 28);
+      ctx.fill();
+      ctx.strokeStyle = '#3b3730';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Wrench Graphic
+      ctx.save();
+      ctx.translate(90, 90);
+      ctx.rotate(-Math.PI / 4);
+      ctx.fillStyle = '#f3efe6';
+      ctx.beginPath();
+      ctx.roundRect(-10, -42, 20, 84, 6);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, -40, 22, 0, Math.PI * 2);
+      ctx.arc(0, 40, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#141311';
+      ctx.fillRect(-8, -62, 16, 22);
+      ctx.fillRect(-8, 40, 16, 22);
+      ctx.restore();
+
+      document.getElementById('ios-icon').href = c.toDataURL('image/png');
+    })();
+  </script>
 
   <style>
     :root {
       --bg: #121211;
-      --surface: #1d1c1a;
-      --surface-elevated: #282623;
+      --surface: #1c1b19;
+      --surface-2: #262421;
       --border: #36332d;
       --text: #f3efe6;
-      --muted: #9c9588;
+      --muted: #9b9488;
       --accent: #cc5522;
-      --accent-hover: #e0632d;
+      --accent-bright: #e66b35;
       --amber: #e8a838;
+      --green: #4caf6e;
       --danger: #d9534f;
-      --safe-top: env(safe-area-inset-top, 16px);
-      --safe-bottom: env(safe-area-inset-bottom, 20px);
+      --safe-top: env(safe-area-inset-top, 14px);
+      --safe-bottom: env(safe-area-inset-bottom, 18px);
     }
 
     * {
@@ -38,217 +99,190 @@
 
     body {
       margin: 0;
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(var(--safe-bottom) + 28px);
+      padding-bottom: calc(var(--safe-bottom) + 74px);
       overscroll-behavior-y: none;
     }
 
+    /* Top Header & Vehicle Switcher */
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(29, 28, 26, 0.92);
-      backdrop-filter: blur(10px);
+      z-index: 30;
+      background: rgba(24, 23, 21, 0.94);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: calc(var(--safe-top) + 10px) 16px 10px;
+      padding: calc(var(--safe-top) + 8px) 14px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
+    .rig-selector-wrap {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex: 1;
+      min-width: 0;
     }
 
-    .brand span {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .pill {
-      font-size: 0.72rem;
-      background: var(--surface-elevated);
-      color: #f28c5e;
+    select.rig-select {
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-weight: 600;
-      white-space: nowrap;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 10px;
+      max-width: 220px;
+      text-overflow: ellipsis;
     }
 
     .icon-btn {
-      background: var(--surface-elevated);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 0.75rem;
-      font-weight: 600;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    .icon-btn:active {
-      border-color: var(--accent);
-      color: var(--accent);
+    .icon-btn.accent {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      color: #fff;
     }
 
-    /* 3D Viewer Section */
-    .viewer-shell {
-      background: #10100f;
+    /* Pages */
+    .page {
+      display: none;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .pad {
+      padding: 14px 14px 0;
+    }
+
+    /* 3D Viewport */
+    .viewport-card {
+      background: #0f0f0e;
       border-bottom: 1px solid var(--border);
+      position: relative;
     }
 
     #canvas-wrap {
-      position: relative;
       width: 100%;
-      height: 290px;
+      height: 270px;
       touch-action: none;
-      overflow: hidden;
+      position: relative;
     }
 
-    .hint {
+    .vp-badge-top {
       position: absolute;
-      bottom: 10px;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .vp-pill {
+      background: rgba(20, 19, 17, 0.82);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: #f28c5e;
+      pointer-events: auto;
+    }
+
+    .vp-hint {
+      position: absolute;
+      bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(18, 18, 17, 0.78);
+      background: rgba(18, 18, 17, 0.75);
       border: 1px solid var(--border);
       color: var(--muted);
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       padding: 3px 10px;
       border-radius: 999px;
       pointer-events: none;
       white-space: nowrap;
     }
 
-    .rig-controls {
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 10px 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .control-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .control-label {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      font-weight: 600;
-      min-width: 72px;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 6px;
-      flex: 1;
-      justify-content: flex-end;
-    }
-
-    .chip-btn {
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .chip-btn.active {
-      background: var(--accent);
-      border-color: #e66b35;
-      color: #fff;
-    }
-
-    .swatch {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid var(--border);
-      padding: 0;
-      cursor: pointer;
-    }
-
-    .swatch.active {
-      border-color: #fff;
-      transform: scale(1.12);
-    }
-
-    /* Main Content Container */
-    .container {
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 16px 16px 0;
-    }
-
+    /* Cards & Forms */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
     }
 
     .card-title {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--amber);
       font-weight: 700;
-      margin: 0 0 12px;
+      margin: 0;
     }
 
-    .form-grid {
+    .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    .full-width {
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .full {
       grid-column: 1 / -1;
     }
 
     label {
       display: block;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--muted);
-      margin-bottom: 4px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       font-weight: 600;
+      margin-bottom: 4px;
     }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 9px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       font-size: 16px;
       outline: none;
     }
@@ -259,109 +293,285 @@
 
     button.primary {
       width: 100%;
-      margin-top: 12px;
       background: var(--accent);
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 12px;
-      font-size: 0.98rem;
+      padding: 11px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Telemetry Strip */
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-lbl {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* Rig Builder Controls */
+    .builder-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(54, 51, 45, 0.5);
+    }
+
+    .builder-row:last-child {
+      border-bottom: none;
+    }
+
+    .builder-lbl {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+      min-width: 78px;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: flex-end;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      color: #fff;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .swatch.active {
+      border-color: #fff;
+      transform: scale(1.12);
+    }
+
+    /* Segmented Tabs */
+    .segmented {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    button.primary:active {
-      background: var(--accent-hover);
+    .seg-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
     }
 
-    .log-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 18px 0 10px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .entry {
+    /* List Items */
+    .item-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 12px;
       margin-bottom: 10px;
+    }
+
+    .item-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .entry-tag {
+    .tag {
       display: inline-block;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       text-transform: uppercase;
       padding: 2px 7px;
-      border-radius: 6px;
-      margin-bottom: 5px;
-      background: var(--surface-elevated);
+      border-radius: 5px;
+      background: var(--surface-2);
       color: var(--amber);
       border: 1px solid var(--border);
-    }
-
-    .entry-tag.mod {
-      color: #f28c5e;
-    }
-
-    .entry-title {
-      font-weight: 600;
-      font-size: 0.98rem;
       margin-bottom: 4px;
     }
 
-    .entry-meta {
-      font-size: 0.78rem;
+    .tag.installed { color: var(--green); }
+    .tag.garage { color: #5aa9e6; }
+    .tag.wishlist { color: #f28c5e; }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .item-meta {
+      font-size: 0.77rem;
       color: var(--muted);
+      margin-top: 4px;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
 
-    .entry-notes {
-      font-size: 0.84rem;
-      color: #d4cfc3;
+    .item-notes {
+      font-size: 0.82rem;
+      color: #d6d0c4;
       margin-top: 6px;
       line-height: 1.35;
     }
 
-    .delete-btn {
-      background: transparent;
+    /* Health Bar */
+    .health-track {
+      height: 6px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 6px;
       border: 1px solid var(--border);
+    }
+
+    .health-fill {
+      height: 100%;
+      background: var(--green);
+      transition: width 0.25s ease;
+    }
+
+    .health-fill.warn { background: var(--amber); }
+    .health-fill.due { background: var(--danger); }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(24, 23, 21, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 8px calc(var(--safe-bottom) + 6px);
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
       color: var(--muted);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 700;
       cursor: pointer;
+      padding: 2px 10px;
     }
 
-    .delete-btn:active {
-      border-color: var(--danger);
-      color: var(--danger);
+    .nav-btn span.ico {
+      font-size: 1.2rem;
     }
 
-    .empty-state {
+    .nav-btn.active {
+      color: var(--accent-bright);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .empty {
       text-align: center;
       color: var(--muted);
-      padding: 24px 12px;
-      font-size: 0.88rem;
+      padding: 22px 12px;
       border: 1px dashed var(--border);
       border-radius: 12px;
+      font-size: 0.85rem;
     }
   </style>
 
-  <!-- Import Map for Three.js + OrbitControls -->
+  <!-- Three.js Import Map -->
   <script type="importmap">
     {
       "imports": {
@@ -373,125 +583,450 @@
 </head>
 <body>
 
+  <!-- Top Bar -->
   <header>
-    <div class="brand">
-      <h1>🔧 1985 Toyota 4Runner</h1>
-      <span>N60 • 22R-E • Solid Front Axle</span>
+    <div class="rig-selector-wrap">
+      <select id="rig-select" class="rig-select" aria-label="Select Vehicle"></select>
+      <button class="icon-btn accent" id="open-add-rig">+ Rig</button>
     </div>
-    <div class="header-actions">
-      <span class="pill" id="live-spec">Stock • 29"</span>
-      <button class="icon-btn" id="force-update-btn" title="Reload latest from GitHub">↻ Sync</button>
-    </div>
+    <button class="icon-btn" id="sync-btn" title="Force reload latest version">↻ Sync</button>
   </header>
 
-  <!-- 3D Rig Showcase -->
-  <section class="viewer-shell">
-    <div id="canvas-wrap">
-      <div class="hint">Drag to orbit • Pinch to zoom</div>
+  <!-- PAGE 1: GARAGE & 3D RIG BUILDER -->
+  <section id="page-garage" class="page active">
+    <div class="viewport-card">
+      <div class="vp-badge-top">
+        <span class="vp-pill" id="vp-subtitle">1985 • 22R-E</span>
+        <span class="vp-pill" id="vp-stance">Stock • 29"</span>
+      </div>
+      <div id="canvas-wrap"></div>
+      <div class="vp-hint">Drag to orbit • Pinch to zoom</div>
     </div>
 
-    <div class="rig-controls">
-      <div class="control-row">
-        <span class="control-label">Paint</span>
-        <div class="btn-group" id="paint-group">
-          <button class="swatch active" style="background:#b9471c" data-color="#b9471c" title="Burnt Orange"></button>
-          <button class="swatch" style="background:#d9cdb8" data-color="#d9cdb8" title="Almond Beige"></button>
-          <button class="swatch" style="background:#8f241e" data-color="#8f241e" title="Cardinal Red"></button>
-          <button class="swatch" style="background:#2d4a6e" data-color="#2d4a6e" title="Medium Blue"></button>
-          <button class="swatch" style="background:#262626" data-color="#262626" title="Black"></button>
+    <div class="pad">
+      <!-- Quick Telemetry -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Rig Telemetry</h2>
+          <button class="secondary" id="update-odo-btn">Update Odometer</button>
+        </div>
+        <div class="grid-3">
+          <div class="stat-box">
+            <div class="stat-val" id="stat-odo">184,500</div>
+            <div class="stat-lbl" id="stat-unit">Miles</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-due">2</div>
+            <div class="stat-lbl">Items Due</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-spend">$0</div>
+            <div class="stat-lbl">Total Invested</div>
+          </div>
         </div>
       </div>
 
-      <div class="control-row">
-        <span class="control-label">Lift</span>
-        <div class="btn-group" id="lift-group">
-          <button class="chip-btn active" data-lift="0">Stock</button>
-          <button class="chip-btn" data-lift="2">2"</button>
-          <button class="chip-btn" data-lift="4">4" Swap</button>
+      <!-- Build Your Rig 3D Customizer -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Build Your Rig (3D Config)</h2>
+          <button class="secondary" id="toggle-builder-btn">Hide</button>
+        </div>
+
+        <div id="builder-controls">
+          <div class="builder-row">
+            <span class="builder-lbl">Archetype</span>
+            <select id="cfg-archetype" style="max-width: 210px; padding: 6px 8px; font-size: 0.82rem;">
+              <option value="suv_classic">Classic SUV (4Runner / Cruiser)</option>
+              <option value="pickup_modern">Modern Pickup (Tundra / Tacoma)</option>
+              <option value="pickup_classic">Classic Solid-Axle Pickup</option>
+              <option value="dirtbike">Dirt Bike / Enduro</option>
+              <option value="dualsport">Dual-Sport / ADV Bike</option>
+            </select>
+          </div>
+
+          <div class="builder-row">
+            <span class="builder-lbl">Paint</span>
+            <div class="chip-wrap" id="cfg-paint">
+              <button class="swatch" style="background:#b9471c" data-val="#b9471c" title="Burnt Orange"></button>
+              <button class="swatch" style="background:#d9cdb8" data-val="#d9cdb8" title="Almond Beige"></button>
+              <button class="swatch" style="background:#8f241e" data-val="#8f241e" title="Cardinal Red"></button>
+              <button class="swatch" style="background:#2d4a6e" data-val="#2d4a6e" title="Cavalry Blue"></button>
+              <button class="swatch" style="background:#3e4a3d" data-val="#3e4a3d" title="Army Green"></button>
+              <button class="swatch" style="background:#e6e6e6" data-val="#e6e6e6" title="White"></button>
+              <button class="swatch" style="background:#222222" data-val="#222222" title="Black"></button>
+            </div>
+          </div>
+
+          <div class="builder-row">
+            <span class="builder-lbl">Lift / Susp</span>
+            <div class="chip-wrap" id="cfg-lift">
+              <button class="chip" data-val="0">Stock</button>
+              <button class="chip" data-val="2">2"</button>
+              <button class="chip" data-val="4">4"</button>
+              <button class="chip" data-val="6">6"</button>
+            </div>
+          </div>
+
+          <div class="builder-row" id="row-tires">
+            <span class="builder-lbl">Tires</span>
+            <div class="chip-wrap" id="cfg-tire">
+              <button class="chip" data-val="29">29"</button>
+              <button class="chip" data-val="31">31"</button>
+              <button class="chip" data-val="33">33"</button>
+              <button class="chip" data-val="35">35"</button>
+              <button class="chip" data-val="37">37"</button>
+            </div>
+          </div>
+
+          <div class="builder-row">
+            <span class="builder-lbl">Wheels</span>
+            <div class="chip-wrap" id="cfg-wheel">
+              <button class="chip" data-val="chrome">Chrome</button>
+              <button class="chip" data-val="black">Black</button>
+              <button class="chip" data-val="bronze">Bronze</button>
+            </div>
+          </div>
+
+          <div class="builder-row" id="row-truck-gear">
+            <span class="builder-lbl">Armor & Top</span>
+            <div class="chip-wrap" id="cfg-truck-addons">
+              <button class="chip" data-addon="shellTop">Shell Top</button>
+              <button class="chip" data-addon="winchBumper">Winch Bumper</button>
+              <button class="chip" data-addon="snorkel">Snorkel</button>
+              <button class="chip" data-addon="roofRack">Roof Rack</button>
+              <button class="chip" data-addon="sliders">Sliders</button>
+            </div>
+          </div>
+
+          <div class="builder-row" id="row-bike-gear" style="display:none;">
+            <span class="builder-lbl">Bike Gear</span>
+            <div class="chip-wrap" id="cfg-bike-addons">
+              <button class="chip" data-addon="handguards">Handguards</button>
+              <button class="chip" data-addon="skidPlate">Skid Plate</button>
+              <button class="chip" data-addon="rallyScreen">Rally Screen</button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="control-row">
-        <span class="control-label">Tires</span>
-        <div class="btn-group" id="tire-group">
-          <button class="chip-btn active" data-tire="29">29"</button>
-          <button class="chip-btn" data-tire="31">31"</button>
-          <button class="chip-btn" data-tire="33">33"</button>
-          <button class="chip-btn" data-tire="35">35"</button>
+      <!-- Quick Fluids & Torque Cheat Sheet -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Fluids & Torque Cheat Sheet</h2>
+          <button class="secondary" id="edit-specs-btn">Edit</button>
         </div>
-      </div>
-
-      <div class="control-row">
-        <span class="control-label">Shell Top</span>
-        <div class="btn-group" id="top-group">
-          <button class="chip-btn active" data-top="on">Installed</button>
-          <button class="chip-btn" data-top="off">Topless</button>
-        </div>
+        <div id="specs-display" class="item-notes" style="white-space: pre-line; margin-top: 0;"></div>
       </div>
     </div>
   </section>
 
-  <!-- Maintenance & Mods Log -->
-  <main class="container">
-    <div class="card">
-      <h2 class="card-title">+ Log Maintenance or Mod</h2>
-      <form id="log-form">
-        <div class="form-grid">
+  <!-- PAGE 2: MAINTENANCE -->
+  <section id="page-maint" class="page pad">
+    <div class="segmented">
+      <button class="seg-btn active" data-sub="intervals">Upcoming Intervals</button>
+      <button class="seg-btn" data-sub="history">Service History</button>
+    </div>
+
+    <!-- Intervals View -->
+    <div id="maint-intervals-view">
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom: 10px;">+ Track Recurring Interval</h2>
+        <form id="interval-form" class="grid-2">
+          <div class="full">
+            <label>Service Item</label>
+            <input type="text" id="int-name" placeholder="e.g., Engine Oil & Filter (10W-30)" required />
+          </div>
           <div>
-            <label for="type">Entry Type</label>
-            <select id="type">
-              <option value="Maintenance">Maintenance</option>
-              <option value="Mod">Mod / Upgrade</option>
+            <label>Every (Miles / Hrs)</label>
+            <input type="number" id="int-every" placeholder="3000" required inputmode="numeric" />
+          </div>
+          <div>
+            <label>Last Done At</label>
+            <input type="number" id="int-last" placeholder="183000" required inputmode="numeric" />
+          </div>
+          <div class="full">
+            <button type="submit" class="primary" style="margin-top: 4px;">Add Interval Tracker</button>
+          </div>
+        </form>
+      </div>
+      <div id="intervals-list"></div>
+    </div>
+
+    <!-- History View -->
+    <div id="maint-history-view" style="display:none;">
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom: 10px;">+ Log Completed Maintenance</h2>
+        <form id="maint-form" class="grid-2">
+          <div class="full">
+            <label>Task / Repair</label>
+            <input type="text" id="m-task" placeholder="e.g., Front Axle Knuckle Rebuild" required />
+          </div>
+          <div>
+            <label>System</label>
+            <select id="m-cat">
+              <option>Drivetrain / Axles</option>
+              <option>Engine / Cooling</option>
+              <option>Suspension / Steering</option>
+              <option>Brakes</option>
+              <option>Electrical / Body</option>
             </select>
           </div>
-
           <div>
-            <label for="date">Date</label>
-            <input type="date" id="date" required />
+            <label>Date</label>
+            <input type="date" id="m-date" required />
           </div>
-
-          <div class="full-width">
-            <label for="task">Service / Part / Mod</label>
-            <input type="text" id="task" placeholder="e.g., Front Axle Knuckle Rebuild" required />
-          </div>
-
           <div>
-            <label for="mileage">Odometer</label>
-            <input type="number" id="mileage" placeholder="e.g., 184500" inputmode="numeric" />
+            <label>Odometer / Hrs</label>
+            <input type="number" id="m-odo" inputmode="numeric" />
           </div>
-
           <div>
-            <label for="cost">Cost ($)</label>
-            <input type="number" id="cost" placeholder="0.00" step="0.01" inputmode="decimal" />
+            <label>Cost ($)</label>
+            <input type="number" id="m-cost" step="0.01" placeholder="0.00" inputmode="decimal" />
           </div>
+          <div class="full">
+            <label>Part Numbers / Torque / Notes</label>
+            <input type="text" id="m-notes" placeholder="e.g., Koyo bearings, Marlin EcoSeals, 80W-90" />
+          </div>
+          <div class="full">
+            <button type="submit" class="primary" style="margin-top: 4px;">Save Service Record</button>
+          </div>
+        </form>
+      </div>
 
-          <div class="full-width">
-            <label for="notes">Specs / Torque / Notes</label>
-            <input type="text" id="notes" placeholder="e.g., 80W-90 gear oil, trunnion bearing preload" />
-          </div>
+      <div style="margin-bottom: 10px;">
+        <select id="m-filter">
+          <option value="ALL">All Systems</option>
+          <option value="Drivetrain / Axles">Drivetrain / Axles</option>
+          <option value="Engine / Cooling">Engine / Cooling</option>
+          <option value="Suspension / Steering">Suspension / Steering</option>
+          <option value="Brakes">Brakes</option>
+          <option value="Electrical / Body">Electrical / Body</option>
+        </select>
+      </div>
+      <div id="maint-list"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 3: MODS & BUILD PLANNER -->
+  <section id="page-mods" class="page pad">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Build Budget & 3D Preview</h2>
+        <button class="chip" id="preview-mods-btn">Preview Planned: OFF</button>
+      </div>
+      <div class="grid-3">
+        <div class="stat-box">
+          <div class="stat-val" id="mod-installed-cost">$0</div>
+          <div class="stat-lbl">Installed</div>
         </div>
+        <div class="stat-box">
+          <div class="stat-val" id="mod-planned-cost">$0</div>
+          <div class="stat-lbl">Planned</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="mod-count">0/0</div>
+          <div class="stat-lbl">Completed</div>
+        </div>
+      </div>
+    </div>
 
-        <button type="submit" class="primary">Save to Garage Log</button>
+    <div class="card">
+      <h2 class="card-title" style="margin-bottom: 10px;">+ Add Upgrade / Mod</h2>
+      <form id="mod-form" class="grid-2">
+        <div class="full">
+          <label>Mod / Part Name</label>
+          <input type="text" id="mod-name" placeholder="e.g., Chevy 63&quot; Rear Leaf Swap + Bilstein 5125" required />
+        </div>
+        <div>
+          <label>Status</label>
+          <select id="mod-status">
+            <option value="Wishlist">Wishlist</option>
+            <option value="In Garage">In Garage (Ready)</option>
+            <option value="Installed">Installed</option>
+          </select>
+        </div>
+        <div>
+          <label>Cost ($)</label>
+          <input type="number" id="mod-cost" step="0.01" placeholder="0.00" inputmode="decimal" />
+        </div>
+        <div>
+          <label>3D Stance Effect</label>
+          <select id="mod-effect">
+            <option value="none">No 3D Change</option>
+            <option value="lift2">Set Lift: 2"</option>
+            <option value="lift4">Set Lift: 4"</option>
+            <option value="lift6">Set Lift: 6"</option>
+            <option value="tire33">Set Tires: 33"</option>
+            <option value="tire35">Set Tires: 35"</option>
+            <option value="winchBumper">Add Winch Bumper</option>
+            <option value="snorkel">Add Snorkel</option>
+            <option value="roofRack">Add Roof Rack</option>
+            <option value="sliders">Add Rock Sliders</option>
+          </select>
+        </div>
+        <div>
+          <label>System</label>
+          <select id="mod-cat">
+            <option>Suspension</option>
+            <option>Wheels & Tires</option>
+            <option>Armor & Bumpers</option>
+            <option>Drivetrain</option>
+            <option>Engine & Exhaust</option>
+          </select>
+        </div>
+        <div class="full">
+          <label>Part # / Vendor / Fitment Notes</label>
+          <input type="text" id="mod-notes" placeholder="e.g., 12-inch travel shocks, weld-on hangers" />
+        </div>
+        <div class="full">
+          <button type="submit" class="primary" style="margin-top: 4px;">Add to Build Plan</button>
+        </div>
       </form>
     </div>
 
-    <div class="log-header">
-      <span>Build & Service History</span>
-      <span id="count-badge">0 Entries</span>
+    <div id="mods-list"></div>
+  </section>
+
+  <!-- PAGE 4: SHARE & BACKUP -->
+  <section id="page-backup" class="page pad">
+    <div class="card">
+      <h2 class="card-title" style="margin-bottom: 8px;">Share Rig With Friends</h2>
+      <p class="item-notes" style="margin-top: 0;">Export your active rig (including its 3D build config, mods, and specs) as a text code or JSON file to send to a friend—or paste a friend's rig code below to load their truck or bike into your garage.</p>
+      <div class="grid-2" style="margin-top: 10px;">
+        <button class="secondary" id="copy-rig-json">Copy Active Rig Code</button>
+        <button class="secondary" id="download-all-json">Download Full Backup</button>
+      </div>
+      <div style="margin-top: 12px;">
+        <label>Import Friend's Rig or Backup JSON</label>
+        <textarea id="import-box" rows="3" placeholder="Paste rig JSON code here..."></textarea>
+        <button class="primary" id="import-json-btn">Import Into Garage</button>
+      </div>
     </div>
 
-    <div id="entries-list"></div>
-  </main>
+    <div class="card">
+      <h2 class="card-title" style="margin-bottom: 8px;">Manage Active Vehicle</h2>
+      <button class="secondary" id="delete-rig-btn" style="color: var(--danger); border-color: var(--danger); width: 100%;">Delete Active Vehicle</button>
+    </div>
+  </section>
 
-  <!-- 3D Model Engine -->
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="page-garage"><span class="ico">🛻</span><span>Garage</span></button>
+    <button class="nav-btn" data-page="page-maint"><span class="ico">🔧</span><span>Maint</span></button>
+    <button class="nav-btn" data-page="page-mods"><span class="ico">⚙️</span><span>Mods</span></button>
+    <button class="nav-btn" data-page="page-backup"><span class="ico">📤</span><span>Share</span></button>
+  </nav>
+
+  <!-- Add New Rig Modal -->
+  <div class="modal-backdrop" id="add-rig-modal">
+    <div class="modal-box">
+      <div class="card-header">
+        <h2 class="card-title">+ Add Vehicle or Bike</h2>
+        <button class="secondary" id="close-add-rig">Close</button>
+      </div>
+      <form id="new-rig-form" class="grid-2">
+        <div class="full">
+          <label>Vehicle Name</label>
+          <input type="text" id="nr-name" placeholder="e.g., 2018 Toyota Tundra CrewMax" required />
+        </div>
+        <div>
+          <label>Year / Engine</label>
+          <input type="text" id="nr-sub" placeholder="e.g., 2018 • 5.7L V8" required />
+        </div>
+        <div>
+          <label>3D Archetype</label>
+          <select id="nr-arch">
+            <option value="suv_classic">Classic SUV (4Runner / Cruiser)</option>
+            <option value="pickup_modern">Modern Pickup (Tundra / Tacoma)</option>
+            <option value="pickup_classic">Classic Solid-Axle Pickup</option>
+            <option value="dirtbike">Dirt Bike / Enduro</option>
+            <option value="dualsport">Dual-Sport / ADV Bike</option>
+          </select>
+        </div>
+        <div>
+          <label>Current Odometer</label>
+          <input type="number" id="nr-odo" value="0" inputmode="numeric" />
+        </div>
+        <div>
+          <label>Tracking Unit</label>
+          <select id="nr-unit">
+            <option value="Miles">Miles</option>
+            <option value="Hours">Hours (Dirt Bike)</option>
+          </select>
+        </div>
+        <div class="full">
+          <button type="submit" class="primary">Create Vehicle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- App Logic + Parametric 3D Engine -->
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
+    const DB_KEY = 'virtual_garage_db_v2';
+
+    const DEFAULT_DB = {
+      activeId: 'rig_85_4runner',
+      rigs: [
+        {
+          id: 'rig_85_4runner',
+          name: '1985 Toyota 4Runner SR5',
+          subtitle: 'N60 • 22R-E • Solid Front Axle',
+          odo: 184500,
+          unit: 'Miles',
+          specs: 'Engine Oil: 4.9 qt 10W-30\nFront/Rear Diff: 80W-90 GL-5 (2.3 qt F / 2.5 qt R)\nTransfer Case: 75W-90 GL-4 (1.7 qt)\nLug Nuts: 76 ft-lbs • Knuckle Studs: 71 ft-lbs',
+          config: {
+            archetype: 'suv_classic',
+            color: '#b9471c',
+            lift: 0,
+            tire: 29,
+            wheel: 'chrome',
+            addons: {
+              shellTop: true,
+              winchBumper: false,
+              snorkel: false,
+              roofRack: false,
+              sliders: false,
+              handguards: true,
+              skidPlate: true,
+              rallyScreen: false
+            }
+          },
+          intervals: [
+            { id: 'int_1', name: 'Front Axle Knuckle & Birfield Service', every: 30000, last: 154500 },
+            { id: 'int_2', name: 'Engine Oil & Filter (10W-30)', every: 3000, last: 183100 }
+          ],
+          history: [
+            { id: 101, task: 'Baseline Inspection & Compression Check', cat: 'Engine / Cooling', date: '2026-12-08', odo: 184500, cost: 0, notes: 'Bone-stock 22R-E; front knuckle seals weeping & shock bushings worn.' }
+          ],
+          mods: [
+            { id: 201, name: 'Marlin Crawler EcoSeals & Koyo Knuckle Rebuild Kit', status: 'Wishlist', cost: 245, effect: 'none', cat: 'Drivetrain', notes: 'Includes trunnion bearings & wheel bearings' },
+            { id: 202, name: 'Chevy 63" Rear Leaf Swap + 4" Lift + 33" M/Ts', status: 'Wishlist', cost: 1150, effect: 'lift4', cat: 'Suspension', notes: '12" travel shocks + weld-on spring hangers' }
+          ]
+        }
+      ]
+    };
+
+    let db = JSON.parse(localStorage.getItem(DB_KEY)) || DEFAULT_DB;
+    let previewPlanned = false;
+
+    function saveDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function getActiveRig() {
+      return db.rigs.find(r => r.id === db.activeId) || db.rigs[0];
+    }
+
+    // --- THREE.JS PARAMETRIC RIG BUILDER ---
     const container = document.getElementById('canvas-wrap');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x10100f);
-    scene.fog = new THREE.Fog(0x10100f, 10, 24);
+    scene.background = new THREE.Color(0x0f0f0e);
+    scene.fog = new THREE.Fog(0x0f0f0e, 10, 24);
 
     const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
     camera.position.set(4.5, 2.25, 4.7);
@@ -506,27 +1041,22 @@
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
-    controls.target.set(0, 0.92, 0);
-    controls.minDistance = 2.6;
+    controls.target.set(0, 0.9, 0);
+    controls.minDistance = 2.3;
     controls.maxDistance = 11;
     controls.maxPolarAngle = Math.PI / 2 + 0.12;
 
-    // Lighting
-    scene.add(new THREE.HemisphereLight(0xfff5e8, 0x2b2620, 1.15));
-
+    scene.add(new THREE.HemisphereLight(0xfff5e8, 0x2b2620, 1.2));
     const keyLight = new THREE.DirectionalLight(0xfff0dd, 2.0);
     keyLight.position.set(5, 8, 6);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
     scene.add(keyLight);
 
     const rimLight = new THREE.DirectionalLight(0x88aaff, 0.65);
     rimLight.position.set(-6, 4, -5);
     scene.add(rimLight);
 
-    // Garage Grid Floor
     scene.add(new THREE.GridHelper(16, 32, 0x3b362f, 0x22201c));
-
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(16, 16),
       new THREE.MeshStandardMaterial({ color: 0x141311, roughness: 0.9 })
@@ -536,192 +1066,266 @@
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // Materials
-    const paintMat = new THREE.MeshStandardMaterial({
-      color: 0xb9471c, // Factory Burnt Orange
-      roughness: 0.34,
-      metalness: 0.25
-    });
-    const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf0a848, roughness: 0.45 });
-    const shellMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.78, metalness: 0.05 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0x181818, roughness: 0.65 });
-    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd8dce0, roughness: 0.2, metalness: 0.85 });
-    const glassMat = new THREE.MeshStandardMaterial({ color: 0x17222b, roughness: 0.12, metalness: 0.8, transparent: true, opacity: 0.85 });
-    const rubberMat = new THREE.MeshStandardMaterial({ color: 0x191919, roughness: 0.88 });
-    const axleMat = new THREE.MeshStandardMaterial({ color: 0x262523, roughness: 0.6, metalness: 0.4 });
+    const rigHolder = new THREE.Group();
+    scene.add(rigHolder);
 
-    const rigRoot = new THREE.Group();
-    scene.add(rigRoot);
-
-    const sprungBody = new THREE.Group();
-    const unsprungGroup = new THREE.Group();
-    rigRoot.add(sprungBody);
-    rigRoot.add(unsprungGroup);
-
-    function makeBox(w, h, d, mat, x, y, z, rx = 0) {
+    function makeBox(w, h, d, mat, x, y, z, rx = 0, rz = 0) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
       m.position.set(x, y, z);
-      m.rotation.x = rx;
+      m.rotation.set(rx, 0, rz);
       m.castShadow = true;
       m.receiveShadow = true;
       return m;
     }
 
-    // Frame & Body
-    sprungBody.add(makeBox(0.1, 0.12, 3.85, axleMat, -0.42, 0.55, 0));
-    sprungBody.add(makeBox(0.1, 0.12, 3.85, axleMat, 0.42, 0.55, 0));
-    sprungBody.add(makeBox(1.62, 0.48, 3.95, paintMat, 0, 0.84, 0));
-    sprungBody.add(makeBox(1.635, 0.055, 3.7, stripeMat, 0, 0.98, -0.05));
-    sprungBody.add(makeBox(1.58, 0.12, 1.25, paintMat, 0, 1.11, 1.32, 0.04));
-
-    // Grille & Sealed-Beam Headlights
-    sprungBody.add(makeBox(1.54, 0.34, 0.08, trimMat, 0, 0.92, 1.97));
-    sprungBody.add(makeBox(0.55, 0.12, 0.09, chromeMat, 0, 0.94, 1.975));
-    const lightMat = new THREE.MeshStandardMaterial({ color: 0xfff8e6, emissive: 0xffeed0, emissiveIntensity: 0.4 });
-    sprungBody.add(makeBox(0.26, 0.17, 0.09, lightMat, -0.56, 0.94, 1.975));
-    sprungBody.add(makeBox(0.26, 0.17, 0.09, lightMat, 0.56, 0.94, 1.975));
-
-    // Bumpers
-    sprungBody.add(makeBox(1.72, 0.14, 0.16, chromeMat, 0, 0.64, 2.06));
-    sprungBody.add(makeBox(1.72, 0.14, 0.16, chromeMat, 0, 0.64, -2.06));
-
-    // Cab & Forward-Cant B-Pillar
-    sprungBody.add(makeBox(1.46, 0.08, 1.12, paintMat, 0, 1.66, 0.15));
-    sprungBody.add(makeBox(1.44, 0.62, 0.08, paintMat, 0, 1.38, 0.78, -0.34));
-    sprungBody.add(makeBox(1.32, 0.52, 0.09, glassMat, 0, 1.39, 0.785, -0.34));
-    sprungBody.add(makeBox(1.50, 0.62, 0.16, paintMat, 0, 1.37, -0.36, 0.16));
-    sprungBody.add(makeBox(1.48, 0.46, 0.86, glassMat, 0, 1.36, 0.18));
-
-    // Interior Roll Bar & Rear Bench
-    const rollBar = new THREE.Group();
-    rollBar.add(makeBox(1.32, 0.06, 0.06, trimMat, 0, 1.60, -1.15));
-    rollBar.add(makeBox(0.06, 0.55, 0.06, trimMat, -0.63, 1.33, -1.15));
-    rollBar.add(makeBox(0.06, 0.55, 0.06, trimMat, 0.63, 1.33, -1.15));
-    rollBar.add(makeBox(0.06, 0.06, 0.85, trimMat, -0.63, 1.60, -0.75));
-    rollBar.add(makeBox(0.06, 0.06, 0.85, trimMat, 0.63, 1.60, -0.75));
-    rollBar.add(makeBox(1.24, 0.34, 0.42, trimMat, 0, 1.12, -0.82));
-    sprungBody.add(rollBar);
-
-    // Removable Fiberglass Canopy
-    const fiberglassShell = new THREE.Group();
-    fiberglassShell.add(makeBox(1.48, 0.09, 1.56, shellMat, 0, 1.66, -1.18));
-    fiberglassShell.add(makeBox(1.52, 0.58, 1.54, shellMat, 0, 1.36, -1.18));
-    fiberglassShell.add(makeBox(1.54, 0.38, 1.15, glassMat, 0, 1.38, -1.18));
-    fiberglassShell.add(makeBox(1.34, 0.44, 0.08, glassMat, 0, 1.36, -1.94, 0.14));
-    sprungBody.add(fiberglassShell);
-
-    // Flares & Mirrors
-    [1.32, -1.25].forEach(zPos => {
-      [-0.82, 0.82].forEach(xPos => {
-        sprungBody.add(makeBox(0.12, 0.10, 0.82, trimMat, xPos, 0.96, zPos));
+    function getEffectiveConfig(rig) {
+      const cfg = JSON.parse(JSON.stringify(rig.config));
+      rig.mods.forEach(m => {
+        if (m.status === 'Installed' || (previewPlanned && m.status !== 'Installed')) {
+          if (m.effect === 'lift2') cfg.lift = Math.max(cfg.lift, 2);
+          if (m.effect === 'lift4') cfg.lift = Math.max(cfg.lift, 4);
+          if (m.effect === 'lift6') cfg.lift = Math.max(cfg.lift, 6);
+          if (m.effect === 'tire33') cfg.tire = Math.max(cfg.tire, 33);
+          if (m.effect === 'tire35') cfg.tire = Math.max(cfg.tire, 35);
+          if (m.effect === 'winchBumper') cfg.addons.winchBumper = true;
+          if (m.effect === 'snorkel') cfg.addons.snorkel = true;
+          if (m.effect === 'roofRack') cfg.addons.roofRack = true;
+          if (m.effect === 'sliders') cfg.addons.sliders = true;
+        }
       });
-    });
-    sprungBody.add(makeBox(0.18, 0.14, 0.08, chromeMat, -0.88, 1.18, 0.58));
-    sprungBody.add(makeBox(0.18, 0.14, 0.08, chromeMat, 0.88, 1.18, 0.58));
+      return cfg;
+    }
 
-    // Wheels & Solid Axles
-    const wheelMeshes = [];
-    function createWheel() {
-      const wGroup = new THREE.Group();
-      const tireGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.28, 28);
-      tireGeo.rotateZ(Math.PI / 2);
-      const tire = new THREE.Mesh(tireGeo, rubberMat);
-      tire.castShadow = true;
-      wGroup.add(tire);
+    function rebuild3DRig() {
+      while (rigHolder.children.length) rigHolder.remove(rigHolder.children[0]);
 
-      for (let i = 0; i < 12; i++) {
-        const angle = (i / 12) * Math.PI * 2;
-        const lug = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.06, 0.08), rubberMat);
-        lug.position.set(0, Math.cos(angle) * 0.40, Math.sin(angle) * 0.40);
-        lug.rotation.x = -angle;
-        wGroup.add(lug);
+      const rig = getActiveRig();
+      const cfg = getEffectiveConfig(rig);
+
+      const paintMat = new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.34, metalness: 0.25 });
+      const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf0a848, roughness: 0.45 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x181818, roughness: 0.68 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x17222b, roughness: 0.12, metalness: 0.8, transparent: true, opacity: 0.85 });
+      const rubberMat = new THREE.MeshStandardMaterial({ color: 0x171717, roughness: 0.88 });
+      const axleMat = new THREE.MeshStandardMaterial({ color: 0x262523, roughness: 0.6, metalness: 0.4 });
+      const wheelColor = cfg.wheel === 'black' ? 0x1e1e1e : cfg.wheel === 'bronze' ? 0x9c7240 : 0xd8dce0;
+      const wheelMat = new THREE.MeshStandardMaterial({ color: wheelColor, roughness: 0.25, metalness: 0.8 });
+
+      const isBike = cfg.archetype === 'dirtbike' || cfg.archetype === 'dualsport';
+
+      if (isBike) {
+        // --- MOTORCYCLE / DIRT BIKE ARCHETYPE ---
+        const liftOffset = cfg.lift * 0.025;
+        const bikeBody = new THREE.Group();
+        bikeBody.position.y = liftOffset;
+        rigHolder.add(bikeBody);
+
+        // Frame & Engine
+        bikeBody.add(makeBox(0.24, 0.42, 0.72, axleMat, 0, 0.72, 0, 0.15));
+        bikeBody.add(makeBox(0.32, 0.32, 0.44, new THREE.MeshStandardMaterial({ color: 0x7a7e82, metalness: 0.7, roughness: 0.35 }), 0, 0.56, 0.05));
+
+        // Fuel Tank & Shrouds
+        const tankW = cfg.archetype === 'dualsport' ? 0.46 : 0.36;
+        const tankH = cfg.archetype === 'dualsport' ? 0.34 : 0.26;
+        bikeBody.add(makeBox(tankW, tankH, 0.58, paintMat, 0, 0.96, 0.26, -0.18));
+
+        // Seat
+        bikeBody.add(makeBox(0.24, 0.11, 0.78, trimMat, 0, 0.93, -0.34, 0.08));
+
+        // Rear Fender & Side Number Plates
+        bikeBody.add(makeBox(0.22, 0.05, 0.58, paintMat, 0, 0.94, -0.82, 0.24));
+        bikeBody.add(makeBox(0.30, 0.20, 0.46, new THREE.MeshStandardMaterial({ color: 0xf2f0eb }), 0, 0.82, -0.52));
+
+        // Exhaust Header & Muffler
+        bikeBody.add(makeBox(0.11, 0.12, 0.65, wheelMat, 0.20, 0.84, -0.55, 0.18));
+
+        // High Front Fender & Forks
+        bikeBody.add(makeBox(0.18, 0.05, 0.52, paintMat, 0, 0.96, 0.78, -0.12));
+        const forkMat = new THREE.MeshStandardMaterial({ color: 0xc99b3b, metalness: 0.75, roughness: 0.25 });
+        bikeBody.add(makeBox(0.06, 0.92 + liftOffset, 0.06, forkMat, -0.11, 0.78, 0.68, -0.38));
+        bikeBody.add(makeBox(0.06, 0.92 + liftOffset, 0.06, forkMat,  0.11, 0.78, 0.68, -0.38));
+
+        // Handlebars
+        bikeBody.add(makeBox(0.78, 0.04, 0.04, wheelMat, 0, 1.24, 0.48));
+
+        // Swingarm
+        rigHolder.add(makeBox(0.22, 0.08, 0.68, wheelMat, 0, 0.46, -0.46, -0.12));
+
+        // Bike Add-ons
+        if (cfg.addons.handguards) {
+          bikeBody.add(makeBox(0.16, 0.11, 0.14, paintMat, -0.38, 1.23, 0.53));
+          bikeBody.add(makeBox(0.16, 0.11, 0.14, paintMat,  0.38, 1.23, 0.53));
+        }
+        if (cfg.addons.skidPlate) {
+          bikeBody.add(makeBox(0.30, 0.06, 0.48, wheelMat, 0, 0.39, 0.08));
+        }
+        if (cfg.addons.rallyScreen || cfg.archetype === 'dualsport') {
+          bikeBody.add(makeBox(0.26, 0.34, 0.05, glassMat, 0, 1.28, 0.64, -0.35));
+        }
+
+        // Front (21") & Rear (18") Knobby Wheels
+        function makeBikeWheel(radius, width) {
+          const wg = new THREE.Group();
+          const tGeo = new THREE.TorusGeometry(radius - 0.05, width, 12, 28);
+          tGeo.rotateY(Math.PI / 2);
+          wg.add(new THREE.Mesh(tGeo, rubberMat));
+          const rGeo = new THREE.CylinderGeometry(radius - 0.09, radius - 0.09, 0.05, 20);
+          rGeo.rotateZ(Math.PI / 2);
+          wg.add(new THREE.Mesh(rGeo, wheelMat));
+          return wg;
+        }
+        const fWheel = makeBikeWheel(0.37, 0.055);
+        fWheel.position.set(0, 0.37, 0.86);
+        rigHolder.add(fWheel);
+
+        const rWheel = makeBikeWheel(0.34, 0.075);
+        rWheel.position.set(0, 0.34, -0.78);
+        rigHolder.add(rWheel);
+
+      } else {
+        // --- TRUCK & SUV ARCHETYPES ---
+        const isModern = cfg.archetype === 'pickup_modern';
+        const isClassicPickup = cfg.archetype === 'pickup_classic';
+        const bodyLen = isModern ? 4.45 : 3.95;
+        const bodyW = isModern ? 1.78 : 1.62;
+        const wheelZ = isModern ? [1.50, -1.42] : [1.32, -1.25];
+
+        const tireScale = cfg.tire / 29;
+        const baseR = 0.42;
+        const newR = baseR * tireScale;
+        const sprungY = (newR - baseR) + (cfg.lift * 0.032);
+
+        const sprung = new THREE.Group();
+        sprung.position.y = sprungY;
+        const unsprung = new THREE.Group();
+        unsprung.position.y = newR;
+        rigHolder.add(sprung);
+        rigHolder.add(unsprung);
+
+        // Frame & Lower Body
+        sprung.add(makeBox(0.11, 0.13, bodyLen - 0.1, axleMat, -0.44, 0.55, 0));
+        sprung.add(makeBox(0.11, 0.13, bodyLen - 0.1, axleMat,  0.44, 0.55, 0));
+        sprung.add(makeBox(bodyW, isModern ? 0.56 : 0.48, bodyLen, paintMat, 0, isModern ? 0.88 : 0.84, 0));
+
+        if (!isModern) {
+          sprung.add(makeBox(bodyW + 0.015, 0.055, bodyLen - 0.25, stripeMat, 0, 0.98, -0.05));
+        }
+
+        // Hood & Grille
+        const hoodZ = isModern ? 1.54 : 1.32;
+        sprung.add(makeBox(bodyW - 0.04, 0.14, 1.32, paintMat, 0, isModern ? 1.20 : 1.11, hoodZ, 0.04));
+        sprung.add(makeBox(bodyW - 0.08, isModern ? 0.44 : 0.34, 0.08, trimMat, 0, isModern ? 0.98 : 0.92, bodyLen / 2 + 0.01));
+        const lightMat = new THREE.MeshStandardMaterial({ color: 0xfff8e6, emissive: 0xffeed0, emissiveIntensity: 0.45 });
+        sprung.add(makeBox(0.28, 0.18, 0.09, lightMat, -(bodyW * 0.34), isModern ? 1.02 : 0.94, bodyLen / 2 + 0.015));
+        sprung.add(makeBox(0.28, 0.18, 0.09, lightMat,  (bodyW * 0.34), isModern ? 1.02 : 0.94, bodyLen / 2 + 0.015));
+
+        // Cab
+        const cabLen = isModern ? 1.72 : 1.12;
+        const cabZ = isModern ? 0.22 : 0.15;
+        const roofY = isModern ? 1.78 : 1.66;
+        sprung.add(makeBox(bodyW - 0.16, 0.08, cabLen, paintMat, 0, roofY, cabZ));
+        sprung.add(makeBox(bodyW - 0.18, 0.62, 0.08, paintMat, 0, roofY - 0.28, cabZ + cabLen / 2 + 0.08, -0.34));
+        sprung.add(makeBox(bodyW - 0.30, 0.52, 0.09, glassMat, 0, roofY - 0.27, cabZ + cabLen / 2 + 0.085, -0.34));
+        sprung.add(makeBox(bodyW - 0.12, 0.62, 0.15, paintMat, 0, roofY - 0.29, cabZ - cabLen / 2, isModern ? 0 : 0.16));
+        sprung.add(makeBox(bodyW - 0.14, 0.46, cabLen - 0.24, glassMat, 0, roofY - 0.30, cabZ + 0.03));
+
+        // SUV Rear Shell vs Pickup Bed
+        if (cfg.archetype === 'suv_classic') {
+          // Roll bar inside
+          sprung.add(makeBox(1.32, 0.06, 0.06, trimMat, 0, 1.60, -1.15));
+          sprung.add(makeBox(0.06, 0.55, 0.06, trimMat, -0.63, 1.33, -1.15));
+          sprung.add(makeBox(0.06, 0.55, 0.06, trimMat,  0.63, 1.33, -1.15));
+          if (cfg.addons.shellTop) {
+            sprung.add(makeBox(1.48, 0.09, 1.56, trimMat, 0, 1.66, -1.18));
+            sprung.add(makeBox(1.52, 0.58, 1.54, trimMat, 0, 1.36, -1.18));
+            sprung.add(makeBox(1.54, 0.38, 1.15, glassMat, 0, 1.38, -1.18));
+          }
+        } else {
+          // Pickup Bed Cavity
+          sprung.add(makeBox(bodyW - 0.24, 0.36, 1.45, trimMat, 0, isModern ? 1.02 : 0.92, -(bodyLen / 2 - 0.82)));
+        }
+
+        // Bumpers & Winch Option
+        if (cfg.addons.winchBumper) {
+          sprung.add(makeBox(bodyW + 0.14, 0.22, 0.26, trimMat, 0, 0.68, bodyLen / 2 + 0.12));
+          sprung.add(makeBox(0.46, 0.18, 0.22, wheelMat, 0, 0.82, bodyLen / 2 + 0.14)); // Winch drum
+          sprung.add(makeBox(0.75, 0.24, 0.06, trimMat, 0, 0.96, bodyLen / 2 + 0.22)); // Stinger / Bull bar
+        } else {
+          sprung.add(makeBox(bodyW + 0.10, 0.14, 0.16, wheelMat, 0, 0.64, bodyLen / 2 + 0.08));
+        }
+        sprung.add(makeBox(bodyW + 0.10, 0.14, 0.16, wheelMat, 0, 0.64, -(bodyLen / 2 + 0.08)));
+
+        // Optional Snorkel, Roof Rack, Rock Sliders
+        if (cfg.addons.snorkel) {
+          sprung.add(makeBox(0.09, 0.68, 0.11, trimMat, bodyW / 2 + 0.04, 1.34, cabZ + cabLen / 2 + 0.05));
+          sprung.add(makeBox(0.11, 0.14, 0.18, trimMat, bodyW / 2 + 0.04, 1.70, cabZ + cabLen / 2 + 0.02));
+        }
+        if (cfg.addons.roofRack) {
+          sprung.add(makeBox(bodyW - 0.26, 0.08, cabLen + 0.6, trimMat, 0, roofY + 0.08, cabZ - 0.25));
+        }
+        if (cfg.addons.sliders) {
+          sprung.add(makeBox(0.12, 0.07, 1.65, trimMat, -(bodyW / 2 + 0.06), 0.56, 0));
+          sprung.add(makeBox(0.12, 0.07, 1.65, trimMat,  (bodyW / 2 + 0.06), 0.56, 0));
+        }
+
+        // Fender Flares & Mirrors
+        wheelZ.forEach(zPos => {
+          [-(bodyW / 2 + 0.02), (bodyW / 2 + 0.02)].forEach(xPos => {
+            sprung.add(makeBox(0.12, 0.10, 0.85, trimMat, xPos, isModern ? 1.04 : 0.96, zPos));
+          });
+        });
+        sprung.add(makeBox(0.18, 0.14, 0.08, trimMat, -(bodyW / 2 + 0.08), roofY - 0.44, cabZ + cabLen / 2 - 0.1));
+        sprung.add(makeBox(0.18, 0.14, 0.08, trimMat,  (bodyW / 2 + 0.08), roofY - 0.44, cabZ + cabLen / 2 - 0.1));
+
+        // Axles & 4 Wheels
+        wheelZ.forEach(zPos => {
+          unsprung.add(makeBox(bodyW, 0.11, 0.11, axleMat, 0, 0, zPos));
+          unsprung.add(makeBox(0.24, 0.22, 0.24, axleMat, 0.12, 0, zPos));
+        });
+
+        function createTruckWheel() {
+          const wg = new THREE.Group();
+          const tGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.29, 28);
+          tGeo.rotateZ(Math.PI / 2);
+          const tire = new THREE.Mesh(tGeo, rubberMat);
+          tire.castShadow = true;
+          wg.add(tire);
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            const lug = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.06, 0.08), rubberMat);
+            lug.position.set(0, Math.cos(a) * 0.40, Math.sin(a) * 0.40);
+            lug.rotation.x = -a;
+            wg.add(lug);
+          }
+          const rGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.30, 18);
+          rGeo.rotateZ(Math.PI / 2);
+          wg.add(new THREE.Mesh(rGeo, wheelMat));
+          wg.scale.set(tireScale, tireScale, tireScale);
+          return wg;
+        }
+
+        wheelZ.forEach(zPos => {
+          [-(bodyW / 2 + 0.04), (bodyW / 2 + 0.04)].forEach(xPos => {
+            const w = createTruckWheel();
+            w.position.set(xPos, 0, zPos);
+            unsprung.add(w);
+          });
+        });
+
+        if (cfg.archetype === 'suv_classic') {
+          const spare = createTruckWheel();
+          spare.scale.multiplyScalar(0.9);
+          spare.rotation.y = Math.PI / 2;
+          spare.position.set(0.24, 0.98, -(bodyLen / 2 + 0.16));
+          sprung.add(spare);
+        }
       }
 
-      const rimGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.29, 18);
-      rimGeo.rotateZ(Math.PI / 2);
-      wGroup.add(new THREE.Mesh(rimGeo, chromeMat));
-
-      const hubGeo = new THREE.CylinderGeometry(0.07, 0.07, 0.33, 12);
-      hubGeo.rotateZ(Math.PI / 2);
-      wGroup.add(new THREE.Mesh(hubGeo, new THREE.MeshStandardMaterial({ color: 0xcc3322, metalness: 0.6, roughness: 0.3 })));
-      return wGroup;
+      // Update Viewport Badges
+      document.getElementById('vp-subtitle').textContent = rig.subtitle;
+      const liftTxt = cfg.lift === 0 ? 'Stock' : `${cfg.lift}" Lift`;
+      document.getElementById('vp-stance').textContent = isBike ? `${liftTxt} • 21"/18"` : `${liftTxt} • ${cfg.tire}"`;
     }
-
-    const frontAxle = new THREE.Group();
-    frontAxle.add(makeBox(1.56, 0.11, 0.11, axleMat, 0, 0, 1.32));
-    frontAxle.add(makeBox(0.24, 0.22, 0.24, axleMat, 0.22, 0, 1.32));
-    unsprungGroup.add(frontAxle);
-
-    const rearAxle = new THREE.Group();
-    rearAxle.add(makeBox(1.56, 0.11, 0.11, axleMat, 0, 0, -1.25));
-    rearAxle.add(makeBox(0.24, 0.22, 0.24, axleMat, 0, 0, -1.25));
-    unsprungGroup.add(rearAxle);
-
-    [
-      { x: -0.84, z: 1.32 },
-      { x:  0.84, z: 1.32 },
-      { x: -0.84, z: -1.25 },
-      { x:  0.84, z: -1.25 }
-    ].forEach(c => {
-      const w = createWheel();
-      w.position.set(c.x, 0, c.z);
-      unsprungGroup.add(w);
-      wheelMeshes.push(w);
-    });
-
-    const spareTire = createWheel();
-    spareTire.scale.set(0.92, 0.92, 0.92);
-    spareTire.rotation.y = Math.PI / 2;
-    spareTire.position.set(0.25, 0.98, -2.14);
-    sprungBody.add(spareTire);
-
-    // Persisted Rig Visual State
-    const RIG_STATE_KEY = 'garage_rig_visual_v1';
-    let rigState = JSON.parse(localStorage.getItem(RIG_STATE_KEY)) || {
-      color: '#b9471c',
-      lift: 0,
-      tire: 29,
-      top: 'on'
-    };
-
-    function applyRigState() {
-      paintMat.color.set(rigState.color);
-      const tireScale = rigState.tire / 29;
-      const baseTireRadius = 0.42;
-      const newTireRadius = baseTireRadius * tireScale;
-      const tireDeltaY = newTireRadius - baseTireRadius;
-      const liftDeltaY = rigState.lift * 0.032;
-
-      unsprungGroup.position.y = newTireRadius;
-      wheelMeshes.forEach(w => w.scale.set(tireScale, tireScale, tireScale));
-      sprungBody.position.y = tireDeltaY + liftDeltaY;
-      fiberglassShell.visible = (rigState.top === 'on');
-
-      const liftLabel = rigState.lift === 0 ? 'Stock' : `${rigState.lift}" Lift`;
-      document.getElementById('live-spec').textContent = `${liftLabel} • ${rigState.tire}"`;
-
-      document.querySelectorAll('#paint-group .swatch').forEach(b => b.classList.toggle('active', b.dataset.color === rigState.color));
-      document.querySelectorAll('#lift-group button').forEach(b => b.classList.toggle('active', Number(b.dataset.lift) === rigState.lift));
-      document.querySelectorAll('#tire-group button').forEach(b => b.classList.toggle('active', Number(b.dataset.tire) === rigState.tire));
-      document.querySelectorAll('#top-group button').forEach(b => b.classList.toggle('active', b.dataset.top === rigState.top));
-
-      localStorage.setItem(RIG_STATE_KEY, JSON.stringify(rigState));
-    }
-
-    applyRigState();
-
-    document.querySelectorAll('#paint-group .swatch').forEach(btn => {
-      btn.addEventListener('click', () => { rigState.color = btn.dataset.color; applyRigState(); });
-    });
-    document.querySelectorAll('#lift-group button').forEach(btn => {
-      btn.addEventListener('click', () => { rigState.lift = Number(btn.dataset.lift); applyRigState(); });
-    });
-    document.querySelectorAll('#tire-group button').forEach(btn => {
-      btn.addEventListener('click', () => { rigState.tire = Number(btn.dataset.tire); applyRigState(); });
-    });
-    document.querySelectorAll('#top-group button').forEach(btn => {
-      btn.addEventListener('click', () => { rigState.top = btn.dataset.top; applyRigState(); });
-    });
 
     window.addEventListener('resize', () => {
       camera.aspect = container.clientWidth / container.clientHeight;
@@ -735,99 +1339,418 @@
       renderer.render(scene, camera);
     }
     animate();
-  </script>
 
-  <!-- Maintenance & Mods Log Logic -->
-  <script>
-    const STORAGE_KEY = 'garage_log_v1';
-    const form = document.getElementById('log-form');
-    const entriesList = document.getElementById('entries-list');
-    const countBadge = document.getElementById('count-badge');
-    const dateInput = document.getElementById('date');
+    // --- UI RENDERING & EVENTS ---
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
 
-    dateInput.valueAsDate = new Date();
+    function renderAll() {
+      const rig = getActiveRig();
 
-    // One-tap cache-busting reload for iOS Home Screen updates
-    document.getElementById('force-update-btn').addEventListener('click', () => {
-      const url = new URL(window.location.href);
-      url.searchParams.set('v', Date.now());
-      window.location.replace(url.toString());
-    });
+      // Vehicle Dropdown
+      const sel = document.getElementById('rig-select');
+      sel.innerHTML = db.rigs.map(r => `<option value="${r.id}" ${r.id === rig.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('');
 
-    function getEntries() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-      } catch (e) {
-        return [];
+      // Telemetry
+      document.getElementById('stat-odo').textContent = Number(rig.odo).toLocaleString();
+      document.getElementById('stat-unit').textContent = rig.unit;
+
+      let dueCount = 0;
+      rig.intervals.forEach(i => {
+        if ((rig.odo - i.last) >= i.every * 0.9) dueCount++;
+      });
+      document.getElementById('stat-due').textContent = dueCount;
+
+      const maintCost = rig.history.reduce((a, b) => a + (Number(b.cost) || 0), 0);
+      const instModCost = rig.mods.filter(m => m.status === 'Installed').reduce((a, b) => a + (Number(b.cost) || 0), 0);
+      document.getElementById('stat-spend').textContent = '$' + Math.round(maintCost + instModCost).toLocaleString();
+
+      // Builder Controls Sync
+      const isBike = rig.config.archetype === 'dirtbike' || rig.config.archetype === 'dualsport';
+      document.getElementById('cfg-archetype').value = rig.config.archetype;
+      document.getElementById('row-tires').style.display = isBike ? 'none' : 'flex';
+      document.getElementById('row-truck-gear').style.display = isBike ? 'none' : 'flex';
+      document.getElementById('row-bike-gear').style.display = isBike ? 'flex' : 'none';
+
+      document.querySelectorAll('#cfg-paint .swatch').forEach(b => b.classList.toggle('active', b.dataset.val === rig.config.color));
+      document.querySelectorAll('#cfg-lift .chip').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === rig.config.lift));
+      document.querySelectorAll('#cfg-tire .chip').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === rig.config.tire));
+      document.querySelectorAll('#cfg-wheel .chip').forEach(b => b.classList.toggle('active', b.dataset.val === rig.config.wheel));
+      document.querySelectorAll('[data-addon]').forEach(b => b.classList.toggle('active', !!rig.config.addons[b.dataset.addon]));
+
+      document.getElementById('specs-display').textContent = rig.specs || 'No specs saved yet. Tap Edit to add fluid capacities & torque values.';
+
+      // Intervals List
+      const intList = document.getElementById('intervals-list');
+      if (rig.intervals.length === 0) {
+        intList.innerHTML = `<div class="empty">No recurring intervals tracked yet.</div>`;
+      } else {
+        intList.innerHTML = rig.intervals.map(item => {
+          const used = Math.max(0, rig.odo - item.last);
+          const pct = Math.min(100, Math.round((used / item.every) * 100));
+          const rem = item.every - used;
+          const cls = pct >= 100 ? 'due' : pct >= 85 ? 'warn' : '';
+          return `
+            <div class="item-card">
+              <div class="item-top">
+                <div>
+                  <div class="item-title">${esc(item.name)}</div>
+                  <div class="item-meta">
+                    <span>Every ${item.every.toLocaleString()} ${rig.unit.toLowerCase()}</span>
+                    <span>• ${rem >= 0 ? rem.toLocaleString() + ' left' : Math.abs(rem).toLocaleString() + ' OVERDUE'}</span>
+                  </div>
+                </div>
+                <button class="secondary" onclick="logIntervalDone('${item.id}')">✓ Log Done</button>
+              </div>
+              <div class="health-track"><div class="health-fill ${cls}" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join('');
       }
+
+      // Maintenance History
+      const filterCat = document.getElementById('m-filter').value;
+      const filtered = rig.history.filter(h => filterCat === 'ALL' || h.cat === filterCat);
+      const mList = document.getElementById('maint-list');
+      if (filtered.length === 0) {
+        mList.innerHTML = `<div class="empty">No service records matching this filter.</div>`;
+      } else {
+        mList.innerHTML = filtered.map(h => `
+          <div class="item-card">
+            <div class="item-top">
+              <div>
+                <span class="tag">${esc(h.cat)}</span>
+                <div class="item-title">${esc(h.task)}</div>
+                <div class="item-meta">
+                  <span>📅 ${esc(h.date)}</span>
+                  ${h.odo ? `<span>• 🛣️ ${Number(h.odo).toLocaleString()}</span>` : ''}
+                  ${h.cost ? `<span>• 💵 $${Number(h.cost).toFixed(2)}</span>` : ''}
+                </div>
+                ${h.notes ? `<div class="item-notes">${esc(h.notes)}</div>` : ''}
+              </div>
+              <button class="secondary" onclick="deleteHistory(${h.id})">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Mods List & Stats
+      const plannedCost = rig.mods.filter(m => m.status !== 'Installed').reduce((a, b) => a + (Number(b.cost) || 0), 0);
+      const completedCount = rig.mods.filter(m => m.status === 'Installed').length;
+      document.getElementById('mod-installed-cost').textContent = '$' + Math.round(instModCost).toLocaleString();
+      document.getElementById('mod-planned-cost').textContent = '$' + Math.round(plannedCost).toLocaleString();
+      document.getElementById('mod-count').textContent = `${completedCount}/${rig.mods.length}`;
+
+      const modsList = document.getElementById('mods-list');
+      if (rig.mods.length === 0) {
+        modsList.innerHTML = `<div class="empty">No mods added yet. Plan your next upgrade above!</div>`;
+      } else {
+        modsList.innerHTML = rig.mods.map(m => {
+          const tagCls = m.status === 'Installed' ? 'installed' : m.status === 'In Garage' ? 'garage' : 'wishlist';
+          return `
+            <div class="item-card">
+              <div class="item-top">
+                <div>
+                  <span class="tag ${tagCls}">${esc(m.status)}</span>
+                  <span class="tag">${esc(m.cat)}</span>
+                  <div class="item-title">${esc(m.name)}</div>
+                  <div class="item-meta">
+                    ${m.cost ? `<span>💵 $${Number(m.cost).toFixed(2)}</span>` : ''}
+                    ${m.effect !== 'none' ? `<span>• 🧊 3D Linked</span>` : ''}
+                  </div>
+                  ${m.notes ? `<div class="item-notes">${esc(m.notes)}</div>` : ''}
+                </div>
+                <div style="display:flex; flex-direction:column; gap:5px;">
+                  <button class="secondary" onclick="cycleModStatus(${m.id})">Stage ↻</button>
+                  <button class="secondary" onclick="deleteMod(${m.id})">✕</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      rebuild3DRig();
     }
 
-    function saveEntries(entries) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-      render();
-    }
-
-    window.deleteEntry = function(id) {
-      saveEntries(getEntries().filter(item => item.id !== id));
+    // --- GLOBAL ACTIONS ---
+    window.logIntervalDone = function(id) {
+      const rig = getActiveRig();
+      const item = rig.intervals.find(i => i.id === id);
+      if (!item) return;
+      item.last = rig.odo;
+      rig.history.unshift({
+        id: Date.now(),
+        task: item.name,
+        cat: 'Engine / Cooling',
+        date: new Date().toISOString().split('T')[0],
+        odo: rig.odo,
+        cost: 0,
+        notes: 'Logged from recurring interval tracker'
+      });
+      saveDB();
+      renderAll();
     };
 
-    function escapeHTML(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+    window.deleteHistory = function(id) {
+      const rig = getActiveRig();
+      rig.history = rig.history.filter(h => h.id !== id);
+      saveDB();
+      renderAll();
+    };
 
-    function render() {
-      const entries = getEntries();
-      countBadge.textContent = `${entries.length} ${entries.length === 1 ? 'Entry' : 'Entries'}`;
+    window.cycleModStatus = function(id) {
+      const rig = getActiveRig();
+      const mod = rig.mods.find(m => m.id === id);
+      if (!mod) return;
+      const order = ['Wishlist', 'In Garage', 'Installed'];
+      mod.status = order[(order.indexOf(mod.status) + 1) % order.length];
+      saveDB();
+      renderAll();
+    };
 
-      if (entries.length === 0) {
-        entriesList.innerHTML = `<div class="empty-state">No logs yet. Add a maintenance item or mod above.</div>`;
-        return;
-      }
+    window.deleteMod = function(id) {
+      const rig = getActiveRig();
+      rig.mods = rig.mods.filter(m => m.id !== id);
+      saveDB();
+      renderAll();
+    };
 
-      entriesList.innerHTML = entries.map(item => `
-        <div class="entry">
-          <div>
-            <span class="entry-tag ${item.type === 'Mod' ? 'mod' : ''}">${escapeHTML(item.type || 'Maintenance')}</span>
-            <div class="entry-title">${escapeHTML(item.task)}</div>
-            <div class="entry-meta">
-              <span>📅 ${escapeHTML(item.date)}</span>
-              ${item.mileage ? `<span>• 🛣️ ${Number(item.mileage).toLocaleString()} mi</span>` : ''}
-              ${item.cost ? `<span>• 💵 $${Number(item.cost).toFixed(2)}</span>` : ''}
-            </div>
-            ${item.notes ? `<div class="entry-notes">${escapeHTML(item.notes)}</div>` : ''}
-          </div>
-          <button class="delete-btn" onclick="deleteEntry(${item.id})">Delete</button>
-        </div>
-      `).join('');
-    }
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const newEntry = {
-        id: Date.now(),
-        type: document.getElementById('type').value,
-        task: document.getElementById('task').value.trim(),
-        date: document.getElementById('date').value,
-        mileage: document.getElementById('mileage').value.trim(),
-        cost: document.getElementById('cost').value.trim(),
-        notes: document.getElementById('notes').value.trim()
-      };
-
-      const entries = getEntries();
-      entries.unshift(newEntry);
-      saveEntries(entries);
-
-      document.getElementById('task').value = '';
-      document.getElementById('mileage').value = '';
-      document.getElementById('cost').value = '';
-      document.getElementById('notes').value = '';
+    // Navigation Tabs
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(btn.dataset.page).classList.add('active');
+      });
     });
 
-    render();
+    // Maintenance Sub-tabs
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('maint-intervals-view').style.display = btn.dataset.sub === 'intervals' ? 'block' : 'none';
+        document.getElementById('maint-history-view').style.display = btn.dataset.sub === 'history' ? 'block' : 'none';
+      });
+    });
+
+    // Rig Switcher & Sync
+    document.getElementById('rig-select').addEventListener('change', (e) => {
+      db.activeId = e.target.value;
+      saveDB();
+      renderAll();
+    });
+
+    document.getElementById('sync-btn').addEventListener('click', () => {
+      const u = new URL(window.location.href);
+      u.searchParams.set('v', Date.now());
+      window.location.replace(u.toString());
+    });
+
+    // Telemetry & Specs Edits
+    document.getElementById('update-odo-btn').addEventListener('click', () => {
+      const rig = getActiveRig();
+      const val = prompt(`Enter new ${rig.unit.toLowerCase()} reading:`, rig.odo);
+      if (val !== null && !isNaN(Number(val)) && Number(val) >= 0) {
+        rig.odo = Number(val);
+        saveDB();
+        renderAll();
+      }
+    });
+
+    document.getElementById('edit-specs-btn').addEventListener('click', () => {
+      const rig = getActiveRig();
+      const val = prompt('Edit Fluids & Torque Cheat Sheet:', rig.specs);
+      if (val !== null) {
+        rig.specs = val;
+        saveDB();
+        renderAll();
+      }
+    });
+
+    // 3D Rig Configurator Listeners
+    document.getElementById('toggle-builder-btn').addEventListener('click', (e) => {
+      const box = document.getElementById('builder-controls');
+      const hidden = box.style.display === 'none';
+      box.style.display = hidden ? 'block' : 'none';
+      e.target.textContent = hidden ? 'Hide' : 'Show';
+    });
+
+    document.getElementById('cfg-archetype').addEventListener('change', (e) => {
+      getActiveRig().config.archetype = e.target.value;
+      saveDB();
+      renderAll();
+    });
+
+    document.querySelectorAll('#cfg-paint .swatch').forEach(b => {
+      b.addEventListener('click', () => { getActiveRig().config.color = b.dataset.val; saveDB(); renderAll(); });
+    });
+    document.querySelectorAll('#cfg-lift .chip').forEach(b => {
+      b.addEventListener('click', () => { getActiveRig().config.lift = Number(b.dataset.val); saveDB(); renderAll(); });
+    });
+    document.querySelectorAll('#cfg-tire .chip').forEach(b => {
+      b.addEventListener('click', () => { getActiveRig().config.tire = Number(b.dataset.val); saveDB(); renderAll(); });
+    });
+    document.querySelectorAll('#cfg-wheel .chip').forEach(b => {
+      b.addEventListener('click', () => { getActiveRig().config.wheel = b.dataset.val; saveDB(); renderAll(); });
+    });
+    document.querySelectorAll('[data-addon]').forEach(b => {
+      b.addEventListener('click', () => {
+        const cfg = getActiveRig().config;
+        cfg.addons[b.dataset.addon] = !cfg.addons[b.dataset.addon];
+        saveDB();
+        renderAll();
+      });
+    });
+
+    // Forms
+    document.getElementById('m-date').valueAsDate = new Date();
+
+    document.getElementById('interval-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      getActiveRig().intervals.unshift({
+        id: 'int_' + Date.now(),
+        name: document.getElementById('int-name').value.trim(),
+        every: Number(document.getElementById('int-every').value),
+        last: Number(document.getElementById('int-last').value)
+      });
+      e.target.reset();
+      saveDB();
+      renderAll();
+    });
+
+    document.getElementById('maint-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rig = getActiveRig();
+      rig.history.unshift({
+        id: Date.now(),
+        task: document.getElementById('m-task').value.trim(),
+        cat: document.getElementById('m-cat').value,
+        date: document.getElementById('m-date').value,
+        odo: Number(document.getElementById('m-odo').value) || rig.odo,
+        cost: Number(document.getElementById('m-cost').value) || 0,
+        notes: document.getElementById('m-notes').value.trim()
+      });
+      e.target.reset();
+      document.getElementById('m-date').valueAsDate = new Date();
+      saveDB();
+      renderAll();
+    });
+
+    document.getElementById('m-filter').addEventListener('change', renderAll);
+
+    document.getElementById('mod-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      getActiveRig().mods.unshift({
+        id: Date.now(),
+        name: document.getElementById('mod-name').value.trim(),
+        status: document.getElementById('mod-status').value,
+        cost: Number(document.getElementById('mod-cost').value) || 0,
+        effect: document.getElementById('mod-effect').value,
+        cat: document.getElementById('mod-cat').value,
+        notes: document.getElementById('mod-notes').value.trim()
+      });
+      e.target.reset();
+      saveDB();
+      renderAll();
+    });
+
+    document.getElementById('preview-mods-btn').addEventListener('click', (e) => {
+      previewPlanned = !previewPlanned;
+      e.target.textContent = `Preview Planned: ${previewPlanned ? 'ON' : 'OFF'}`;
+      e.target.classList.toggle('active', previewPlanned);
+      rebuild3DRig();
+    });
+
+    // Add New Rig Modal
+    const modal = document.getElementById('add-rig-modal');
+    document.getElementById('open-add-rig').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('close-add-rig').addEventListener('click', () => modal.classList.remove('open'));
+
+    document.getElementById('new-rig-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newRig = {
+        id: 'rig_' + Date.now(),
+        name: document.getElementById('nr-name').value.trim(),
+        subtitle: document.getElementById('nr-sub').value.trim(),
+        odo: Number(document.getElementById('nr-odo').value) || 0,
+        unit: document.getElementById('nr-unit').value,
+        specs: 'Engine Oil:\nGear Oil / Coolant:\nTorque Specs:',
+        config: {
+          archetype: document.getElementById('nr-arch').value,
+          color: '#2d4a6e',
+          lift: 0,
+          tire: 31,
+          wheel: 'black',
+          addons: { shellTop: true, winchBumper: false, snorkel: false, roofRack: false, sliders: false, handguards: true, skidPlate: true, rallyScreen: false }
+        },
+        intervals: [],
+        history: [],
+        mods: []
+      };
+      db.rigs.push(newRig);
+      db.activeId = newRig.id;
+      e.target.reset();
+      modal.classList.remove('open');
+      saveDB();
+      renderAll();
+    });
+
+    // Share & Backup
+    document.getElementById('copy-rig-json').addEventListener('click', () => {
+      const rigCopy = JSON.parse(JSON.stringify(getActiveRig()));
+      rigCopy.id = 'shared_' + Date.now();
+      navigator.clipboard.writeText(JSON.stringify(rigCopy)).then(() => {
+        alert('Active rig code copied! Text or paste it to a friend so they can import it into their garage.');
+      });
+    });
+
+    document.getElementById('download-all-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `garage-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+    });
+
+    document.getElementById('import-json-btn').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('import-box').value.trim());
+        if (parsed.rigs && Array.isArray(parsed.rigs)) {
+          db = parsed;
+        } else if (parsed.name && parsed.config) {
+          parsed.id = 'imp_' + Date.now();
+          db.rigs.push(parsed);
+          db.activeId = parsed.id;
+        } else {
+          throw new Error('Invalid format');
+        }
+        document.getElementById('import-box').value = '';
+        saveDB();
+        renderAll();
+        alert('Imported into your garage!');
+      } catch (err) {
+        alert('Could not read JSON. Make sure you pasted the full code block.');
+      }
+    });
+
+    document.getElementById('delete-rig-btn').addEventListener('click', () => {
+      if (db.rigs.length <= 1) {
+        alert('You need at least one vehicle in your garage.');
+        return;
+      }
+      if (confirm(`Delete ${getActiveRig().name}?`)) {
+        db.rigs = db.rigs.filter(r => r.id !== db.activeId);
+        db.activeId = db.rigs[0].id;
+        saveDB();
+        renderAll();
+      }
+    });
+
+    renderAll();
   </script>
 </body>
 </html>
