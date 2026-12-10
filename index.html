@@ -3,30 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Garage Log</title>
-
-  <!-- iOS Web App Meta Tags -->
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Garage Log" />
-  <meta name="theme-color" content="#141413" />
-
-  <!-- Inline SVG App Icon for iOS Home Screen -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231c1b18'/%3E%3Cpath d='M126 62a26 26 0 0 1-33.6 24.8L58 121.2a8 8 0 0 1-11.3-11.3l34.4-34.4A26 26 0 0 1 106 42l-13 13 10 10 13-13a26 26 0 0 1 10 10z' fill='%23e8a838'/%3E%3C/svg%3E" />
-
+  <title>1985 4Runner 3D Preview</title>
   <style>
     :root {
-      --bg: #141413;
-      --surface: #1f1e1b;
-      --surface-elevated: #2a2824;
-      --border: #38352f;
+      --bg: #121211;
+      --surface: #1d1c1a;
+      --border: #33302b;
       --text: #f3efe6;
-      --muted: #9c9588;
-      --accent: #e8a838;
-      --accent-dark: #b87e1b;
-      --danger: #d9534f;
-      --safe-top: env(safe-area-inset-top, 20px);
-      --safe-bottom: env(safe-area-inset-bottom, 20px);
+      --muted: #9b9488;
+      --accent: #cc5522;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
     }
 
     * {
@@ -37,296 +24,330 @@
 
     body {
       margin: 0;
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
-      padding: calc(var(--safe-top) + 16px) 16px calc(var(--safe-bottom) + 24px);
-      max-width: 540px;
-      margin-left: auto;
-      margin-right: auto;
-      overscroll-behavior-y: none;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
     }
 
     header {
+      padding: calc(var(--safe-top) + 8px) 16px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.45rem;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .badge {
-      font-size: 0.72rem;
-      background: var(--surface-elevated);
-      color: var(--accent);
-      border: 1px solid var(--border);
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-
-    .card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 16px;
+      z-index: 10;
     }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: -0.01em;
     }
 
-    .full-width {
-      grid-column: 1 / -1;
-    }
-
-    label {
-      display: block;
+    .title-group span {
       font-size: 0.75rem;
       color: var(--muted);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      font-weight: 600;
     }
 
-    input, select {
-      width: 100%;
-      background: var(--bg);
+    .spec-pill {
+      background: #292724;
       border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 9px;
-      padding: 10px 12px;
-      font-size: 16px; /* Prevents iOS auto-zoom on focus */
-      outline: none;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--accent);
-    }
-
-    button.primary {
-      width: 100%;
-      margin-top: 12px;
-      background: var(--accent);
-      color: #141413;
-      border: none;
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    button.primary:active {
-      background: var(--accent-dark);
-      transform: scale(0.99);
-    }
-
-    .log-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 20px 0 10px;
-      font-size: 0.85rem;
-      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      color: #f08855;
     }
 
-    .entry {
+    #canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      touch-action: none;
+    }
+
+    .hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(18, 18, 17, 0.75);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .controls {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(var(--safe-bottom) + 12px);
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .entry-title {
-      font-weight: 600;
-      font-size: 1rem;
-      margin-bottom: 4px;
-    }
-
-    .entry-meta {
-      font-size: 0.8rem;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
       gap: 8px;
     }
 
-    .entry-notes {
-      font-size: 0.85rem;
-      color: #d4cfc3;
-      margin-top: 6px;
-      line-height: 1.35;
+    .control-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+      min-width: 78px;
     }
 
-    .delete-btn {
-      background: transparent;
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    button {
+      background: #262421;
       border: 1px solid var(--border);
-      color: var(--muted);
+      color: var(--text);
       border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .delete-btn:active {
-      border-color: var(--danger);
-      color: var(--danger);
+    button.active {
+      background: var(--accent);
+      border-color: #e66b35;
+      color: #fff;
     }
 
-    .empty-state {
-      text-align: center;
-      color: var(--muted);
-      padding: 28px 12px;
-      font-size: 0.9rem;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      padding: 0;
+    }
+
+    .swatch.active {
+      border-color: #fff;
+      transform: scale(1.1);
     }
   </style>
+  <!-- Import Map for Three.js + OrbitControls -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
 
   <header>
-    <h1>🔧 Garage Log</h1>
-    <span class="badge" id="count-badge">0 Entries</span>
+    <div class="title-group">
+      <h1>1985 Toyota 4Runner SR5</h1>
+      <span>N60 • 22R-E • Solid Front Axle</span>
+    </div>
+    <div class="spec-pill" id="live-spec">Stock • 29"</div>
   </header>
 
-  <div class="card">
-    <form id="log-form">
-      <div class="form-grid">
-        <div class="full-width">
-          <label for="task">Service / Part / Mod</label>
-          <input type="text" id="task" placeholder="e.g., Front Axle Knuckle Rebuild" required />
-        </div>
+  <div id="canvas-wrap">
+    <div class="hint">Drag to orbit • Pinch to zoom</div>
+  </div>
 
-        <div>
-          <label for="date">Date</label>
-          <input type="date" id="date" required />
-        </div>
-
-        <div>
-          <label for="mileage">Odometer / Hours</label>
-          <input type="number" id="mileage" placeholder="e.g., 184500" inputmode="numeric" />
-        </div>
-
-        <div class="full-width">
-          <label for="notes">Specs / Torque / Notes</label>
-          <input type="text" id="notes" placeholder="e.g., 80W-90 gear oil, trunnion bearing preload" />
-        </div>
+  <div class="controls">
+    <div class="control-row">
+      <span class="control-label">Paint</span>
+      <div class="btn-group" id="paint-group">
+        <button class="swatch active" style="background:#b9471c" data-color="#b9471c" title="Burnt Orange"></button>
+        <button class="swatch" style="background:#d9cdb8" data-color="#d9cdb8" title="Almond Beige"></button>
+        <button class="swatch" style="background:#8f241e" data-color="#8f241e" title="Cardinal Red"></button>
+        <button class="swatch" style="background:#2d4a6e" data-color="#2d4a6e" title="Medium Blue"></button>
+        <button class="swatch" style="background:#262626" data-color="#262626" title="Black"></button>
       </div>
+    </div>
 
-      <button type="submit" class="primary">+ Save Entry</button>
-    </form>
+    <div class="control-row">
+      <span class="control-label">Lift</span>
+      <div class="btn-group" id="lift-group">
+        <button class="active" data-lift="0">Stock</button>
+        <button data-lift="2">2"</button>
+        <button data-lift="4">4" Swap</button>
+      </div>
+    </div>
+
+    <div class="control-row">
+      <span class="control-label">Tires</span>
+      <div class="btn-group" id="tire-group">
+        <button class="active" data-tire="29">29"</button>
+        <button data-tire="31">31"</button>
+        <button data-tire="33">33"</button>
+        <button data-tire="35">35"</button>
+      </div>
+    </div>
+
+    <div class="control-row">
+      <span class="control-label">Shell Top</span>
+      <div class="btn-group" id="top-group">
+        <button class="active" data-top="on">Installed</button>
+        <button data-top="off">Topless</button>
+      </div>
+    </div>
   </div>
 
-  <div class="log-header">
-    <span>Service History</span>
-    <span id="storage-status">Saved Locally</span>
-  </div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-  <div id="entries-list"></div>
+    const container = document.getElementById('canvas-wrap');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x121211);
+    scene.fog = new THREE.Fog(0x121211, 10, 24);
 
-  <script>
-    const STORAGE_KEY = 'garage_log_v1';
-    const form = document.getElementById('log-form');
-    const entriesList = document.getElementById('entries-list');
-    const countBadge = document.getElementById('count-badge');
-    const dateInput = document.getElementById('date');
+    const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+    camera.position.set(4.6, 2.3, 4.8);
 
-    // Default date to today
-    dateInput.valueAsDate = new Date();
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
 
-    function getEntries() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-      } catch (e) {
-        return [];
-      }
-    }
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.target.set(0, 0.95, 0);
+    controls.minDistance = 2.6;
+    controls.maxDistance = 11;
+    controls.maxPolarAngle = Math.PI / 2 + 0.12;
 
-    function saveEntries(entries) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-      render();
-    }
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xfff5e8, 0x2b2620, 1.1);
+    scene.add(hemiLight);
 
-    function deleteEntry(id) {
-      const updated = getEntries().filter(item => item.id !== id);
-      saveEntries(updated);
-    }
+    const keyLight = new THREE.DirectionalLight(0xfff0dd, 2.0);
+    keyLight.position.set(5, 8, 6);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
 
-    function render() {
-      const entries = getEntries();
-      countBadge.textContent = `${entries.length} ${entries.length === 1 ? 'Entry' : 'Entries'}`;
+    const rimLight = new THREE.DirectionalLight(0x88aaff, 0.65);
+    rimLight.position.set(-6, 4, -5);
+    scene.add(rimLight);
 
-      if (entries.length === 0) {
-        entriesList.innerHTML = `<div class="empty-state">No logs yet. Add your first maintenance item above to test local storage.</div>`;
-        return;
-      }
+    // Garage Grid Floor
+    const grid = new THREE.GridHelper(16, 32, 0x3b362f, 0x22201c);
+    scene.add(grid);
 
-      entriesList.innerHTML = entries.map(item => `
-        <div class="entry">
-          <div>
-            <div class="entry-title">${escapeHTML(item.task)}</div>
-            <div class="entry-meta">
-              <span>📅 ${escapeHTML(item.date)}</span>
-              ${item.mileage ? `<span>• 🛣️ ${Number(item.mileage).toLocaleString()} mi</span>` : ''}
-            </div>
-            ${item.notes ? `<div class="entry-notes">${escapeHTML(item.notes)}</div>` : ''}
-          </div>
-          <button class="delete-btn" onclick="deleteEntry(${item.id})">Delete</button>
-        </div>
-      `).join('');
-    }
+    const floorGeo = new THREE.PlaneGeometry(16, 16);
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x151412, roughness: 0.9 });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.002;
+    floor.receiveShadow = true;
+    scene.add(floor);
 
-    function escapeHTML(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const newEntry = {
-        id: Date.now(),
-        task: document.getElementById('task').value.trim(),
-        date: document.getElementById('date').value,
-        mileage: document.getElementById('mileage').value.trim(),
-        notes: document.getElementById('notes').value.trim()
-      };
-
-      const entries = getEntries();
-      entries.unshift(newEntry);
-      saveEntries(entries);
-
-      document.getElementById('task').value = '';
-      document.getElementById('mileage').value = '';
-      document.getElementById('notes').value = '';
+    // Materials
+    const paintMat = new THREE.MeshStandardMaterial({
+      color: 0xb9471c, // Classic 1985 Toyota Burnt Orange
+      roughness: 0.34,
+      metalness: 0.25
     });
 
-    render();
-  </script>
-</body>
-</html>
+    const stripeMat = new THREE.MeshStandardMaterial({
+      color: 0xf0a848, // Vintage 80s Toyota tri-tone accent stripe
+      roughness: 0.45
+    });
+
+    const shellMat = new THREE.MeshStandardMaterial({
+      color: 0x1c1c1c, // Textured matte black fiberglass canopy
+      roughness: 0.78,
+      metalness: 0.05
+    });
+
+    const trimMat = new THREE.MeshStandardMaterial({
+      color: 0x181818,
+      roughness: 0.65
+    });
+
+    const chromeMat = new THREE.MeshStandardMaterial({
+      color: 0xd8dce0,
+      roughness: 0.2,
+      metalness: 0.85
+    });
+
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: 0x17222b,
+      roughness: 0.12,
+      metalness: 0.8,
+      transparent: true,
+      opacity: 0.85
+    });
+
+    const rubberMat = new THREE.MeshStandardMaterial({
+      color: 0x191919,
+      roughness: 0.88
+    });
+
+    const axleMat = new THREE.MeshStandardMaterial({
+      color: 0x262523,
+      roughness: 0.6,
+      metalness: 0.4
+    });
+
+    // Root Rig Groups
+    const rigRoot = new THREE.Group();
+    scene.add(rigRoot);
+
+    const sprungBody = new THREE.Group(); // Lifts up with suspension & tires
+    const unsprungGroup = new THREE.Group(); // Axles + wheels move with tire radius
+    rigRoot.add(sprungBody);
+    rigRoot.add(unsprungGroup);
+
+    // Helper for boxes
+    function makeBox(w, h, d, mat, x, y, z, rx = 0) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      m.rotation.x = rx;
+      m.castShadow = true;
+      m.receiveShadow = true;
+      return m;
+    }
+
+    // --- SPRUNG BODY (1985 4Runner N60) ---
+    // Frame Rails
+    sprungBody.add(makeBox(0.1, 0.12, 3.85, axleMat, -0.42, 0.55, 0));
+    sprungBody.add(makeBox(0.1, 0.12, 3.85, axleMat, 0.42, 0.55, 0));
+
+    // Lower Tub / Bed / Rocker Panels
+    sprungBody.add(makeBox(1.62, 0.48, 3.95, paintMat, 0, 0.84, 0));
+
+    // Classic 80s Side Hockey-Stick Stripe
+    sprungBody.add(makeBox(1.635, 0.055, 3.7, stripeMat, 0, 0.98, -0.05));
+
+    // Hood (Slightly sloped front)
+    sprungBody.add(makeBox(1.58, 0.12, 1.25, paintMat, 0, 1.11, 1.32, 0.04));
+
+    // Front Grille & Headlights (1985 Square Sealed Beams)
+    sprungBody.add(makeBox(1.54, 0.34, 0.08, trimMat, 0, 0.92, 1.97));
+    sprungBody.add(makeBox(0.55, 0.12, 0.09, chromeMat, 0, 0.94, 1.975)); // Center grille emblem bar
+    const lightMat = new THREE.MeshStandardMaterial({ color:
