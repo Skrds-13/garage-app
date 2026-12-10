@@ -16,732 +16,151 @@
   <script>
     (function generateAppIcon() {
       const c = document.createElement('canvas');
-      c.width = 180;
-      c.height = 180;
+      c.width = 180; c.height = 180;
       const ctx = c.getContext('2d');
-
       ctx.fillStyle = '#181715';
       ctx.fillRect(0, 0, 180, 180);
-
-      // Retro 80s Tri-Tone Diagonal Stripes
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(0, 115); ctx.lineTo(115, 0); ctx.lineTo(180, 0); ctx.lineTo(0, 180);
       ctx.closePath();
       ctx.clip();
-
-      ctx.fillStyle = '#f2b632';
-      ctx.fillRect(0, 0, 180, 180);
-      ctx.fillStyle = '#d95b26';
-      ctx.beginPath(); ctx.moveTo(28, 180); ctx.lineTo(180, 28); ctx.lineTo(180, 180); ctx.fill();
-      ctx.fillStyle = '#a82820';
-      ctx.beginPath(); ctx.moveTo(64, 180); ctx.lineTo(180, 64); ctx.lineTo(180, 180); ctx.fill();
+      ctx.fillStyle = '#f2b632'; ctx.fillRect(0, 0, 180, 180);
+      ctx.fillStyle = '#d95b26'; ctx.beginPath(); ctx.moveTo(28, 180); ctx.lineTo(180, 28); ctx.lineTo(180, 180); ctx.fill();
+      ctx.fillStyle = '#a82820'; ctx.beginPath(); ctx.moveTo(64, 180); ctx.lineTo(180, 64); ctx.lineTo(180, 180); ctx.fill();
       ctx.restore();
-
       ctx.fillStyle = 'rgba(20, 19, 17, 0.92)';
-      ctx.beginPath();
-      ctx.roundRect(24, 24, 132, 132, 28);
-      ctx.fill();
-      ctx.strokeStyle = '#3b3730';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      // Wrench Emblem
+      ctx.beginPath(); ctx.roundRect(24, 24, 132, 132, 28); ctx.fill();
+      ctx.strokeStyle = '#3b3730'; ctx.lineWidth = 3; ctx.stroke();
       ctx.save();
-      ctx.translate(90, 90);
-      ctx.rotate(-Math.PI / 4);
+      ctx.translate(90, 90); ctx.rotate(-Math.PI / 4);
       ctx.fillStyle = '#f3efe6';
       ctx.beginPath(); ctx.roundRect(-10, -42, 20, 84, 6); ctx.fill();
       ctx.beginPath(); ctx.arc(0, -40, 22, 0, Math.PI * 2); ctx.arc(0, 40, 22, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#141311';
-      ctx.fillRect(-8, -62, 16, 22);
-      ctx.fillRect(-8, 40, 16, 22);
+      ctx.fillRect(-8, -62, 16, 22); ctx.fillRect(-8, 40, 16, 22);
       ctx.restore();
-
       document.getElementById('ios-icon').href = c.toDataURL('image/png');
     })();
   </script>
 
   <style>
     :root {
-      --bg: #121211;
-      --surface: #1c1b19;
-      --surface-2: #262421;
-      --border: #36332d;
-      --text: #f3efe6;
-      --muted: #9b9488;
-      --accent: #cc5522;
-      --accent-bright: #e66b35;
-      --amber: #e8a838;
-      --green: #4caf6e;
-      --danger: #d9534f;
-      --safe-top: env(safe-area-inset-top, 12px);
-      --safe-bottom: env(safe-area-inset-bottom, 16px);
+      --bg: #121211; --surface: #1c1b19; --surface-2: #262421; --border: #36332d;
+      --text: #f3efe6; --muted: #9b9488; --accent: #cc5522; --accent-bright: #e66b35;
+      --amber: #e8a838; --green: #4caf6e; --danger: #d9534f;
+      --safe-top: env(safe-area-inset-top, 12px); --safe-bottom: env(safe-area-inset-bottom, 16px);
     }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: calc(var(--safe-bottom) + 72px); overscroll-behavior-y: none; }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: calc(var(--safe-bottom) + 72px);
-      overscroll-behavior-y: none;
-    }
-
-    /* Header */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(24, 23, 21, 0.95);
-      backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(24, 23, 21, 0.95); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: calc(var(--safe-top) + 6px) 14px 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand-title {
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-sub {
-      font-size: 0.68rem;
-      color: var(--muted);
-    }
-
-    .header-btns {
-      display: flex;
-      gap: 6px;
-    }
-
-    .icon-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .icon-btn.accent {
-      background: var(--accent);
-      border-color: var(--accent-bright);
-      color: #fff;
-    }
-
-    /* Pages */
-    .page {
-      display: none;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    .page.active {
-      display: block;
-    }
-
-    .pad {
-      padding: 12px 14px 0;
-    }
-
-    /* Pinned 3D Showroom Section */
-    .pinned-showroom {
-      position: sticky;
-      top: calc(var(--safe-top) + 46px);
-      z-index: 25;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-    }
-
-    #canvas-wrap {
-      width: 100%;
-      height: 37dvh;
-      min-height: 230px;
-      max-height: 320px;
-      background: #0d0d0c;
-      touch-action: none;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .vp-overlay-top {
-      position: absolute;
-      top: 8px;
-      left: 10px;
-      right: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    .vp-pill {
-      background: rgba(20, 19, 17, 0.84);
-      backdrop-filter: blur(6px);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.69rem;
-      font-weight: 700;
-      color: #f28c5e;
-      pointer-events: auto;
-    }
-
-    .vp-pill.interactive {
-      cursor: pointer;
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    .vp-pill.interactive.crawling {
-      background: rgba(204, 85, 34, 0.88);
-      color: #fff;
-    }
-
-    .vp-hint {
-      position: absolute;
-      bottom: 6px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(18, 18, 17, 0.72);
-      color: #d6d0c4;
-      font-size: 0.64rem;
-      padding: 2px 9px;
-      border-radius: 999px;
-      pointer-events: none;
-      white-space: nowrap;
-    }
-
-    /* Carousel Strip + 4-Stat Bar */
-    .carousel-card {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 8px 12px 10px;
-      touch-action: pan-y;
-      user-select: none;
-    }
-
-    .car-nav-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .car-arrow {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 1.15rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .car-title-wrap {
-      flex: 1;
-      text-align: center;
-      min-width: 0;
-    }
-
-    .car-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .car-dots {
-      display: flex;
-      justify-content: center;
-      gap: 5px;
-      margin-top: 4px;
-    }
-
-    .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--border);
-      transition: all 0.2s ease;
-    }
-
-    .dot.active {
-      width: 16px;
-      background: var(--accent-bright);
-    }
-
-    .select-bar {
-      margin-top: 7px;
-      background: rgba(204, 85, 34, 0.16);
-      border: 1px solid var(--accent);
-      border-radius: 9px;
-      padding: 6px 10px;
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-    }
-
-    .select-bar.visible {
-      display: flex;
-    }
-
-    .rig-stats-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .mini-stat {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 4px;
-      text-align: center;
-      min-width: 0;
-    }
-
-    .mini-val {
-      font-size: 0.75rem;
-      font-weight: 800;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .mini-lbl {
-      font-size: 0.6rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      margin-top: 1px;
-    }
-
-    /* Compact Horizontal Customizer Dock */
-    .dock-wrap {
-      padding: 10px 14px 0;
-    }
-
-    .dock-tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .dock-tab {
-      flex: 1;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 9px;
-      padding: 7px 6px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .dock-tab.active {
-      background: var(--surface-2);
-      color: var(--amber);
-      border-color: var(--amber);
-    }
-
-    .dock-panel {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-
-    .dock-panel.active {
-      display: block;
-    }
-
-    .dock-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .dock-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .dock-lbl {
-      font-size: 0.71rem;
-      color: var(--muted);
-      font-weight: 700;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .chip-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      justify-content: flex-end;
-    }
-
-    .chip {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 7px;
-      padding: 5px 9px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .chip.active {
-      background: var(--accent);
-      border-color: var(--accent-bright);
-      color: #fff;
-    }
-
-    .swatch {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid var(--border);
-      padding: 0;
-      cursor: pointer;
-    }
-
-    .swatch.active {
-      border-color: #fff;
-      transform: scale(1.12);
-    }
-
-    /* Onboarding Empty Garage Screen */
-    .onboarding-wrap {
-      max-width: 520px;
-      margin: 18px auto;
-      padding: 0 14px;
-    }
-
-    .hero-banner {
-      background: linear-gradient(145deg, #24211d, #181715);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 16px;
-      margin-bottom: 14px;
-      text-align: center;
-    }
-
-    .hero-banner h1 {
-      margin: 0 0 6px;
-      font-size: 1.35rem;
-      letter-spacing: -0.02em;
-    }
-
-    .hero-banner p {
-      margin: 0;
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    /* General Cards & Forms */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .card-title {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--amber);
-      font-weight: 700;
-      margin: 0;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .full {
-      grid-column: 1 / -1;
-    }
-
-    label {
-      display: block;
-      font-size: 0.69rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 9px;
-      padding: 9px 11px;
-      font-size: 16px;
-      outline: none;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-
-    button.primary {
-      width: 100%;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 11px;
-      font-size: 0.94rem;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-
-    button.secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 11px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .stat-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 8px;
-      text-align: center;
-    }
-
-    .stat-val {
-      font-size: 1rem;
-      font-weight: 800;
-    }
-
-    .stat-lbl {
-      font-size: 0.65rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      margin-top: 2px;
-    }
-
-    .segmented {
-      display: flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-      margin-bottom: 12px;
-    }
-
-    .seg-btn {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 8px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .seg-btn.active {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .item-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .tag {
-      display: inline-block;
-      font-size: 0.65rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      padding: 2px 7px;
-      border-radius: 5px;
-      background: var(--surface-2);
-      color: var(--amber);
-      border: 1px solid var(--border);
-      margin-bottom: 4px;
-    }
-
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .brand-title { font-size: 1rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 0.68rem; color: var(--muted); }
+    .header-btns { display: flex; gap: 6px; }
+    .icon-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 9px; padding: 6px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .icon-btn.accent { background: var(--accent); border-color: var(--accent-bright); color: #fff; }
+
+    .page { display: none; max-width: 600px; margin: 0 auto; }
+    .page.active { display: block; }
+    .pad { padding: 12px 14px 0; }
+
+    .pinned-showroom { position: sticky; top: calc(var(--safe-top) + 46px); z-index: 25; background: var(--bg); border-bottom: 1px solid var(--border); }
+    #canvas-wrap { width: 100%; height: 37dvh; min-height: 230px; max-height: 320px; background: #0d0d0c; touch-action: none; position: relative; overflow: hidden; }
+    .vp-overlay-top { position: absolute; top: 8px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; pointer-events: none; z-index: 5; }
+    .vp-controls-right { display: flex; gap: 5px; align-items: center; }
+    .vp-pill { background: rgba(20, 19, 17, 0.84); backdrop-filter: blur(6px); border: 1px solid var(--border); padding: 4px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; color: #f28c5e; pointer-events: auto; }
+    .vp-pill.btn { cursor: pointer; color: var(--text); }
+    .vp-pill.btn.on { background: rgba(204, 85, 34, 0.9); border-color: var(--accent-bright); color: #fff; }
+    .vp-hint { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); background: rgba(18, 18, 17, 0.72); color: #d6d0c4; font-size: 0.64rem; padding: 2px 9px; border-radius: 999px; pointer-events: none; white-space: nowrap; }
+
+    .carousel-card { background: var(--surface); border-top: 1px solid var(--border); padding: 8px 12px 10px; touch-action: pan-y; user-select: none; }
+    .car-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .car-arrow { width: 34px; height: 34px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .car-title-wrap { flex: 1; text-align: center; min-width: 0; }
+    .car-title { font-size: 0.95rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .car-dots { display: flex; justify-content: center; gap: 5px; margin-top: 4px; }
+    .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--border); transition: all 0.2s ease; }
+    .dot.active { width: 16px; background: var(--accent-bright); }
+    .select-bar { margin-top: 7px; background: rgba(204, 85, 34, 0.16); border: 1px solid var(--accent); border-radius: 9px; padding: 6px 10px; display: none; justify-content: space-between; align-items: center; font-size: 0.76rem; }
+    .select-bar.visible { display: flex; }
+
+    .rig-stats-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .mini-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 5px 4px; text-align: center; min-width: 0; }
+    .mini-val { font-size: 0.75rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-lbl { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; margin-top: 1px; }
+
+    .dock-wrap { padding: 10px 14px 0; }
+    .dock-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+    .dock-tab { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--muted); border-radius: 9px; padding: 7px 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer; text-align: center; }
+    .dock-tab.active { background: var(--surface-2); color: var(--amber); border-color: var(--amber); }
+    .dock-panel { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+    .dock-panel.active { display: block; }
+    .dock-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .dock-row:last-child { margin-bottom: 0; }
+    .dock-lbl { font-size: 0.71rem; color: var(--muted); font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+    .chip { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 7px; padding: 5px 9px; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
+    .chip.active { background: var(--accent); border-color: var(--accent-bright); color: #fff; }
+    .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); padding: 0; cursor: pointer; }
+    .swatch.active { border-color: #fff; transform: scale(1.12); }
+
+    .onboarding-wrap { max-width: 520px; margin: 18px auto; padding: 0 14px; }
+    .hero-banner { background: linear-gradient(145deg, #24211d, #181715); border: 1px solid var(--border); border-radius: 16px; padding: 18px 16px; margin-bottom: 14px; text-align: center; }
+    .hero-banner h1 { margin: 0 0 6px; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .hero-banner p { margin: 0; font-size: 0.85rem; color: var(--muted); line-height: 1.4; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .card-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--amber); font-weight: 700; margin: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .full { grid-column: 1 / -1; }
+
+    label { display: block; font-size: 0.69rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 9px; padding: 9px 11px; font-size: 16px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    button.primary { width: 100%; background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 11px; font-size: 0.94rem; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+
+    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 8px; text-align: center; }
+    .stat-val { font-size: 1rem; font-weight: 800; }
+    .stat-lbl { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+
+    .segmented { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 3px; margin-bottom: 12px; }
+    .seg-btn { flex: 1; background: transparent; border: none; color: var(--muted); padding: 8px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .seg-btn.active { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    .item-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .tag { display: inline-block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border-radius: 5px; background: var(--surface-2); color: var(--amber); border: 1px solid var(--border); margin-bottom: 4px; }
     .tag.installed { color: var(--green); }
     .tag.garage { color: #5aa9e6; }
     .tag.wishlist { color: #f28c5e; }
-
-    .item-title {
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-
-    .item-meta {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 4px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .item-notes {
-      font-size: 0.82rem;
-      color: #d6d0c4;
-      margin-top: 6px;
-      line-height: 1.35;
-    }
-
-    .health-track {
-      height: 6px;
-      background: var(--bg);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 8px 0 4px;
-      border: 1px solid var(--border);
-    }
-
-    .health-fill {
-      height: 100%;
-      background: var(--green);
-    }
-
+    .item-title { font-weight: 700; font-size: 0.95rem; }
+    .item-meta { font-size: 0.76rem; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .item-notes { font-size: 0.82rem; color: #d6d0c4; margin-top: 6px; line-height: 1.35; }
+    .health-track { height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; border: 1px solid var(--border); }
+    .health-fill { height: 100%; background: var(--green); }
     .health-fill.warn { background: var(--amber); }
     .health-fill.due { background: var(--danger); }
 
-    /* Bottom Navigation */
-    nav.bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 40;
-      background: rgba(24, 23, 21, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 7px 8px calc(var(--safe-bottom) + 5px);
-      display: flex;
-      justify-content: space-around;
-    }
-
-    .nav-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 2px 10px;
-    }
-
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; background: rgba(24, 23, 21, 0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border); padding: 7px 8px calc(var(--safe-bottom) + 5px); display: flex; justify-content: space-around; }
+    .nav-btn { background: transparent; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.68rem; font-weight: 700; cursor: pointer; padding: 2px 10px; }
     .nav-btn span.ico { font-size: 1.15rem; }
     .nav-btn.active { color: var(--accent-bright); }
 
-    /* Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.82);
-      z-index: 60;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); z-index: 60; align-items: center; justify-content: center; padding: 14px; }
     .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      width: 100%;
-      max-width: 460px;
-      max-height: 88dvh;
-      overflow-y: auto;
-    }
-
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 20px 12px;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      font-size: 0.84rem;
-    }
+    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; width: 100%; max-width: 460px; max-height: 88dvh; overflow-y: auto; }
+    .empty { text-align: center; color: var(--muted); padding: 20px 12px; border: 1px dashed var(--border); border-radius: 12px; font-size: 0.84rem; }
   </style>
 
   <!-- Three.js Import Map -->
@@ -768,11 +187,11 @@
     </div>
   </header>
 
-  <!-- ONBOARDING VIEW (Shown when Garage is Empty) -->
+  <!-- ONBOARDING VIEW -->
   <section id="onboarding-screen" class="onboarding-wrap" style="display:none;">
     <div class="hero-banner">
       <h1>Welcome to Your Garage</h1>
-      <p>Build a 3D model of your truck, SUV, or dirt bike with real trail articulation, track service intervals, and plan your next mods.</p>
+      <p>Build a 3D model of your truck, SUV, or dirt bike with articulating drivetrain, rolling terrain, service intervals, and phased mod planning.</p>
     </div>
 
     <div class="card">
@@ -860,10 +279,15 @@
       <div class="pinned-showroom">
         <div id="canvas-wrap">
           <div class="vp-overlay-top">
-            <span class="vp-pill" id="vp-badge-left">SHOWROOM 1 / 1</span>
-            <button class="vp-pill interactive crawling" id="crawl-toggle-btn">▶ Trail Crawl</button>
+            <span class="vp-pill" id="vp-badge-left">RIG 1 / 1</span>
+            <div class="vp-controls-right">
+              <button class="vp-pill btn on" id="speed-btn" title="Cycle Trail Speed">4-Low</button>
+              <button class="vp-pill btn" id="cam-btn" title="Cycle Camera Angle">🎥 Orbit</button>
+              <button class="vp-pill btn" id="night-btn" title="Toggle Night Mode & Headlights">☀️</button>
+              <button class="vp-pill btn" id="audio-btn" title="Toggle Engine Audio">🔇</button>
+            </div>
           </div>
-          <div class="vp-hint">Drag 3D rig to orbit • Swipe bar below to switch rigs</div>
+          <div class="vp-hint">Drag 3D rig to orbit • Tap 🎥 for Flex Cam</div>
         </div>
 
         <div class="carousel-card" id="carousel-swipe-zone">
@@ -1291,18 +715,12 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    const DB_KEY = 'virtual_garage_trail_v5';
+    const DB_KEY = 'virtual_garage_trail_v6';
 
     const PRESETS = {
       '4runner85': {
-        name: '1985 Toyota 4Runner SR5',
-        motor: '2.4L 22R-E • 4WD',
-        arch: 'suv_classic',
-        env: 'mountains',
-        color: '#b9471c',
-        tire: 29,
-        wheel: 'chrome',
-        unit: 'Miles',
+        name: '1985 Toyota 4Runner SR5', motor: '2.4L 22R-E • 4WD', arch: 'suv_classic', env: 'mountains',
+        color: '#b9471c', tire: 29, wheel: 'chrome', unit: 'Miles',
         specs: 'Engine Oil: 4.9 qt 10W-30\nFront/Rear Diff: 80W-90 GL-5 (2.3 qt F / 2.5 qt R)\nTransfer Case: 75W-90 GL-4 (1.7 qt)\nLug Nuts: 76 ft-lbs • Knuckle Studs: 71 ft-lbs',
         intervals: [
           { id: 'int_knuckle', name: 'Front Axle Knuckle & Birfield Service', every: 30000, last: 0 },
@@ -1310,50 +728,26 @@
         ]
       },
       'lc80': {
-        name: '1996 Toyota Land Cruiser FZJ80',
-        motor: '4.5L 1FZ-FE • Full-Time 4WD',
-        arch: 'suv_classic',
-        env: 'snow',
-        color: '#3e4a3d',
-        tire: 33,
-        wheel: 'chrome',
-        unit: 'Miles',
+        name: '1996 Toyota Land Cruiser FZJ80', motor: '4.5L 1FZ-FE • Full-Time 4WD', arch: 'suv_classic', env: 'snow',
+        color: '#3e4a3d', tire: 33, wheel: 'chrome', unit: 'Miles',
         specs: 'Engine Oil: 7.8 qt 5W-30 / 10W-30\nFront/Rear Diff: 80W-90 GL-5 (2.8 qt F / 3.4 qt R)\nTransfer Case: 75W-90 (1.8 qt) • Coolant: 13.7 qt Toyota Red',
         intervals: [{ id: 'int_oil', name: 'Engine Oil & Filter', every: 5000, last: 0 }]
       },
       'tundra': {
-        name: '2018 Toyota Tundra CrewMax',
-        motor: '5.7L 3UR-FE V8 • 4WD',
-        arch: 'pickup_modern',
-        env: 'desert',
-        color: '#d9cdb8',
-        tire: 33,
-        wheel: 'black',
-        unit: 'Miles',
+        name: '2018 Toyota Tundra CrewMax', motor: '5.7L 3UR-FE V8 • 4WD', arch: 'pickup_modern', env: 'desert',
+        color: '#d9cdb8', tire: 33, wheel: 'black', unit: 'Miles',
         specs: 'Engine Oil: 7.9 qt 0W-20 Synthetic\nFront Diff: 75W-85 (2.2 qt) • Rear Diff: 75W-85 (3.9 qt)\nLug Nuts: 97 ft-lbs (Alloy) / 154 ft-lbs (Steel)',
         intervals: [{ id: 'int_oil', name: '0W-20 Full Synthetic Oil & Filter', every: 5000, last: 0 }]
       },
       'tacoma': {
-        name: '2021 Toyota Tacoma TRD Off-Road',
-        motor: '3.5L 2GR-FKS V6 • 4WD',
-        arch: 'pickup_modern',
-        env: 'forest',
-        color: '#2d4a6e',
-        tire: 31,
-        wheel: 'black',
-        unit: 'Miles',
+        name: '2021 Toyota Tacoma TRD Off-Road', motor: '3.5L 2GR-FKS V6 • 4WD', arch: 'pickup_modern', env: 'forest',
+        color: '#2d4a6e', tire: 31, wheel: 'black', unit: 'Miles',
         specs: 'Engine Oil: 6.2 qt 0W-20 Synthetic\nFront Diff: 75W-85 (1.6 qt) • Rear Diff: 75W-85 (3.2 qt)\nLug Nuts: 83 ft-lbs',
         intervals: [{ id: 'int_oil', name: '0W-20 Synthetic Oil & Filter', every: 5000, last: 0 }]
       },
       'dirtbike': {
-        name: 'Enduro / MX Dirt Bike',
-        motor: '250cc–450cc • Chain Drive',
-        arch: 'dirtbike',
-        env: 'desert',
-        color: '#b9471c',
-        tire: 21,
-        wheel: 'black',
-        unit: 'Hours',
+        name: 'Enduro / MX Dirt Bike', motor: '250cc–450cc • Chain Drive', arch: 'dirtbike', env: 'desert',
+        color: '#b9471c', tire: 21, wheel: 'black', unit: 'Hours',
         specs: 'Engine Oil: 10W-40 / 10W-50 JASO MA2\nAir Filter: Clean & oil every 1–2 dusty rides\nChain Slack: 35–45 mm • Fork Bleeders: Before each ride',
         intervals: [
           { id: 'int_oil', name: 'Engine Oil & Filter Change', every: 10, last: 0 },
@@ -1361,14 +755,8 @@
         ]
       },
       'dualsport': {
-        name: 'Dual-Sport / ADV Bike',
-        motor: '650cc Thumper / Twin',
-        arch: 'dualsport',
-        env: 'mountains',
-        color: '#2d4a6e',
-        tire: 21,
-        wheel: 'bronze',
-        unit: 'Miles',
+        name: 'Dual-Sport / ADV Bike', motor: '650cc Thumper / Twin', arch: 'dualsport', env: 'mountains',
+        color: '#2d4a6e', tire: 21, wheel: 'bronze', unit: 'Miles',
         specs: 'Engine Oil: 10W-40 JASO MA2\nTire Pressure: 28 PSI Street / 18 PSI Dirt\nChain Lube: Every 400 miles or after wet/dusty rides',
         intervals: [{ id: 'int_oil', name: 'Engine Oil & Filter', every: 3000, last: 0 }]
       }
@@ -1377,16 +765,20 @@
     let db = JSON.parse(localStorage.getItem(DB_KEY)) || { activeId: null, rigs: [] };
     let carouselIndex = 0;
     let previewPlanned = false;
-    let isCrawling = true;
 
-    function saveDB() {
-      localStorage.setItem(DB_KEY, JSON.stringify(db));
-    }
+    const SPEED_MODES = [
+      { label: 'Parked', speed: 0 },
+      { label: '4-Low',  speed: 1.25 },
+      { label: 'Trail',  speed: 2.8 },
+      { label: 'Fast',   speed: 5.0 }
+    ];
+    let speedIdx = 1;
+    let isNightMode = false;
+    const CAM_MODES = ['Orbit', 'Flex Cam', 'Chase'];
+    let camIdx = 0;
 
-    function getActiveRig() {
-      return db.rigs.find(r => r.id === db.activeId) || db.rigs[0] || null;
-    }
-
+    function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+    function getActiveRig() { return db.rigs.find(r => r.id === db.activeId) || db.rigs[0] || null; }
     function getShowroomRig() {
       if (db.rigs.length === 0) return null;
       if (carouselIndex >= db.rigs.length) carouselIndex = db.rigs.length - 1;
@@ -1394,14 +786,81 @@
       return db.rigs[carouselIndex];
     }
 
-    // --- THREE.JS SCENE & ENVIRONMENTS ---
+    // --- PROCEDURAL WEB AUDIO ENGINE SYNTH ---
+    let audioEnabled = false;
+    let audioCtx = null, oscMain = null, oscSub = null, engineFilter = null, engineGain = null;
+
+    function initEngineAudio() {
+      if (audioCtx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      oscMain = audioCtx.createOscillator();
+      oscSub = audioCtx.createOscillator();
+      engineFilter = audioCtx.createBiquadFilter();
+      engineGain = audioCtx.createGain();
+      oscMain.type = 'sawtooth';
+      oscSub.type = 'triangle';
+      engineFilter.type = 'lowpass';
+      engineFilter.frequency.value = 180;
+      engineGain.gain.value = 0;
+      oscMain.connect(engineFilter);
+      oscSub.connect(engineFilter);
+      engineFilter.connect(engineGain);
+      engineGain.connect(audioCtx.destination);
+      oscMain.start();
+      oscSub.start();
+    }
+
+    function updateEngineAudio(speed, isBike, gradePitch) {
+      if (!audioCtx || !engineGain) return;
+      const now = audioCtx.currentTime;
+      if (!audioEnabled || activeEnvType === 'shop') {
+        engineGain.gain.setTargetAtTime(0, now, 0.08);
+        return;
+      }
+      const loadFactor = Math.max(0, -gradePitch * 3.0);
+      const baseHz = isBike ? 72 : 42;
+      const targetFreq = baseHz + speed * (isBike ? 16 : 9.5) + loadFactor * (isBike ? 22 : 12);
+      oscMain.frequency.setTargetAtTime(targetFreq, now, 0.08);
+      oscSub.frequency.setTargetAtTime(targetFreq * 0.5, now, 0.08);
+      engineFilter.frequency.setTargetAtTime((isBike ? 320 : 170) + speed * 48 + loadFactor * 90, now, 0.08);
+      engineGain.gain.setTargetAtTime(speed > 0 ? 0.055 : 0.025, now, 0.1);
+    }
+
+    // --- PROCEDURAL TEXTURES ---
+    function createRockTexture(hexBase, hexDark, hexLight) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = hexBase;
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 1200; i++) {
+        ctx.fillStyle = i % 2 === 0 ? hexDark : hexLight;
+        ctx.globalAlpha = 0.18 + Math.random() * 0.22;
+        ctx.fillRect(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 14, 1 + Math.random() * 4);
+      }
+      ctx.globalAlpha = 0.22;
+      ctx.strokeStyle = hexDark;
+      for (let s = 0; s < 16; s++) {
+        ctx.beginPath();
+        const y0 = Math.random() * 256;
+        ctx.moveTo(0, y0);
+        ctx.lineTo(256, y0 + (Math.random() - 0.5) * 30);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    // --- THREE.JS SCENE & LIGHTING ---
     const container = document.getElementById('canvas-wrap');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x1b2430);
-    scene.fog = new THREE.FogExp2(0x1b2430, 0.021);
+    scene.background = new THREE.Color(0x1d2938);
+    scene.fog = new THREE.FogExp2(0x1d2938, 0.020);
 
     const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 140);
-    camera.position.set(4.6, 2.2, 4.9);
+    camera.position.set(4.5, 2.2, 4.8);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -1413,9 +872,9 @@
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.target.set(0, 0.85, 0);
-    controls.minDistance = 2.4;
-    controls.maxDistance = 11;
-    controls.maxPolarAngle = Math.PI / 2 - 0.02;
+    controls.minDistance = 2.0;
+    controls.maxDistance = 11.5;
+    controls.maxPolarAngle = Math.PI / 2 - 0.01;
 
     const hemiLight = new THREE.HemisphereLight(0xdce8ff, 0x3b3328, 1.35);
     scene.add(hemiLight);
@@ -1433,200 +892,265 @@
     const envBackdropGroup = new THREE.Group();
     const trailBeltGroup = new THREE.Group();
     const rigHolder = new THREE.Group();
-    scene.add(envBackdropGroup);
-    scene.add(trailBeltGroup);
-    scene.add(rigHolder);
+    const particleGroup = new THREE.Group();
+    scene.add(envBackdropGroup, trailBeltGroup, rigHolder, particleGroup);
+
+    // Dynamic Subdivided Terrain Mesh for Rolling Elevation
+    const terrainGeo = new THREE.PlaneGeometry(44, 44, 28, 40);
+    terrainGeo.rotateX(-Math.PI / 2);
+    const terrainMat = new THREE.MeshStandardMaterial({ color: 0x3b352d, roughness: 0.94, flatShading: true });
+    const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+    terrainMesh.receiveShadow = true;
+    scene.add(terrainMesh);
 
     const BELT_LEN = 36;
     let trailObstacles = [];
     let scrollDistance = 0;
     let activeEnvType = '';
+    let activeIsBikeEnv = false;
+    let activeAnimRig = null;
 
-    // Deterministic pseudo-random helper for craggy rock vertices
+    function getElevation(x, zWorld) {
+      if (activeEnvType === 'shop') return 0;
+      const amp = activeEnvType === 'mountains' ? 1.15 : activeEnvType === 'desert' ? 0.95 : activeEnvType === 'snow' ? 0.85 : 0.75;
+      const hill = (Math.sin(zWorld * 0.16) * 0.42 + Math.sin(zWorld * 0.34 + 1.1) * 0.16) * amp;
+      const camber = Math.sin(zWorld * 0.21) * Math.sin(x * 0.38) * 0.14 * amp;
+      const bank = Math.max(0, Math.abs(x) - 2.6) * 0.14 * amp;
+      return hill + camber + bank;
+    }
+
     function seededNoise(seed) {
       const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
       return x - Math.floor(x);
     }
 
-    // Builds a jagged, flat-shaded realistic rock cluster with main boulder + side slabs + rubble
-    function createRealisticRockCluster(ob, primaryMat, secondaryMat, snowTopMat) {
+    function createTexturedRockSlab(ob, primaryMat, secondaryMat, snowTopMat) {
       const cluster = new THREE.Group();
-
-      function makeCraggyStone(rx, ry, rz, detail, seedOffset, mat) {
-        const geo = new THREE.IcosahedronGeometry(1, detail);
+      function makeSlab(rx, ry, rz, seedOffset, mat) {
+        const geo = new THREE.CylinderGeometry(rx * 0.72, rx * 1.12, ry, 7, 2);
         const pos = geo.attributes.position;
         for (let i = 0; i < pos.count; i++) {
-          const vx = pos.getX(i);
-          const vy = pos.getY(i);
-          const vz = pos.getZ(i);
-          const n = 0.78 + 0.36 * seededNoise(seedOffset + Math.round(vx * 13 + vy * 29 + vz * 47));
-          // Flatten bottom slightly so rock sits embedded in dirt/snow
-          const yScale = vy < 0 ? ry * 0.55 : ry * n;
-          pos.setXYZ(i, vx * rx * n, yScale, vz * rz * n);
+          const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+          const n = 0.80 + 0.34 * seededNoise(seedOffset + Math.round(vx * 17 + vy * 31 + vz * 43));
+          pos.setXYZ(i, vx * n, vy < 0 ? vy * 0.8 : vy * (0.85 + 0.25 * n), vz * (rz / rx) * n);
         }
         geo.computeVertexNormals();
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        return mesh;
+        const m = new THREE.Mesh(geo, mat);
+        m.position.y = ry * 0.36;
+        m.castShadow = true;
+        m.receiveShadow = true;
+        return m;
       }
 
-      // Main primary rock under tire path
-      const mainStone = makeCraggyStone(ob.r * 0.92, ob.h * 1.05, ob.r * 0.85, 1, ob.seed, primaryMat);
-      mainStone.rotation.y = seededNoise(ob.seed + 1) * Math.PI * 2;
-      cluster.add(mainStone);
+      const mainSlab = makeSlab(ob.r * 0.88, ob.h * 1.15, ob.r * 0.82, ob.seed, primaryMat);
+      mainSlab.rotation.y = seededNoise(ob.seed + 1) * Math.PI * 2;
+      cluster.add(mainSlab);
 
-      // Secondary angled ledge slab beside/underneath
-      const slab = makeCraggyStone(ob.r * 0.65, ob.h * 0.68, ob.r * 0.58, 1, ob.seed + 17, secondaryMat);
-      slab.position.set((seededNoise(ob.seed + 2) - 0.5) * 0.45, 0, (seededNoise(ob.seed + 3) - 0.5) * 0.4);
-      slab.rotation.set(0.12, seededNoise(ob.seed + 4) * 3, -0.15);
-      cluster.add(slab);
+      const shelf = makeSlab(ob.r * 0.62, ob.h * 0.75, ob.r * 0.55, ob.seed + 17, secondaryMat);
+      shelf.position.set((seededNoise(ob.seed + 2) - 0.5) * 0.45, ob.h * 0.22, (seededNoise(ob.seed + 3) - 0.5) * 0.38);
+      shelf.rotation.set(0.08, seededNoise(ob.seed + 4) * 3, -0.10);
+      cluster.add(shelf);
 
-      // 3 smaller base rubble stones
       for (let k = 0; k < 3; k++) {
         const ang = (k / 3) * Math.PI * 2 + seededNoise(ob.seed + k);
-        const dist = ob.r * 0.72;
-        const pebble = makeCraggyStone(0.18 + k * 0.04, 0.10 + k * 0.02, 0.16, 0, ob.seed + 30 + k, k % 2 === 0 ? primaryMat : secondaryMat);
-        pebble.position.set(Math.cos(ang) * dist, 0.02, Math.sin(ang) * dist);
+        const dist = ob.r * 0.76;
+        const pebble = makeSlab(0.20 + k * 0.04, 0.11, 0.18, ob.seed + 30 + k, k % 2 === 0 ? primaryMat : secondaryMat);
+        pebble.position.set(Math.cos(ang) * dist, 0.01, Math.sin(ang) * dist);
         cluster.add(pebble);
       }
 
-      // Optional snow dusting on top of boulder in winter snow-wheeling mode
       if (snowTopMat) {
-        const snowCap = makeCraggyStone(ob.r * 0.68, ob.h * 0.35, ob.r * 0.62, 1, ob.seed + 9, snowTopMat);
-        snowCap.position.y = ob.h * 0.64;
-        cluster.add(snowCap);
+        const sCap = makeSlab(ob.r * 0.58, ob.h * 0.26, ob.r * 0.54, ob.seed + 9, snowTopMat);
+        sCap.position.y = ob.h * 0.78;
+        cluster.add(sCap);
       }
-
       return cluster;
     }
 
-    function generateTrailObstacles(envType) {
+    function generateTrailObstacles(envType, isBike) {
       trailObstacles = [];
       if (envType === 'shop') return;
-
-      const patterns = [
-        { x: -0.82, z: 4.0,  r: 0.74, h: 0.19, seed: 11 },
-        { x:  0.84, z: 7.2,  r: 0.80, h: 0.22, seed: 23 },
-        { x: -0.78, z: 10.8, r: 0.86, h: 0.24, seed: 37 },
-        { x:  0.80, z: 13.5, r: 0.70, h: 0.17, seed: 41 },
-        { x: -0.85, z: 17.4, r: 0.84, h: 0.23, seed: 53 },
-        { x:  0.82, z: 21.0, r: 0.90, h: 0.25, seed: 67 },
-        { x: -0.80, z: 24.8, r: 0.76, h: 0.20, seed: 79 },
-        { x:  0.78, z: 28.6, r: 0.85, h: 0.23, seed: 89 },
-        { x: -0.82, z: 32.2, r: 0.78, h: 0.18, seed: 97 }
+      const patterns = isBike ? [
+        { x:  0.00, z: 3.8,  r: 0.68, h: 0.18, seed: 11 },
+        { x: -0.06, z: 7.4,  r: 0.72, h: 0.21, seed: 23 },
+        { x:  0.05, z: 11.2, r: 0.76, h: 0.23, seed: 37 },
+        { x:  0.00, z: 14.8, r: 0.65, h: 0.16, seed: 41 },
+        { x: -0.04, z: 18.6, r: 0.78, h: 0.22, seed: 53 },
+        { x:  0.04, z: 22.4, r: 0.80, h: 0.24, seed: 67 },
+        { x:  0.00, z: 26.2, r: 0.70, h: 0.19, seed: 79 },
+        { x: -0.05, z: 30.0, r: 0.74, h: 0.22, seed: 89 },
+        { x:  0.03, z: 33.4, r: 0.68, h: 0.17, seed: 97 }
+      ] : [
+        { x: -0.82, z: 4.0,  r: 0.76, h: 0.20, seed: 11 },
+        { x:  0.84, z: 7.2,  r: 0.82, h: 0.23, seed: 23 },
+        { x: -0.78, z: 10.8, r: 0.88, h: 0.25, seed: 37 },
+        { x:  0.80, z: 13.5, r: 0.72, h: 0.18, seed: 41 },
+        { x: -0.85, z: 17.4, r: 0.84, h: 0.24, seed: 53 },
+        { x:  0.82, z: 21.0, r: 0.90, h: 0.26, seed: 67 },
+        { x: -0.80, z: 24.8, r: 0.78, h: 0.20, seed: 79 },
+        { x:  0.78, z: 28.6, r: 0.86, h: 0.24, seed: 89 },
+        { x: -0.82, z: 32.2, r: 0.78, h: 0.19, seed: 97 }
       ];
       const scaleH = envType === 'desert' ? 1.15 : envType === 'mountains' ? 1.05 : envType === 'snow' ? 0.92 : 0.88;
-      patterns.forEach(p => {
-        trailObstacles.push({ x: p.x, zBase: p.z, r: p.r, h: p.h * scaleH, seed: p.seed });
-      });
+      patterns.forEach(p => trailObstacles.push({ x: p.x, zBase: p.z, r: p.r, h: p.h * scaleH, seed: p.seed }));
     }
 
-    function sampleGroundHeight(wx, wz) {
+    function sampleObstacleHeight(wx, wz) {
       let maxH = 0;
       for (let i = 0; i < trailObstacles.length; i++) {
         const ob = trailObstacles[i];
-        let zCur = ((ob.zBase - scrollDistance) % BELT_LEN + BELT_LEN) % BELT_LEN - (BELT_LEN / 2);
-        const dx = wx - ob.x;
-        const dz = wz - zCur;
-        const distSq = dx * dx + dz * dz;
-        const rSq = ob.r * ob.r;
+        const zCur = ((ob.zBase - scrollDistance) % BELT_LEN + BELT_LEN) % BELT_LEN - (BELT_LEN / 2);
+        const dx = wx - ob.x, dz = wz - zCur;
+        const distSq = dx * dx + dz * dz, rSq = ob.r * ob.r;
         if (distSq < rSq) {
-          const t = 1 - (distSq / rSq);
-          const h = ob.h * t * t;
+          const h = ob.h * Math.sqrt(1 - (distSq / rSq));
           if (h > maxH) maxH = h;
         }
       }
       return maxH;
     }
 
-    function buildEnvironment(envType) {
-      if (activeEnvType === envType && envBackdropGroup.children.length > 0) return;
-      activeEnvType = envType;
+    // --- PARTICLES ---
+    const DUST_COUNT = 36, dustParticles = [];
+    const SNOW_COUNT = 120;
+    let snowPoints = null;
 
+    function rebuildParticles(envType) {
+      while (particleGroup.children.length) particleGroup.remove(particleGroup.children[0]);
+      dustParticles.length = 0;
+      snowPoints = null;
+      if (envType === 'shop') return;
+
+      const dustColor = envType === 'snow' ? 0xeef5fc : envType === 'desert' ? 0xb56b43 : envType === 'forest' ? 0x4d4335 : 0x706658;
+      const dustMat = new THREE.MeshBasicMaterial({ color: dustColor, transparent: true, opacity: 0.55 });
+      const dustGeo = new THREE.DodecahedronGeometry(0.11, 0);
+
+      for (let i = 0; i < DUST_COUNT; i++) {
+        const m = new THREE.Mesh(dustGeo, dustMat.clone());
+        m.visible = false;
+        particleGroup.add(m);
+        dustParticles.push({ mesh: m, life: 0, maxLife: 0.7, vx: 0, vy: 0, vz: 0 });
+      }
+
+      if (envType === 'snow') {
+        const sGeo = new THREE.BufferGeometry();
+        const sPos = new Float32Array(SNOW_COUNT * 3);
+        for (let i = 0; i < SNOW_COUNT; i++) {
+          sPos[i * 3] = (Math.random() - 0.5) * 18;
+          sPos[i * 3 + 1] = Math.random() * 8;
+          sPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
+        }
+        sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+        snowPoints = new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.08, transparent: true, opacity: 0.8 }));
+        particleGroup.add(snowPoints);
+      }
+    }
+
+    let dustSpawnTimer = 0;
+    function updateParticles(dt, speed, isBike) {
+      if (snowPoints) {
+        const pos = snowPoints.geometry.attributes.position;
+        for (let i = 0; i < SNOW_COUNT; i++) {
+          let y = pos.getY(i) - dt * 1.4;
+          let z = pos.getZ(i) - dt * (speed * 0.5 + 0.3);
+          if (y < 0) y = 8;
+          if (z < -9) z = 9;
+          pos.setY(i, y); pos.setZ(i, z);
+        }
+        pos.needsUpdate = true;
+      }
+
+      dustSpawnTimer += dt * speed;
+      if (speed > 0.2 && dustSpawnTimer > 0.14 && activeAnimRig) {
+        dustSpawnTimer = 0;
+        const free = dustParticles.find(p => p.life <= 0);
+        if (free) {
+          free.life = free.maxLife;
+          free.mesh.visible = true;
+          const sideX = isBike ? 0 : (Math.random() > 0.5 ? -activeAnimRig.trackHalfW : activeAnimRig.trackHalfW);
+          const rearZ = isBike ? -0.85 : activeAnimRig.rearAxle.zPos - 0.25;
+          free.mesh.position.set(sideX + (Math.random() - 0.5) * 0.15, 0.15, rearZ);
+          free.mesh.scale.setScalar(0.5);
+          free.vx = (Math.random() - 0.5) * 0.4;
+          free.vy = 0.45 + Math.random() * 0.4 * (speed / 2.5);
+          free.vz = -speed * 0.75;
+        }
+      }
+
+      dustParticles.forEach(p => {
+        if (p.life > 0) {
+          p.life -= dt;
+          if (p.life <= 0) p.mesh.visible = false;
+          else {
+            p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt;
+            const prog = 1 - (p.life / p.maxLife);
+            p.mesh.scale.setScalar(0.5 + prog * 1.9);
+            p.mesh.material.opacity = (1 - prog) * 0.5;
+          }
+        }
+      });
+    }
+
+    let currentTheme = null;
+    function applyDayNightLighting() {
+      if (!currentTheme) return;
+      if (isNightMode && activeEnvType !== 'shop') {
+        scene.background.setHex(0x090d14); scene.fog.color.setHex(0x090d14);
+        sunLight.intensity = 0.28; sunLight.color.setHex(0x6b88b8);
+        hemiLight.intensity = 0.35; hemiLight.color.setHex(0x2d3f5e);
+      } else {
+        scene.background.setHex(currentTheme.sky); scene.fog.color.setHex(currentTheme.fog);
+        sunLight.intensity = 2.2; sunLight.color.setHex(currentTheme.light);
+        hemiLight.intensity = 1.35; hemiLight.color.setHex(currentTheme.hemiSky);
+      }
+      if (activeAnimRig && activeAnimRig.headlights) {
+        activeAnimRig.headlights.forEach(spot => { spot.intensity = isNightMode ? 18 : 0; });
+      }
+    }
+
+    function buildEnvironment(envType, isBike) {
+      if (activeEnvType === envType && activeIsBikeEnv === isBike && envBackdropGroup.children.length > 0) {
+        applyDayNightLighting();
+        return;
+      }
+      activeEnvType = envType;
+      activeIsBikeEnv = isBike;
       while (envBackdropGroup.children.length) envBackdropGroup.remove(envBackdropGroup.children[0]);
       while (trailBeltGroup.children.length) trailBeltGroup.remove(trailBeltGroup.children[0]);
 
-      generateTrailObstacles(envType);
+      generateTrailObstacles(envType, isBike);
+      rebuildParticles(envType);
 
       const themes = {
-        mountains: { sky: 0x1d2938, fog: 0x1d2938, ground: 0x3b352d, track: 0x4d4438, rock1: 0x68635c, rock2: 0x4f4b45, light: 0xfff3e0, hemiSky: 0xbfd8ff },
-        snow:      { sky: 0x223042, fog: 0x223042, ground: 0xdce4ed, track: 0xb9c7d6, rock1: 0x5c636e, rock2: 0x434952, light: 0xf7fbff, hemiSky: 0xd4e8ff },
-        desert:    { sky: 0x362318, fog: 0x362318, ground: 0x7c4328, track: 0x945232, rock1: 0xa65c38, rock2: 0x824224, light: 0xffdfb8, hemiSky: 0xffcfa3 },
-        forest:    { sky: 0x16221b, fog: 0x16221b, ground: 0x262b20, track: 0x383226, rock1: 0x565952, rock2: 0x3e423b, light: 0xe8f5dc, hemiSky: 0x9ec4a3 },
-        shop:      { sky: 0x121211, fog: 0x121211, ground: 0x1c1b19, track: 0x252320, rock1: 0x33302b, rock2: 0x262421, light: 0xfff0dd, hemiSky: 0x99958c }
+        mountains: { sky: 0x1d2938, fog: 0x1d2938, ground: 0x3b352d, rockHex: ['#6b665f', '#4a4640', '#8c867d'], light: 0xfff3e0, hemiSky: 0xbfd8ff },
+        snow:      { sky: 0x223042, fog: 0x223042, ground: 0xdce4ed, rockHex: ['#5e6570', '#3d424a', '#858e9c'], light: 0xf7fbff, hemiSky: 0xd4e8ff },
+        desert:    { sky: 0x362318, fog: 0x362318, ground: 0x7c4328, rockHex: ['#a85d38', '#783c20', '#c97b53'], light: 0xffdfb8, hemiSky: 0xffcfa3 },
+        forest:    { sky: 0x16221b, fog: 0x16221b, ground: 0x282d22, rockHex: ['#565a52', '#393d36', '#747a6e'], light: 0xe8f5dc, hemiSky: 0x9ec4a3 },
+        shop:      { sky: 0x121211, fog: 0x121211, ground: 0x1c1b19, rockHex: ['#36332e', '#24221f', '#4d4942'], light: 0xfff0dd, hemiSky: 0x99958c }
       };
-      const t = themes[envType] || themes.mountains;
+      currentTheme = themes[envType] || themes.mountains;
+      terrainMat.color.setHex(currentTheme.ground);
+      terrainMat.roughness = envType === 'snow' ? 0.82 : 0.94;
+      applyDayNightLighting();
 
-      scene.background.setHex(t.sky);
-      scene.fog.color.setHex(t.fog);
-      sunLight.color.setHex(t.light);
-      hemiLight.color.setHex(t.hemiSky);
+      if (envType === 'shop') envBackdropGroup.add(new THREE.GridHelper(24, 48, 0x474239, 0x292622));
 
-      // Base Ground Plane
-      const groundMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(140, 140),
-        new THREE.MeshStandardMaterial({ color: t.ground, roughness: envType === 'snow' ? 0.85 : 0.94 })
-      );
-      groundMesh.rotation.x = -Math.PI / 2;
-      groundMesh.position.y = -0.005;
-      groundMesh.receiveShadow = true;
-      envBackdropGroup.add(groundMesh);
-
-      // Two-Track Trail Ribbon (Packed dirt or icy snow ruts)
-      if (envType !== 'shop') {
-        const trackMat = new THREE.MeshStandardMaterial({
-          color: t.track,
-          roughness: envType === 'snow' ? 0.55 : 0.92,
-          metalness: envType === 'snow' ? 0.08 : 0
-        });
-        [-0.82, 0.82].forEach(xTrack => {
-          const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 90), trackMat);
-          strip.rotation.x = -Math.PI / 2;
-          strip.position.set(xTrack, 0.001, 0);
-          strip.receiveShadow = true;
-          envBackdropGroup.add(strip);
-        });
-      } else {
-        const grid = new THREE.GridHelper(24, 48, 0x474239, 0x292622);
-        envBackdropGroup.add(grid);
-      }
-
-      // Distant Horizon Geometry (Zero-Flicker Snow-Capped Mountains or Red Rock Mesas)
       if (envType === 'mountains' || envType === 'snow' || envType === 'forest') {
         const peakMat = new THREE.MeshStandardMaterial({ color: 0x484d54, roughness: 0.86, flatShading: true });
-        const snowMat = new THREE.MeshStandardMaterial({
-          color: 0xf0f5fa,
-          roughness: 0.55,
-          flatShading: true,
-          polygonOffset: true,
-          polygonOffsetFactor: -1,
-          polygonOffsetUnits: -1
-        });
-        const count = 18;
-        for (let i = 0; i < count; i++) {
-          const angle = (i / count) * Math.PI * 2;
-          const dist = 39 + (i % 3) * 6;
-          const h = 13.5 + (i % 5) * 3.5;
-          const r = 9.2 + (i % 4) * 2.4;
+        const snowMat = new THREE.MeshStandardMaterial({ color: 0xf0f5fa, roughness: 0.55, flatShading: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+        for (let i = 0; i < 18; i++) {
+          const angle = (i / 18) * Math.PI * 2, dist = 39 + (i % 3) * 6, h = 13.5 + (i % 5) * 3.5, r = 9.2 + (i % 4) * 2.4;
           const mGroup = new THREE.Group();
-
           const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), peakMat);
           cone.position.y = h / 2 - 0.5;
           mGroup.add(cone);
-
-          // Snow caps on Alpine Mountain Pass & Snow Wheeling peaks (offset cleanly to prevent Z-fighting)
           if (envType === 'snow' || (envType === 'mountains' && h > 14)) {
             const capRatio = envType === 'snow' ? 0.56 : 0.38;
-            const cap = new THREE.Mesh(
-              new THREE.ConeGeometry(r * (capRatio + 0.018), h * capRatio, 7),
-              snowMat
-            );
+            const cap = new THREE.Mesh(new THREE.ConeGeometry(r * (capRatio + 0.018), h * capRatio, 7), snowMat);
             cap.position.y = h * (1 - capRatio * 0.49) - 0.46;
             mGroup.add(cap);
           }
-
-          mGroup.position.set(Math.cos(angle) * dist, 0, Math.sin(angle) * dist);
+          mGroup.position.set(Math.cos(angle) * dist, -0.5, Math.sin(angle) * dist);
           mGroup.rotation.y = i * 0.7;
           envBackdropGroup.add(mGroup);
         }
@@ -1634,96 +1158,103 @@
         const mesaMat = new THREE.MeshStandardMaterial({ color: 0x8f4324, roughness: 0.88, flatShading: true });
         const capMat = new THREE.MeshStandardMaterial({ color: 0xb55a34, roughness: 0.82, flatShading: true });
         for (let i = 0; i < 12; i++) {
-          const angle = (i / 12) * Math.PI * 2;
-          const dist = 36 + (i % 3) * 7;
-          const h = 7 + (i % 4) * 2.5;
-          const rTop = 4.5 + (i % 3) * 1.5;
+          const angle = (i / 12) * Math.PI * 2, dist = 36 + (i % 3) * 7, h = 7 + (i % 4) * 2.5, rTop = 4.5 + (i % 3) * 1.5;
           const mesa = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rTop * 1.65, h, 7), mesaMat);
-          mesa.position.set(Math.cos(angle) * dist, h / 2 - 0.2, Math.sin(angle) * dist);
+          mesa.position.set(Math.cos(angle) * dist, h / 2 - 0.6, Math.sin(angle) * dist);
           const cap = new THREE.Mesh(new THREE.CylinderGeometry(rTop * 1.03, rTop * 1.03, 1.1, 7), capMat);
-          cap.position.set(mesa.position.x, h - 0.58, mesa.position.z);
+          cap.position.set(mesa.position.x, h - 0.98, mesa.position.z);
           envBackdropGroup.add(mesa, cap);
         }
       }
 
-      // Realistic Flat-Shaded Craggy Rock Clusters on the Scrolling Trail
-      const rockPrimaryMat = new THREE.MeshStandardMaterial({ color: t.rock1, roughness: 0.90, flatShading: true });
-      const rockSecondaryMat = new THREE.MeshStandardMaterial({ color: t.rock2, roughness: 0.94, flatShading: true });
-      const snowDustMat = envType === 'snow'
-        ? new THREE.MeshStandardMaterial({ color: 0xeaf1f8, roughness: 0.75, flatShading: true })
-        : null;
+      const rTex = createRockTexture(currentTheme.rockHex[0], currentTheme.rockHex[1], currentTheme.rockHex[2]);
+      const rockPrimaryMat = new THREE.MeshStandardMaterial({ map: rTex, bumpMap: rTex, bumpScale: 0.06, roughness: 0.92, flatShading: true });
+      const rockSecondaryMat = new THREE.MeshStandardMaterial({ color: currentTheme.rockHex[1], map: rTex, roughness: 0.95, flatShading: true });
+      const snowDustMat = envType === 'snow' ? new THREE.MeshStandardMaterial({ color: 0xeaf1f8, roughness: 0.72, flatShading: true }) : null;
 
       trailObstacles.forEach(ob => {
-        const rockCluster = createRealisticRockCluster(ob, rockPrimaryMat, rockSecondaryMat, snowDustMat);
-        rockCluster.userData = { x: ob.x, zBase: ob.zBase };
-        trailBeltGroup.add(rockCluster);
+        const slab = createTexturedRockSlab(ob, rockPrimaryMat, rockSecondaryMat, snowDustMat);
+        slab.userData = { x: ob.x, zBase: ob.zBase, yOffset: 0 };
+        trailBeltGroup.add(slab);
       });
 
-      // Perimeter Trees / Snow-Draped Pines / Desert Boulders
       if (envType === 'mountains' || envType === 'forest' || envType === 'snow') {
         const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3d2b1f, roughness: 0.9 });
-        const pineMat = new THREE.MeshStandardMaterial({
-          color: envType === 'forest' ? 0x1e3b24 : envType === 'snow' ? 0x223b2b : 0x26422c,
-          roughness: 0.85,
-          flatShading: true
-        });
+        const pineMat = new THREE.MeshStandardMaterial({ color: envType === 'forest' ? 0x1e3b24 : envType === 'snow' ? 0x223b2b : 0x26422c, roughness: 0.85, flatShading: true });
         const treeSnowMat = new THREE.MeshStandardMaterial({ color: 0xf0f5fa, roughness: 0.65, flatShading: true });
-        const treeSpots = [
-          { x: -4.2, z: 2 }, { x: 4.5, z: 5 }, { x: -5.4, z: 9 }, { x: 4.0, z: 12 },
-          { x: -3.8, z: 16 }, { x: 5.2, z: 19 }, { x: -4.8, z: 23 }, { x: 4.3, z: 27 },
-          { x: -5.0, z: 31 }, { x: 4.7, z: 34 }
-        ];
+        const treeSpots = [{ x: -4.2, z: 2 }, { x: 4.5, z: 5 }, { x: -5.4, z: 9 }, { x: 4.0, z: 12 }, { x: -3.8, z: 16 }, { x: 5.2, z: 19 }, { x: -4.8, z: 23 }, { x: 4.3, z: 27 }, { x: -5.0, z: 31 }, { x: 4.7, z: 34 }];
         treeSpots.forEach((sp, idx) => {
-          const tg = new THREE.Group();
-          const sc = 0.85 + (idx % 3) * 0.25;
+          const tg = new THREE.Group(), sc = 0.85 + (idx % 3) * 0.25;
           const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * sc, 0.2 * sc, 1.2 * sc, 7), trunkMat);
           trunk.position.y = 0.6 * sc;
           tg.add(trunk);
           [1.4, 2.2, 2.9].forEach((py, tier) => {
-            const coneR = (1.15 - tier * 0.28) * sc;
-            const coneH = 1.4 * sc;
+            const coneR = (1.15 - tier * 0.28) * sc, coneH = 1.4 * sc;
             const cone = new THREE.Mesh(new THREE.ConeGeometry(coneR, coneH, 7), pineMat);
-            cone.position.y = py * sc;
-            cone.castShadow = true;
-            tg.add(cone);
-
-            // Add snow boughs in Winter Snow Wheeling setting
+            cone.position.y = py * sc; cone.castShadow = true; tg.add(cone);
             if (envType === 'snow') {
               const sBough = new THREE.Mesh(new THREE.ConeGeometry(coneR * 0.62, coneH * 0.45, 7), treeSnowMat);
-              sBough.position.y = (py * sc) + coneH * 0.28;
-              tg.add(sBough);
+              sBough.position.y = (py * sc) + coneH * 0.28; tg.add(sBough);
             }
           });
-          tg.userData = { x: sp.x, zBase: sp.z };
+          tg.userData = { x: sp.x, zBase: sp.z, yOffset: -0.05 };
           trailBeltGroup.add(tg);
         });
       } else if (envType === 'desert') {
-        const sideSpots = [
-          { x: -3.8, z: 3 }, { x: 4.2, z: 8 }, { x: -4.6, z: 14 }, { x: 3.9, z: 20 }, { x: -4.1, z: 26 }, { x: 4.5, z: 32 }
-        ];
-        sideSpots.forEach((sp, idx) => {
-          const sideCluster = createRealisticRockCluster(
-            { r: 0.85 + (idx % 3) * 0.25, h: 0.65 + (idx % 2) * 0.25, seed: 200 + idx },
-            rockPrimaryMat,
-            rockSecondaryMat,
-            null
-          );
-          sideCluster.userData = { x: sp.x, zBase: sp.z };
+        [{ x: -3.8, z: 3 }, { x: 4.2, z: 8 }, { x: -4.6, z: 14 }, { x: 3.9, z: 20 }, { x: -4.1, z: 26 }, { x: 4.5, z: 32 }].forEach((sp, idx) => {
+          const sideCluster = createTexturedRockSlab({ r: 0.90 + (idx % 3) * 0.25, h: 0.72 + (idx % 2) * 0.25, seed: 200 + idx }, rockPrimaryMat, rockSecondaryMat, null);
+          sideCluster.userData = { x: sp.x, zBase: sp.z, yOffset: 0 };
           trailBeltGroup.add(sideCluster);
         });
       }
     }
 
-    // --- ARTICULATED RIG BUILDER ---
-    let activeAnimRig = null;
-
+    // --- UPGRADED ARTICULATED RIG & DRIVETRAIN BUILDER ---
     function makeBox(w, h, d, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      m.position.set(x, y, z);
-      m.rotation.set(rx, ry, rz);
-      m.castShadow = true;
-      m.receiveShadow = true;
+      m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; m.receiveShadow = true;
       return m;
+    }
+
+    function createCutoutSidePanel(bodyLen, lowerY, upperY, frontZ, rearZ, archR, thickness, mat) {
+      const halfL = bodyLen / 2;
+      const shape = new THREE.Shape();
+      shape.moveTo(-halfL, lowerY);
+      shape.lineTo(rearZ - archR, lowerY);
+      shape.absarc(rearZ, lowerY, archR, Math.PI, 0, true);
+      shape.lineTo(frontZ - archR, lowerY);
+      shape.absarc(frontZ, lowerY, archR, Math.PI, 0, true);
+      shape.lineTo(halfL, lowerY);
+      shape.lineTo(halfL, upperY);
+      shape.lineTo(-halfL, upperY);
+      shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 2 });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.rotation.y = -Math.PI / 2;
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      return mesh;
+    }
+
+    function createCoiloverShock(height, shockMat, springMat) {
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, height, 8), shockMat));
+      const pts = [];
+      for (let i = 0; i <= 36; i++) {
+        const t = i / 36, ang = t * Math.PI * 2 * 6;
+        pts.push(new THREE.Vector3(Math.cos(ang) * 0.052, (t - 0.5) * height * 0.72, Math.sin(ang) * 0.052));
+      }
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 36, 0.011, 6, false), springMat));
+      return g;
+    }
+
+    function createLeafPack(length, mat) {
+      const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.14, -length / 2), new THREE.Vector3(0, 0.02, 0), new THREE.Vector3(0, 0.14, length / 2)]);
+      const g = new THREE.Group();
+      [0, -0.022, -0.042].forEach((dy, idx) => {
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.016, 4, false), mat);
+        tube.position.y = dy; tube.scale.set(2.4, 0.7, 1 - idx * 0.14); g.add(tube);
+      });
+      return g;
     }
 
     function getEffectiveConfig(rig) {
@@ -1747,264 +1278,292 @@
     function buildCenteredRig() {
       while (rigHolder.children.length) rigHolder.remove(rigHolder.children[0]);
       activeAnimRig = null;
-
       const rig = getShowroomRig();
       if (!rig) return;
 
       const cfg = getEffectiveConfig(rig);
-      buildEnvironment(cfg.env || 'mountains');
+      const isBike = cfg.archetype === 'dirtbike' || cfg.archetype === 'dualsport';
+      buildEnvironment(cfg.env || 'mountains', isBike);
 
       const root = new THREE.Group();
       rigHolder.add(root);
 
-      const paintMat = new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.32, metalness: 0.25 });
+      const paintMat = new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.30, metalness: 0.28 });
       const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf0a848, roughness: 0.45 });
       const trimMat = new THREE.MeshStandardMaterial({ color: 0x181818, roughness: 0.68 });
-      const glassMat = new THREE.MeshStandardMaterial({ color: 0x16222c, roughness: 0.1, metalness: 0.85, transparent: true, opacity: 0.85 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x16222c, roughness: 0.1, metalness: 0.85, transparent: true, opacity: 0.72 });
       const rubberMat = new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.88 });
       const axleMat = new THREE.MeshStandardMaterial({ color: 0x262523, roughness: 0.55, metalness: 0.45 });
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0x8d9399, roughness: 0.32, metalness: 0.82 });
       const shockMat = new THREE.MeshStandardMaterial({ color: 0xd43b2a, roughness: 0.3, metalness: 0.5 });
+      const springMat = new THREE.MeshStandardMaterial({ color: 0x2255a8, roughness: 0.35, metalness: 0.5 });
       const wheelColor = cfg.wheel === 'black' ? 0x1e1e1e : cfg.wheel === 'bronze' ? 0x9c7240 : 0xd8dce0;
-      const wheelMat = new THREE.MeshStandardMaterial({ color: wheelColor, roughness: 0.25, metalness: 0.8 });
+      const wheelMat = new THREE.MeshStandardMaterial({ color: wheelColor, roughness: 0.24, metalness: 0.82 });
 
-      const isBike = cfg.archetype === 'dirtbike' || cfg.archetype === 'dualsport';
+      const headlights = [];
+      function attachHeadlightSpot(parent, x, y, z) {
+        const spot = new THREE.SpotLight(0xfff4d9, isNightMode ? 18 : 0, 26, Math.PI / 4.5, 0.45, 1.3);
+        spot.position.set(x, y, z);
+        const target = new THREE.Object3D();
+        target.position.set(x * 0.7, y - 0.65, z + 7.5);
+        parent.add(spot, target);
+        spot.target = target;
+        headlights.push(spot);
+      }
 
       if (isBike) {
         const liftOffset = cfg.lift * 0.025;
         const bikeChassis = new THREE.Group();
         root.add(bikeChassis);
 
-        bikeChassis.add(makeBox(0.24, 0.44, 0.72, axleMat, 0, 0.72, 0, 0.15));
-        bikeChassis.add(makeBox(0.32, 0.34, 0.44, new THREE.MeshStandardMaterial({ color: 0x82868a, metalness: 0.7, roughness: 0.35 }), 0, 0.56, 0.05));
+        bikeChassis.add(makeBox(0.22, 0.42, 0.70, axleMat, 0, 0.72, 0, 0.15));
+        bikeChassis.add(makeBox(0.32, 0.34, 0.42, steelMat, 0, 0.56, 0.05));
         bikeChassis.add(makeBox(0.18, 0.24, 0.22, trimMat, 0, 0.68, 0.18, -0.25));
 
-        const tankW = cfg.archetype === 'dualsport' ? 0.46 : 0.34;
-        const tankH = cfg.archetype === 'dualsport' ? 0.34 : 0.25;
+        const tankW = cfg.archetype === 'dualsport' ? 0.46 : 0.34, tankH = cfg.archetype === 'dualsport' ? 0.34 : 0.25;
         bikeChassis.add(makeBox(tankW, tankH, 0.56, paintMat, 0, 0.96, 0.26, -0.18));
         bikeChassis.add(makeBox(tankW + 0.08, 0.28, 0.34, paintMat, 0, 0.84, 0.42, -0.22));
         bikeChassis.add(makeBox(0.23, 0.11, 0.78, trimMat, 0, 0.93, -0.34, 0.08));
         bikeChassis.add(makeBox(0.22, 0.05, 0.58, paintMat, 0, 0.94, -0.82, 0.24));
         bikeChassis.add(makeBox(0.30, 0.20, 0.46, new THREE.MeshStandardMaterial({ color: 0xf2f0eb }), 0, 0.82, -0.52));
 
-        bikeChassis.add(makeBox(0.08, 0.08, 0.52, wheelMat, 0.19, 0.54, 0.02, 0.1));
-        bikeChassis.add(makeBox(0.11, 0.13, 0.62, wheelMat, 0.20, 0.85, -0.55, 0.18));
+        const pipeCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0.12, 0.64, 0.24), new THREE.Vector3(0.24, 0.52, 0.15), new THREE.Vector3(0.20, 0.54, -0.15), new THREE.Vector3(0.20, 0.86, -0.68)]);
+        bikeChassis.add(new THREE.Mesh(new THREE.TubeGeometry(pipeCurve, 18, 0.038, 8, false), steelMat));
+        bikeChassis.add(makeBox(0.10, 0.12, 0.42, wheelMat, 0.20, 0.87, -0.64, 0.18));
 
         bikeChassis.add(makeBox(0.18, 0.05, 0.52, paintMat, 0, 0.96, 0.78, -0.12));
         const forkMat = new THREE.MeshStandardMaterial({ color: 0xc99b3b, metalness: 0.78, roughness: 0.24 });
         bikeChassis.add(makeBox(0.06, 0.94 + liftOffset, 0.06, forkMat, -0.11, 0.78, 0.68, -0.38));
         bikeChassis.add(makeBox(0.06, 0.94 + liftOffset, 0.06, forkMat,  0.11, 0.78, 0.68, -0.38));
         bikeChassis.add(makeBox(0.78, 0.04, 0.04, wheelMat, 0, 1.24, 0.48));
-        bikeChassis.add(makeBox(0.22, 0.08, 0.68, wheelMat, 0, 0.46, -0.46, -0.12));
-        bikeChassis.add(makeBox(0.09, 0.34, 0.09, shockMat, 0, 0.68, -0.32, -0.35));
+        bikeChassis.add(makeBox(0.18, 0.14, 0.06, new THREE.MeshStandardMaterial({ color: 0xfff8e6, emissive: 0xffeed0, emissiveIntensity: 0.7 }), 0, 1.12, 0.62, -0.2));
+        attachHeadlightSpot(bikeChassis, 0, 1.12, 0.66);
+
+        const monoShock = createCoiloverShock(0.36, shockMat, springMat);
+        monoShock.position.set(0, 0.68, -0.30); monoShock.rotation.x = -0.38;
+        bikeChassis.add(monoShock);
 
         if (cfg.addons.handguards) {
           bikeChassis.add(makeBox(0.16, 0.11, 0.14, paintMat, -0.38, 1.23, 0.53));
           bikeChassis.add(makeBox(0.16, 0.11, 0.14, paintMat,  0.38, 1.23, 0.53));
         }
-        if (cfg.addons.skidPlate) {
-          bikeChassis.add(makeBox(0.30, 0.06, 0.48, wheelMat, 0, 0.39, 0.08));
-        }
-        if (cfg.addons.rallyScreen || cfg.archetype === 'dualsport') {
-          bikeChassis.add(makeBox(0.26, 0.34, 0.05, glassMat, 0, 1.28, 0.64, -0.35));
-        }
+        if (cfg.addons.skidPlate) bikeChassis.add(makeBox(0.30, 0.06, 0.48, steelMat, 0, 0.39, 0.08));
+        if (cfg.addons.rallyScreen || cfg.archetype === 'dualsport') bikeChassis.add(makeBox(0.26, 0.34, 0.05, glassMat, 0, 1.28, 0.64, -0.35));
 
-        function makeBikeWheel(radius, width) {
+        const swingarmPivot = new THREE.Group();
+        swingarmPivot.position.set(0, 0.50, -0.18);
+        swingarmPivot.add(
+          makeBox(0.05, 0.08, 0.64, steelMat, -0.11, 0, -0.30),
+          makeBox(0.05, 0.08, 0.64, steelMat,  0.11, 0, -0.30),
+          makeBox(0.025, 0.025, 0.64, trimMat, -0.15, 0.07, -0.30),
+          makeBox(0.025, 0.025, 0.64, trimMat, -0.15, -0.07, -0.30)
+        );
+        root.add(swingarmPivot);
+
+        function makeBikeWheel(radius, width, hasSprocket) {
           const wg = new THREE.Group();
-          const tGeo = new THREE.TorusGeometry(radius - 0.05, width, 12, 28);
-          tGeo.rotateY(Math.PI / 2);
+          const tGeo = new THREE.TorusGeometry(radius - 0.05, width, 12, 28); tGeo.rotateY(Math.PI / 2);
           wg.add(new THREE.Mesh(tGeo, rubberMat));
           for (let i = 0; i < 14; i++) {
             const a = (i / 14) * Math.PI * 2;
             const knob = new THREE.Mesh(new THREE.BoxGeometry(width * 1.6, 0.04, 0.05), rubberMat);
-            knob.position.set(0, Math.cos(a) * radius, Math.sin(a) * radius);
-            knob.rotation.x = -a;
-            wg.add(knob);
+            knob.position.set(0, Math.cos(a) * radius, Math.sin(a) * radius); knob.rotation.x = -a; wg.add(knob);
           }
-          const rGeo = new THREE.CylinderGeometry(radius - 0.09, radius - 0.09, 0.05, 22);
-          rGeo.rotateZ(Math.PI / 2);
+          const rGeo = new THREE.TorusGeometry(radius - 0.09, 0.022, 8, 24); rGeo.rotateY(Math.PI / 2);
           wg.add(new THREE.Mesh(rGeo, wheelMat));
+          for (let s = 0; s < 6; s++) {
+            const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, (radius - 0.10) * 2, 4), steelMat);
+            sp.rotation.x = (s / 6) * Math.PI; wg.add(sp);
+          }
+          const dGeo = new THREE.CylinderGeometry(radius * 0.48, radius * 0.48, 0.015, 16); dGeo.rotateZ(Math.PI / 2);
+          const disc = new THREE.Mesh(dGeo, steelMat); disc.position.x = 0.06; wg.add(disc);
+          if (hasSprocket) {
+            const sprGeo = new THREE.CylinderGeometry(radius * 0.42, radius * 0.42, 0.018, 16); sprGeo.rotateZ(Math.PI / 2);
+            const spr = new THREE.Mesh(sprGeo, new THREE.MeshStandardMaterial({ color: 0xb08a3e, metalness: 0.8 }));
+            spr.position.x = -0.07; wg.add(spr);
+          }
           return wg;
         }
 
-        const fWheel = makeBikeWheel(0.37, 0.055);
-        fWheel.position.set(0, 0.37, 0.86);
-        root.add(fWheel);
+        const fWheel = makeBikeWheel(0.37, 0.055, false); fWheel.position.set(0, 0.37, 0.86); root.add(fWheel);
+        const rWheel = makeBikeWheel(0.34, 0.075, true);  rWheel.position.set(0, 0.34, -0.78); root.add(rWheel);
 
-        const rWheel = makeBikeWheel(0.34, 0.075);
-        rWheel.position.set(0, 0.34, -0.78);
-        root.add(rWheel);
-
-        activeAnimRig = {
-          isBike: true,
-          baseSprungY: liftOffset,
-          chassis: bikeChassis,
-          fWheel,
-          rWheel,
-          fRadius: 0.37,
-          rRadius: 0.34,
-          smoothY: liftOffset,
-          smoothPitch: 0
-        };
-
+        activeAnimRig = { isBike: true, baseSprungY: liftOffset, chassis: bikeChassis, swingarmPivot, fWheel, rWheel, fRadius: 0.37, rRadius: 0.34, smoothY: liftOffset, smoothPitch: 0, headlights };
       } else {
-        // --- ARTICULATED SOLID-AXLE TRUCK / SUV ---
         const isModern = cfg.archetype === 'pickup_modern';
-        const bodyLen = isModern ? 4.45 : 3.95;
-        const bodyW = isModern ? 1.78 : 1.62;
-        const wheelZ = isModern ? [1.50, -1.42] : [1.32, -1.25];
+        const bodyLen = isModern ? 4.45 : 3.95, bodyW = isModern ? 1.78 : 1.62;
+        const wheelZ = isModern ? [1.48, -1.40] : [1.30, -1.24];
         const trackHalfW = bodyW / 2 + 0.04;
 
-        const tireScale = cfg.tire / 29;
-        const baseR = 0.42;
-        const newR = baseR * tireScale;
-        const liftMeters = cfg.lift * 0.032;
-        const baseSprungY = (newR - baseR) + liftMeters;
+        const tireScale = cfg.tire / 29, baseR = 0.42, newR = baseR * tireScale;
+        const liftMeters = cfg.lift * 0.032, baseSprungY = (newR - baseR) + liftMeters;
 
         const sprung = new THREE.Group();
         sprung.position.y = baseSprungY;
         root.add(sprung);
 
-        sprung.add(makeBox(0.11, 0.13, bodyLen - 0.1, axleMat, -0.44, 0.55, 0));
-        sprung.add(makeBox(0.11, 0.13, bodyLen - 0.1, axleMat,  0.44, 0.55, 0));
-        sprung.add(makeBox(0.95, 0.09, 0.12, axleMat, 0, 0.55, 0.4));
-        sprung.add(makeBox(0.95, 0.09, 0.12, axleMat, 0, 0.55, -0.6));
+        // Frame, Transfer Case, Skid & Exhaust
+        sprung.add(
+          makeBox(0.11, 0.13, bodyLen - 0.14, axleMat, -0.44, 0.54, 0),
+          makeBox(0.11, 0.13, bodyLen - 0.14, axleMat,  0.44, 0.54, 0),
+          makeBox(0.95, 0.09, 0.12, axleMat, 0, 0.54, 0.45),
+          makeBox(0.95, 0.09, 0.12, axleMat, 0, 0.54, -0.55),
+          makeBox(0.34, 0.24, 0.46, steelMat, 0.05, 0.52, 0.12),
+          makeBox(0.56, 0.04, 0.62, trimMat, 0, 0.39, 0.18),
+          makeBox(0.16, 0.12, 0.65, steelMat, -0.26, 0.48, -0.45),
+          makeBox(0.06, 0.06, 1.15, steelMat, -0.28, 0.48, -1.30)
+        );
 
-        sprung.add(makeBox(bodyW, isModern ? 0.56 : 0.48, bodyLen, paintMat, 0, isModern ? 0.88 : 0.84, 0));
-        sprung.add(makeBox(bodyW + 0.02, 0.07, bodyLen - 0.2, trimMat, 0, 0.63, 0));
+        const lowerY = 0.60, upperY = isModern ? 1.15 : 1.08, archR = 0.50;
+        sprung.add(makeBox(bodyW - 0.28, 0.26, bodyLen - 0.12, trimMat, 0, 0.76, 0));
+        const leftPanel = createCutoutSidePanel(bodyLen, lowerY, upperY, wheelZ[0], wheelZ[1], archR, 0.14, paintMat);
+        leftPanel.position.x = -(bodyW / 2) + 0.14;
+        const rightPanel = createCutoutSidePanel(bodyLen, lowerY, upperY, wheelZ[0], wheelZ[1], archR, 0.14, paintMat);
+        rightPanel.position.x = (bodyW / 2);
+        sprung.add(leftPanel, rightPanel);
 
-        if (!isModern) {
-          sprung.add(makeBox(bodyW + 0.015, 0.055, bodyLen - 0.25, stripeMat, 0, 0.98, -0.05));
-        }
+        sprung.add(makeBox(bodyW - 0.04, upperY - lowerY, 0.12, paintMat, 0, (lowerY + upperY) / 2, bodyLen / 2 - 0.06));
+        sprung.add(makeBox(bodyW - 0.04, upperY - lowerY, 0.12, paintMat, 0, (lowerY + upperY) / 2, -(bodyLen / 2 - 0.06)));
+        if (!isModern) sprung.add(makeBox(bodyW + 0.03, 0.05, bodyLen - 0.25, stripeMat, 0, 0.98, -0.05));
 
         const hoodZ = isModern ? 1.54 : 1.32;
-        sprung.add(makeBox(bodyW - 0.04, 0.14, 1.32, paintMat, 0, isModern ? 1.20 : 1.11, hoodZ, 0.04));
-        sprung.add(makeBox(bodyW * 0.52, 0.04, 1.05, paintMat, 0, isModern ? 1.27 : 1.17, hoodZ - 0.05, 0.04));
+        sprung.add(makeBox(bodyW - 0.06, 0.12, 1.32, paintMat, 0, upperY + 0.04, hoodZ, 0.04));
+        sprung.add(makeBox(bodyW * 0.52, 0.04, 1.05, paintMat, 0, upperY + 0.10, hoodZ - 0.05, 0.04));
 
-        sprung.add(makeBox(bodyW - 0.08, isModern ? 0.44 : 0.34, 0.08, trimMat, 0, isModern ? 0.98 : 0.92, bodyLen / 2 + 0.01));
-        sprung.add(makeBox(0.58, 0.12, 0.09, wheelMat, 0, isModern ? 1.02 : 0.94, bodyLen / 2 + 0.015));
-        const lightMat = new THREE.MeshStandardMaterial({ color: 0xfff8e6, emissive: 0xffeed0, emissiveIntensity: 0.5 });
+        sprung.add(makeBox(bodyW - 0.12, isModern ? 0.42 : 0.34, 0.08, trimMat, 0, upperY - 0.18, bodyLen / 2 + 0.01));
+        sprung.add(makeBox(0.58, 0.10, 0.09, wheelMat, 0, upperY - 0.16, bodyLen / 2 + 0.015));
+        const lightMat = new THREE.MeshStandardMaterial({ color: 0xfff8e6, emissive: 0xffeed0, emissiveIntensity: 0.65 });
         const amberMat = new THREE.MeshStandardMaterial({ color: 0xff8c1a, emissive: 0xff6600, emissiveIntensity: 0.4 });
-        sprung.add(makeBox(0.28, 0.18, 0.09, lightMat, -(bodyW * 0.34), isModern ? 1.02 : 0.94, bodyLen / 2 + 0.015));
-        sprung.add(makeBox(0.28, 0.18, 0.09, lightMat,  (bodyW * 0.34), isModern ? 1.02 : 0.94, bodyLen / 2 + 0.015));
-        sprung.add(makeBox(0.11, 0.14, 0.09, amberMat, -(bodyW * 0.45), isModern ? 1.02 : 0.94, bodyLen / 2 + 0.015));
-        sprung.add(makeBox(0.11, 0.14, 0.09, amberMat,  (bodyW * 0.45), isModern ? 1.02 : 0.94, bodyLen / 2 + 0.015));
+        sprung.add(makeBox(0.28, 0.17, 0.09, lightMat, -(bodyW * 0.34), upperY - 0.16, bodyLen / 2 + 0.015));
+        sprung.add(makeBox(0.28, 0.17, 0.09, lightMat,  (bodyW * 0.34), upperY - 0.16, bodyLen / 2 + 0.015));
+        sprung.add(makeBox(0.11, 0.13, 0.09, amberMat, -(bodyW * 0.45), upperY - 0.16, bodyLen / 2 + 0.015));
+        sprung.add(makeBox(0.11, 0.13, 0.09, amberMat,  (bodyW * 0.45), upperY - 0.16, bodyLen / 2 + 0.015));
+        attachHeadlightSpot(sprung, -(bodyW * 0.34), upperY - 0.16, bodyLen / 2 + 0.06);
+        attachHeadlightSpot(sprung,  (bodyW * 0.34), upperY - 0.16, bodyLen / 2 + 0.06);
 
-        const cabLen = isModern ? 1.72 : 1.12;
-        const cabZ = isModern ? 0.22 : 0.15;
-        const roofY = isModern ? 1.78 : 1.66;
-        sprung.add(makeBox(bodyW - 0.16, 0.08, cabLen, paintMat, 0, roofY, cabZ));
-        sprung.add(makeBox(bodyW - 0.18, 0.62, 0.08, paintMat, 0, roofY - 0.28, cabZ + cabLen / 2 + 0.08, -0.34));
-        sprung.add(makeBox(bodyW - 0.30, 0.52, 0.09, glassMat, 0, roofY - 0.27, cabZ + cabLen / 2 + 0.085, -0.34));
-        sprung.add(makeBox(bodyW - 0.12, 0.62, 0.15, paintMat, 0, roofY - 0.29, cabZ - cabLen / 2, isModern ? 0 : 0.16));
-        sprung.add(makeBox(bodyW - 0.14, 0.46, cabLen - 0.24, glassMat, 0, roofY - 0.30, cabZ + 0.03));
+        const cabLen = isModern ? 1.72 : 1.12, cabZ = isModern ? 0.22 : 0.15, roofY = isModern ? 1.78 : 1.66;
+        sprung.add(
+          makeBox(bodyW - 0.16, 0.08, cabLen, paintMat, 0, roofY, cabZ),
+          makeBox(bodyW - 0.18, 0.62, 0.08, paintMat, 0, roofY - 0.28, cabZ + cabLen / 2 + 0.08, -0.34),
+          makeBox(bodyW - 0.30, 0.52, 0.09, glassMat, 0, roofY - 0.27, cabZ + cabLen / 2 + 0.085, -0.34),
+          makeBox(bodyW - 0.12, 0.62, 0.15, paintMat, 0, roofY - 0.29, cabZ - cabLen / 2, isModern ? 0 : 0.16),
+          makeBox(bodyW - 0.14, 0.46, cabLen - 0.24, glassMat, 0, roofY - 0.30, cabZ + 0.03),
+          makeBox(bodyW - 0.36, 0.20, 0.34, trimMat, 0, upperY + 0.05, cabZ + cabLen / 2 - 0.14),
+          makeBox(0.38, 0.46, 0.14, trimMat, -0.34, upperY + 0.16, cabZ - 0.18, -0.14),
+          makeBox(0.38, 0.46, 0.14, trimMat,  0.34, upperY + 0.16, cabZ - 0.18, -0.14)
+        );
+        const stWheel = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.02, 8, 16), trimMat);
+        stWheel.position.set(-0.34, upperY + 0.18, cabZ + cabLen / 2 - 0.34); stWheel.rotation.x = 0.4;
+        sprung.add(stWheel);
 
         if (cfg.archetype === 'suv_classic') {
-          sprung.add(makeBox(1.32, 0.06, 0.06, trimMat, 0, 1.60, -1.15));
-          sprung.add(makeBox(0.06, 0.55, 0.06, trimMat, -0.63, 1.33, -1.15));
-          sprung.add(makeBox(0.06, 0.55, 0.06, trimMat,  0.63, 1.33, -1.15));
+          sprung.add(makeBox(1.32, 0.06, 0.06, trimMat, 0, 1.60, -1.15), makeBox(0.06, 0.55, 0.06, trimMat, -0.63, 1.33, -1.15), makeBox(0.06, 0.55, 0.06, trimMat, 0.63, 1.33, -1.15));
           if (cfg.addons.shellTop) {
-            sprung.add(makeBox(1.48, 0.09, 1.56, trimMat, 0, 1.66, -1.18));
-            sprung.add(makeBox(1.52, 0.58, 1.54, trimMat, 0, 1.36, -1.18));
-            sprung.add(makeBox(1.54, 0.38, 1.15, glassMat, 0, 1.38, -1.18));
+            sprung.add(makeBox(1.48, 0.09, 1.56, trimMat, 0, 1.66, -1.18), makeBox(1.52, 0.58, 1.54, trimMat, 0, 1.36, -1.18), makeBox(1.54, 0.38, 1.15, glassMat, 0, 1.38, -1.18));
           }
         } else {
-          sprung.add(makeBox(bodyW - 0.24, 0.36, 1.45, trimMat, 0, isModern ? 1.02 : 0.92, -(bodyLen / 2 - 0.82)));
+          sprung.add(makeBox(bodyW - 0.28, 0.12, 1.48, trimMat, 0, 0.86, -(bodyLen / 2 - 0.82)));
         }
 
         if (cfg.addons.winchBumper) {
-          sprung.add(makeBox(bodyW + 0.14, 0.22, 0.26, trimMat, 0, 0.68, bodyLen / 2 + 0.12));
-          sprung.add(makeBox(0.46, 0.18, 0.22, wheelMat, 0, 0.82, bodyLen / 2 + 0.14));
-          sprung.add(makeBox(0.75, 0.24, 0.06, trimMat, 0, 0.96, bodyLen / 2 + 0.22));
+          sprung.add(makeBox(bodyW + 0.14, 0.22, 0.26, trimMat, 0, 0.68, bodyLen / 2 + 0.12), makeBox(0.46, 0.18, 0.22, wheelMat, 0, 0.82, bodyLen / 2 + 0.14), makeBox(0.75, 0.24, 0.06, trimMat, 0, 0.96, bodyLen / 2 + 0.22));
         } else {
           sprung.add(makeBox(bodyW + 0.10, 0.14, 0.16, wheelMat, 0, 0.64, bodyLen / 2 + 0.08));
         }
         sprung.add(makeBox(bodyW + 0.10, 0.14, 0.16, wheelMat, 0, 0.64, -(bodyLen / 2 + 0.08)));
 
-        if (cfg.addons.snorkel) {
-          sprung.add(makeBox(0.09, 0.68, 0.11, trimMat, bodyW / 2 + 0.04, 1.34, cabZ + cabLen / 2 + 0.05));
-          sprung.add(makeBox(0.11, 0.14, 0.18, trimMat, bodyW / 2 + 0.04, 1.70, cabZ + cabLen / 2 + 0.02));
-        }
-        if (cfg.addons.roofRack) {
-          sprung.add(makeBox(bodyW - 0.26, 0.08, cabLen + 0.6, trimMat, 0, roofY + 0.08, cabZ - 0.25));
-        }
-        if (cfg.addons.sliders) {
-          sprung.add(makeBox(0.12, 0.07, 1.65, trimMat, -(bodyW / 2 + 0.06), 0.56, 0));
-          sprung.add(makeBox(0.12, 0.07, 1.65, trimMat,  (bodyW / 2 + 0.06), 0.56, 0));
-        }
+        if (cfg.addons.snorkel) sprung.add(makeBox(0.09, 0.68, 0.11, trimMat, bodyW / 2 + 0.04, 1.34, cabZ + cabLen / 2 + 0.05), makeBox(0.11, 0.14, 0.18, trimMat, bodyW / 2 + 0.04, 1.70, cabZ + cabLen / 2 + 0.02));
+        if (cfg.addons.roofRack) sprung.add(makeBox(bodyW - 0.26, 0.08, cabLen + 0.6, trimMat, 0, roofY + 0.08, cabZ - 0.25), makeBox(bodyW - 0.44, 0.07, 0.07, lightMat, 0, roofY + 0.11, cabZ + cabLen / 2 + 0.02));
+        if (cfg.addons.sliders) sprung.add(makeBox(0.12, 0.07, 1.55, trimMat, -(bodyW / 2 + 0.06), 0.56, 0), makeBox(0.12, 0.07, 1.55, trimMat, (bodyW / 2 + 0.06), 0.56, 0));
 
-        wheelZ.forEach(zPos => {
-          [-(bodyW / 2 + 0.02), (bodyW / 2 + 0.02)].forEach(xPos => {
-            sprung.add(makeBox(0.12, 0.10, 0.85, trimMat, xPos, isModern ? 1.04 : 0.96, zPos));
-          });
-        });
-        sprung.add(makeBox(0.18, 0.14, 0.08, trimMat, -(bodyW / 2 + 0.08), roofY - 0.44, cabZ + cabLen / 2 - 0.1));
-        sprung.add(makeBox(0.18, 0.14, 0.08, trimMat,  (bodyW / 2 + 0.08), roofY - 0.44, cabZ + cabLen / 2 - 0.1));
+        sprung.add(
+          makeBox(0.18, 0.14, 0.08, trimMat, -(bodyW / 2 + 0.08), roofY - 0.44, cabZ + cabLen / 2 - 0.1),
+          makeBox(0.18, 0.14, 0.08, trimMat,  (bodyW / 2 + 0.08), roofY - 0.44, cabZ + cabLen / 2 - 0.1),
+          makeBox(0.04, 0.04, 0.14, trimMat, -(bodyW / 2 + 0.02), upperY - 0.08, cabZ - 0.15),
+          makeBox(0.04, 0.04, 0.14, trimMat,  (bodyW / 2 + 0.02), upperY - 0.08, cabZ - 0.15)
+        );
 
-        function createTruckWheel() {
+        function createDetailedTruckWheel(isFront) {
           const wg = new THREE.Group();
-          const tGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.29, 28);
-          tGeo.rotateZ(Math.PI / 2);
-          const tire = new THREE.Mesh(tGeo, rubberMat);
-          tire.castShadow = true;
-          wg.add(tire);
+          const tGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.29, 28); tGeo.rotateZ(Math.PI / 2);
+          const tire = new THREE.Mesh(tGeo, rubberMat); tire.castShadow = true; wg.add(tire);
           for (let i = 0; i < 12; i++) {
             const a = (i / 12) * Math.PI * 2;
             const lug = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.06, 0.08), rubberMat);
-            lug.position.set(0, Math.cos(a) * 0.40, Math.sin(a) * 0.40);
-            lug.rotation.x = -a;
-            wg.add(lug);
+            lug.position.set(0, Math.cos(a) * 0.40, Math.sin(a) * 0.40); lug.rotation.x = -a; wg.add(lug);
           }
-          const rGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.30, 18);
-          rGeo.rotateZ(Math.PI / 2);
-          wg.add(new THREE.Mesh(rGeo, wheelMat));
+          const lipGeo = new THREE.TorusGeometry(0.22, 0.032, 8, 22); lipGeo.rotateY(Math.PI / 2);
+          const lipL = new THREE.Mesh(lipGeo, wheelMat); lipL.position.x = -0.12;
+          const lipR = new THREE.Mesh(lipGeo, wheelMat); lipR.position.x =  0.12;
+          wg.add(lipL, lipR);
+          for (let s = 0; s < 5; s++) {
+            const a = (s / 5) * Math.PI * 2;
+            const sp = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.055), wheelMat);
+            sp.position.set(0, Math.cos(a) * 0.10, Math.sin(a) * 0.10); sp.rotation.x = -a; wg.add(sp);
+          }
+          const rotorGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.04, 18); rotorGeo.rotateZ(Math.PI / 2);
+          wg.add(new THREE.Mesh(rotorGeo, steelMat));
+          if (isFront) {
+            const hubGeo = new THREE.CylinderGeometry(0.065, 0.065, 0.34, 12); hubGeo.rotateZ(Math.PI / 2);
+            wg.add(new THREE.Mesh(hubGeo, shockMat));
+          }
           wg.scale.set(tireScale, tireScale, tireScale);
           return wg;
         }
 
-        function buildSolidAxleAssembly(zPos, diffOffsetX) {
+        function buildSolidAxleAssembly(zPos, diffOffsetX, isFront) {
           const axleGroup = new THREE.Group();
           axleGroup.position.set(0, newR, zPos);
-          axleGroup.add(makeBox(bodyW, 0.11, 0.11, axleMat, 0, 0, 0));
-          axleGroup.add(makeBox(0.24, 0.22, 0.24, axleMat, diffOffsetX, 0, 0));
+          const tubeGeo = new THREE.CylinderGeometry(0.058, 0.058, bodyW, 10); tubeGeo.rotateZ(Math.PI / 2);
+          axleGroup.add(new THREE.Mesh(tubeGeo, axleMat));
+          const diff = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), axleMat);
+          diff.position.set(diffOffsetX, 0, 0); axleGroup.add(diff);
+
+          if (isFront) {
+            const tieGeo = new THREE.CylinderGeometry(0.022, 0.022, bodyW - 0.12, 8); tieGeo.rotateZ(Math.PI / 2);
+            const tie = new THREE.Mesh(tieGeo, steelMat); tie.position.set(0, 0.04, 0.14); axleGroup.add(tie);
+          }
           [-0.44, 0.44].forEach(xLeaf => {
-            axleGroup.add(makeBox(0.08, 0.06, 0.95, axleMat, xLeaf, 0.08, 0));
-            axleGroup.add(makeBox(0.07, 0.42 + liftMeters, 0.07, shockMat, xLeaf * 0.82, 0.24 + liftMeters * 0.5, -0.1, 0.22));
+            const leaf = createLeafPack(1.05, axleMat); leaf.position.set(xLeaf, 0.04, 0); axleGroup.add(leaf);
+            const shock = createCoiloverShock(0.44 + liftMeters, shockMat, springMat);
+            shock.position.set(xLeaf * 0.80, 0.26 + liftMeters * 0.5, isFront ? -0.12 : 0.12);
+            shock.rotation.x = isFront ? 0.18 : -0.18;
+            axleGroup.add(shock);
           });
 
-          const leftWheel = createTruckWheel();
-          leftWheel.position.set(-trackHalfW, 0, 0);
-          const rightWheel = createTruckWheel();
-          rightWheel.position.set(trackHalfW, 0, 0);
-
+          const leftWheel = createDetailedTruckWheel(isFront); leftWheel.position.set(-trackHalfW, 0, 0);
+          const rightWheel = createDetailedTruckWheel(isFront); rightWheel.position.set(trackHalfW, 0, 0);
           axleGroup.add(leftWheel, rightWheel);
           root.add(axleGroup);
-          return { axleGroup, leftWheel, rightWheel, zPos };
+          return { axleGroup, leftWheel, rightWheel, zPos, diffOffsetX };
         }
 
-        const frontAxle = buildSolidAxleAssembly(wheelZ[0], 0.18);
-        const rearAxle = buildSolidAxleAssembly(wheelZ[1], 0);
+        const frontAxle = buildSolidAxleAssembly(wheelZ[0], 0.16, true);
+        const rearAxle = buildSolidAxleAssembly(wheelZ[1], 0, false);
+
+        function createDriveshaftMesh() {
+          const geo = new THREE.CylinderGeometry(0.036, 0.036, 1, 10); geo.rotateX(Math.PI / 2);
+          return new THREE.Mesh(geo, steelMat);
+        }
+        const frontShaft = createDriveshaftMesh(), rearShaft = createDriveshaftMesh();
+        root.add(frontShaft, rearShaft);
 
         if (cfg.archetype === 'suv_classic') {
-          const spare = createTruckWheel();
-          spare.scale.multiplyScalar(0.9);
-          spare.rotation.y = Math.PI / 2;
+          const spare = createDetailedTruckWheel(false);
+          spare.scale.multiplyScalar(0.9); spare.rotation.y = Math.PI / 2;
           spare.position.set(0.24, 0.98, -(bodyLen / 2 + 0.16));
           sprung.add(spare);
         }
 
-        activeAnimRig = {
-          isBike: false,
-          sprung,
-          baseSprungY,
-          tireRadius: newR,
-          trackHalfW,
-          frontAxle,
-          rearAxle,
-          smoothY: baseSprungY,
-          smoothPitch: 0,
-          smoothRoll: 0
-        };
+        activeAnimRig = { isBike: false, sprung, baseSprungY, tireRadius: newR, trackHalfW, frontAxle, rearAxle, frontShaft, rearShaft, smoothY: baseSprungY, smoothPitch: 0, smoothRoll: 0, headlights };
       }
+    }
+
+    function applyCameraPreset(modeName) {
+      if (modeName === 'Flex Cam') { camera.position.set(2.35, 0.95, 2.55); controls.target.set(0, 0.58, 0.95); }
+      else if (modeName === 'Chase') { camera.position.set(0.55, 2.25, -5.4); controls.target.set(0, 0.85, 1.4); }
+      else { camera.position.set(4.5, 2.2, 4.8); controls.target.set(0, 0.85, 0); }
+      controls.update();
     }
 
     function resizeRenderer() {
@@ -2015,79 +1574,93 @@
     }
     window.addEventListener('resize', resizeRenderer);
 
-    // --- REAL-TIME ANIMATION & SUSPENSION ARTICULATION LOOP ---
+    // --- ANIMATION LOOP ---
     let lastTime = performance.now();
+    const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
 
     function animate(now) {
       requestAnimationFrame(animate);
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      const crawlSpeed = (isCrawling && activeEnvType !== 'shop') ? 1.35 : 0;
-      scrollDistance += crawlSpeed * dt;
+      const speed = (activeEnvType === 'shop') ? 0 : SPEED_MODES[speedIdx].speed;
+      scrollDistance += speed * dt;
+      const baseElev = getElevation(0, scrollDistance);
+
+      const tPos = terrainGeo.attributes.position;
+      for (let i = 0; i < tPos.count; i++) {
+        tPos.setY(i, getElevation(tPos.getX(i), tPos.getZ(i) + scrollDistance) - baseElev - 0.01);
+      }
+      tPos.needsUpdate = true;
+      terrainGeo.computeVertexNormals();
 
       trailBeltGroup.children.forEach(obj => {
         const ud = obj.userData;
         if (!ud) return;
         const zCur = ((ud.zBase - scrollDistance) % BELT_LEN + BELT_LEN) % BELT_LEN - (BELT_LEN / 2);
-        obj.position.set(ud.x, obj.position.y, zCur);
+        obj.position.set(ud.x, getElevation(ud.x, zCur + scrollDistance) - baseElev + (ud.yOffset || 0), zCur);
       });
 
+      let currentPitch = 0;
       if (activeAnimRig) {
         if (activeAnimRig.isBike) {
           const r = activeAnimRig;
-          r.fWheel.rotation.x += (crawlSpeed / r.fRadius) * dt;
-          r.rWheel.rotation.x += (crawlSpeed / r.rRadius) * dt;
-
-          const hF = sampleGroundHeight(0, 0.86);
-          const hR = sampleGroundHeight(0, -0.78);
+          r.fWheel.rotation.x += (speed / r.fRadius) * dt;
+          r.rWheel.rotation.x += (speed / r.rRadius) * dt;
+          const hF = (getElevation(0, 0.86 + scrollDistance) - baseElev) + sampleObstacleHeight(0, 0.86);
+          const hR = (getElevation(0, -0.78 + scrollDistance) - baseElev) + sampleObstacleHeight(0, -0.78);
           r.fWheel.position.y = r.fRadius + hF;
           r.rWheel.position.y = r.rRadius + hR;
 
-          const targetY = r.baseSprungY + (hF + hR) * 0.35;
-          const targetPitch = -Math.atan2(hF - hR, 1.64) * 0.75;
-          r.smoothY += (targetY - r.smoothY) * 0.16;
-          r.smoothPitch += (targetPitch - r.smoothPitch) * 0.16;
+          r.smoothY += ((r.baseSprungY + (hF + hR) * 0.48) - r.smoothY) * 0.16;
+          r.smoothPitch += ((-Math.atan2(hF - hR, 1.64) * 0.82) - r.smoothPitch) * 0.16;
+          currentPitch = r.smoothPitch;
+          r.chassis.position.y = r.smoothY; r.chassis.rotation.x = r.smoothPitch;
 
-          r.chassis.position.y = r.smoothY;
-          r.chassis.rotation.x = r.smoothPitch;
+          const pivotY = r.smoothY + 0.50;
+          r.swingarmPivot.position.y = pivotY;
+          r.swingarmPivot.rotation.x = Math.atan2(r.rWheel.position.y - pivotY, 0.60);
+          updateParticles(dt, speed, true);
         } else {
           const r = activeAnimRig;
-          const spinDelta = (crawlSpeed / r.tireRadius) * dt;
-          r.frontAxle.leftWheel.rotation.x += spinDelta;
-          r.frontAxle.rightWheel.rotation.x += spinDelta;
-          r.rearAxle.leftWheel.rotation.x += spinDelta;
-          r.rearAxle.rightWheel.rotation.x += spinDelta;
+          const spinDelta = (speed / r.tireRadius) * dt;
+          r.frontAxle.leftWheel.rotation.x += spinDelta; r.frontAxle.rightWheel.rotation.x += spinDelta;
+          r.rearAxle.leftWheel.rotation.x += spinDelta;  r.rearAxle.rightWheel.rotation.x += spinDelta;
 
-          const hFL = sampleGroundHeight(-r.trackHalfW, r.frontAxle.zPos);
-          const hFR = sampleGroundHeight( r.trackHalfW, r.frontAxle.zPos);
-          const hRL = sampleGroundHeight(-r.trackHalfW, r.rearAxle.zPos);
-          const hRR = sampleGroundHeight( r.trackHalfW, r.rearAxle.zPos);
+          const hFL = (getElevation(-r.trackHalfW, r.frontAxle.zPos + scrollDistance) - baseElev) + sampleObstacleHeight(-r.trackHalfW, r.frontAxle.zPos);
+          const hFR = (getElevation( r.trackHalfW, r.frontAxle.zPos + scrollDistance) - baseElev) + sampleObstacleHeight( r.trackHalfW, r.frontAxle.zPos);
+          const hRL = (getElevation(-r.trackHalfW, r.rearAxle.zPos  + scrollDistance) - baseElev) + sampleObstacleHeight(-r.trackHalfW, r.rearAxle.zPos);
+          const hRR = (getElevation( r.trackHalfW, r.rearAxle.zPos  + scrollDistance) - baseElev) + sampleObstacleHeight( r.trackHalfW, r.rearAxle.zPos);
 
-          const frontCenterH = (hFL + hFR) * 0.5;
-          const frontTiltZ = Math.atan2(hFR - hFL, r.trackHalfW * 2);
+          const frontCenterH = (hFL + hFR) * 0.5, frontTiltZ = Math.atan2(hFR - hFL, r.trackHalfW * 2);
           r.frontAxle.axleGroup.position.y = r.tireRadius + frontCenterH;
           r.frontAxle.axleGroup.rotation.z = frontTiltZ;
 
-          const rearCenterH = (hRL + hRR) * 0.5;
-          const rearTiltZ = Math.atan2(hRR - hRL, r.trackHalfW * 2);
+          const rearCenterH = (hRL + hRR) * 0.5, rearTiltZ = Math.atan2(hRR - hRL, r.trackHalfW * 2);
           r.rearAxle.axleGroup.position.y = r.tireRadius + rearCenterH;
           r.rearAxle.axleGroup.rotation.z = rearTiltZ;
 
           const avgH = (hFL + hFR + hRL + hRR) * 0.25;
-          const targetY = r.baseSprungY + avgH * 0.72;
           const wheelbase = r.frontAxle.zPos - r.rearAxle.zPos;
-          const targetPitch = -Math.atan2(frontCenterH - rearCenterH, wheelbase) * 0.65;
-          const targetRoll = ((frontTiltZ + rearTiltZ) * 0.5) * 0.55;
+          r.smoothY += ((r.baseSprungY + avgH * 0.78) - r.smoothY) * 0.14;
+          r.smoothPitch += ((-Math.atan2(frontCenterH - rearCenterH, wheelbase) * 0.72) - r.smoothPitch) * 0.14;
+          r.smoothRoll += ((((frontTiltZ + rearTiltZ) * 0.5) * 0.52) - r.smoothRoll) * 0.14;
+          currentPitch = r.smoothPitch;
 
-          r.smoothY += (targetY - r.smoothY) * 0.14;
-          r.smoothPitch += (targetPitch - r.smoothPitch) * 0.14;
-          r.smoothRoll += (targetRoll - r.smoothRoll) * 0.14;
+          r.sprung.position.y = r.smoothY; r.sprung.rotation.x = r.smoothPitch; r.sprung.rotation.z = r.smoothRoll;
 
-          r.sprung.position.y = r.smoothY;
-          r.sprung.rotation.x = r.smoothPitch;
-          r.sprung.rotation.z = r.smoothRoll;
+          const tCaseY = r.smoothY + 0.50;
+          tmpA.set(0.08, tCaseY, 0.28);
+          tmpB.set(r.frontAxle.diffOffsetX, r.frontAxle.axleGroup.position.y + 0.04, r.frontAxle.zPos);
+          r.frontShaft.position.copy(tmpA).lerp(tmpB, 0.5); r.frontShaft.lookAt(tmpB); r.frontShaft.scale.set(1, 1, tmpA.distanceTo(tmpB));
+
+          tmpA.set(0.02, tCaseY, -0.06);
+          tmpB.set(0, r.rearAxle.axleGroup.position.y + 0.04, r.rearAxle.zPos);
+          r.rearShaft.position.copy(tmpA).lerp(tmpB, 0.5); r.rearShaft.lookAt(tmpB); r.rearShaft.scale.set(1, 1, tmpA.distanceTo(tmpB));
+
+          updateParticles(dt, speed, false);
         }
+        updateEngineAudio(speed, activeAnimRig.isBike, currentPitch);
       }
 
       controls.update();
@@ -2095,7 +1668,7 @@
     }
     requestAnimationFrame(animate);
 
-    // --- PRESET & VIN LOOKUP HELPERS ---
+    // --- PRESETS & VIN LOOKUP ---
     function applyPresetToFields(presetKey, prefix) {
       const p = PRESETS[presetKey];
       if (!p) return;
@@ -2109,19 +1682,14 @@
     async function decodeVinHelper(vinInputId, statusId, nameId, motorId, archId) {
       const vin = document.getElementById(vinInputId).value.trim().toUpperCase();
       const statusEl = document.getElementById(statusId);
-      if (vin.length < 11) {
-        statusEl.textContent = 'Enter a valid 17-character VIN first (or pick a preset above).';
-        return;
-      }
+      if (vin.length < 11) { statusEl.textContent = 'Enter a valid 17-character VIN first.'; return; }
       statusEl.textContent = 'Checking NHTSA public database...';
       try {
         const res = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/decodevinvalues/${encodeURIComponent(vin)}?format=json`);
         const data = await res.json();
         const r = data.Results && data.Results[0];
         if (!r || !r.Make) throw new Error('Not found');
-        const yr = r.ModelYear || '';
-        const make = r.Make || '';
-        const model = r.Model || '';
+        const yr = r.ModelYear || '', make = r.Make || '', model = r.Model || '';
         const disp = r.DisplacementL ? `${Number(r.DisplacementL).toFixed(1)}L` : '';
         const cyl = r.EngineCylinders ? `${r.EngineCylinders}-Cyl` : '';
         const drive = r.DriveType || '';
@@ -2132,9 +1700,7 @@
         else if (body.includes('pickup')) document.getElementById(archId).value = Number(yr) < 1996 ? 'pickup_classic' : 'pickup_modern';
         else document.getElementById(archId).value = 'suv_classic';
         statusEl.textContent = `Loaded: ${yr} ${make} ${model}`;
-      } catch (e) {
-        statusEl.textContent = 'Offline or VIN not found—fill details manually below.';
-      }
+      } catch (e) { statusEl.textContent = 'Offline or VIN not found—fill details manually below.'; }
     }
 
     document.getElementById('ob-preset').addEventListener('change', e => applyPresetToFields(e.target.value, 'ob'));
@@ -2143,60 +1709,45 @@
     document.getElementById('md-lookup-btn').addEventListener('click', () => decodeVinHelper('md-vin', 'md-lookup-status', 'md-name', 'md-motor', 'md-arch'));
 
     function createRigObject(prefix) {
-      const presetKey = document.getElementById(`${prefix}-preset`).value;
-      const p = PRESETS[presetKey];
+      const p = PRESETS[document.getElementById(`${prefix}-preset`).value];
       const odo = Number(document.getElementById(`${prefix}-odo`).value) || 0;
       const intervals = p ? p.intervals.map(i => ({ ...i, id: 'int_' + Date.now() + Math.random(), last: odo })) : [];
       return {
         id: 'rig_' + Date.now(),
         name: document.getElementById(`${prefix}-name`).value.trim(),
         motor: document.getElementById(`${prefix}-motor`).value.trim(),
-        odo: odo,
-        unit: document.getElementById(`${prefix}-unit`).value,
+        odo, unit: document.getElementById(`${prefix}-unit`).value,
         specs: p ? p.specs : 'Engine Oil:\nDiff / Gear Oil:\nLug Nut Torque:',
         config: {
           archetype: document.getElementById(`${prefix}-arch`).value,
           env: document.getElementById(`${prefix}-env`).value,
-          color: p ? p.color : '#b9471c',
-          lift: 0,
-          tire: p ? p.tire : 31,
-          wheel: p ? p.wheel : 'chrome',
+          color: p ? p.color : '#b9471c', lift: 0, tire: p ? p.tire : 31, wheel: p ? p.wheel : 'chrome',
           addons: { shellTop: true, winchBumper: false, snorkel: false, roofRack: false, sliders: false, handguards: true, skidPlate: true, rallyScreen: false }
         },
-        intervals: intervals,
-        history: [],
-        mods: []
+        intervals, history: [], mods: []
       };
     }
 
     // --- UI RENDERING ---
-    function esc(s) {
-      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
     function renderAll() {
       const hasRigs = db.rigs.length > 0;
       document.getElementById('onboarding-screen').style.display = hasRigs ? 'none' : 'block';
       document.getElementById('main-app-shell').style.display = hasRigs ? 'block' : 'none';
+      if (!hasRigs) { document.getElementById('header-active-label').textContent = 'Add your first vehicle'; return; }
 
-      if (!hasRigs) {
-        document.getElementById('header-active-label').textContent = 'Add your first vehicle';
-        return;
-      }
-
-      const activeRig = getActiveRig();
-      const showRig = getShowroomRig();
+      const activeRig = getActiveRig(), showRig = getShowroomRig();
       const effCfg = getEffectiveConfig(showRig);
       const isBike = effCfg.archetype === 'dirtbike' || effCfg.archetype === 'dualsport';
 
       document.getElementById('header-active-label').textContent = `Active: ${activeRig.name}`;
       const isSelected = showRig.id === activeRig.id;
-      document.getElementById('vp-badge-left').textContent = `${isSelected ? '★ ' : ''}RIG ${carouselIndex + 1} / ${db.rigs.length}`;
+      document.getElementById('vp-badge-left').textContent = `${isSelected ? '★ ' : ''}${carouselIndex + 1}/${db.rigs.length}`;
       document.getElementById('select-rig-bar').classList.toggle('visible', !isSelected);
 
       document.getElementById('car-rig-name').textContent = showRig.name;
       document.getElementById('car-dots').innerHTML = db.rigs.map((_, i) => `<span class="dot ${i === carouselIndex ? 'active' : ''}"></span>`).join('');
-
       document.getElementById('st-odo').textContent = Number(showRig.odo).toLocaleString();
       document.getElementById('st-unit').textContent = showRig.unit;
       document.getElementById('st-motor').textContent = showRig.motor || '—';
@@ -2220,401 +1771,138 @@
       document.querySelectorAll('#cfg-tire .chip').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === showRig.config.tire));
       document.querySelectorAll('#cfg-wheel .chip').forEach(b => b.classList.toggle('active', b.dataset.val === showRig.config.wheel));
       document.querySelectorAll('[data-addon]').forEach(b => b.classList.toggle('active', !!showRig.config.addons[b.dataset.addon]));
-
       document.getElementById('specs-display').textContent = showRig.specs || 'No specs saved yet.';
 
-      const intList = document.getElementById('intervals-list');
-      intList.innerHTML = activeRig.intervals.length === 0
+      document.getElementById('intervals-list').innerHTML = activeRig.intervals.length === 0
         ? `<div class="empty">No recurring intervals tracked for ${esc(activeRig.name)}.</div>`
         : activeRig.intervals.map(item => {
-            const used = Math.max(0, activeRig.odo - item.last);
-            const pct = Math.min(100, Math.round((used / item.every) * 100));
-            const rem = item.every - used;
+            const used = Math.max(0, activeRig.odo - item.last), pct = Math.min(100, Math.round((used / item.every) * 100)), rem = item.every - used;
             const cls = pct >= 100 ? 'due' : pct >= 85 ? 'warn' : '';
-            return `
-              <div class="item-card">
-                <div class="item-top">
-                  <div>
-                    <div class="item-title">${esc(item.name)}</div>
-                    <div class="item-meta">
-                      <span>Every ${item.every.toLocaleString()} ${activeRig.unit.toLowerCase()}</span>
-                      <span>• ${rem >= 0 ? rem.toLocaleString() + ' left' : Math.abs(rem).toLocaleString() + ' OVERDUE'}</span>
-                    </div>
-                  </div>
-                  <button class="secondary" onclick="logIntervalDone('${item.id}')">✓ Log Done</button>
-                </div>
-                <div class="health-track"><div class="health-fill ${cls}" style="width:${pct}%"></div></div>
-              </div>
-            `;
+            return `<div class="item-card"><div class="item-top"><div><div class="item-title">${esc(item.name)}</div><div class="item-meta"><span>Every ${item.every.toLocaleString()} ${activeRig.unit.toLowerCase()}</span><span>• ${rem >= 0 ? rem.toLocaleString() + ' left' : Math.abs(rem).toLocaleString() + ' OVERDUE'}</span></div></div><button class="secondary" onclick="logIntervalDone('${item.id}')">✓ Log Done</button></div><div class="health-track"><div class="health-fill ${cls}" style="width:${pct}%"></div></div></div>`;
           }).join('');
 
       const filterCat = document.getElementById('m-filter').value;
       const filtered = activeRig.history.filter(h => filterCat === 'ALL' || h.cat === filterCat);
       document.getElementById('maint-list').innerHTML = filtered.length === 0
         ? `<div class="empty">No service records yet.</div>`
-        : filtered.map(h => `
-            <div class="item-card">
-              <div class="item-top">
-                <div>
-                  <span class="tag">${esc(h.cat)}</span>
-                  <div class="item-title">${esc(h.task)}</div>
-                  <div class="item-meta">
-                    <span>📅 ${esc(h.date)}</span>
-                    ${h.odo ? `<span>• 🛣️ ${Number(h.odo).toLocaleString()}</span>` : ''}
-                    ${h.cost ? `<span>• 💵 $${Number(h.cost).toFixed(2)}</span>` : ''}
-                  </div>
-                  ${h.notes ? `<div class="item-notes">${esc(h.notes)}</div>` : ''}
-                </div>
-                <button class="secondary" onclick="deleteHistory(${h.id})">✕</button>
-              </div>
-            </div>
-          `).join('');
+        : filtered.map(h => `<div class="item-card"><div class="item-top"><div><span class="tag">${esc(h.cat)}</span><div class="item-title">${esc(h.task)}</div><div class="item-meta"><span>📅 ${esc(h.date)}</span>${h.odo ? `<span>• 🛣️ ${Number(h.odo).toLocaleString()}</span>` : ''}${h.cost ? `<span>• 💵 $${Number(h.cost).toFixed(2)}</span>` : ''}</div>${h.notes ? `<div class="item-notes">${esc(h.notes)}</div>` : ''}</div><button class="secondary" onclick="deleteHistory(${h.id})">✕</button></div></div>`).join('');
 
       const instModCost = activeRig.mods.filter(m => m.status === 'Installed').reduce((a, b) => a + (Number(b.cost) || 0), 0);
       const plannedCost = activeRig.mods.filter(m => m.status !== 'Installed').reduce((a, b) => a + (Number(b.cost) || 0), 0);
-      const completedCount = activeRig.mods.filter(m => m.status === 'Installed').length;
       document.getElementById('mod-installed-cost').textContent = '$' + Math.round(instModCost).toLocaleString();
       document.getElementById('mod-planned-cost').textContent = '$' + Math.round(plannedCost).toLocaleString();
-      document.getElementById('mod-count').textContent = `${completedCount}/${activeRig.mods.length}`;
+      document.getElementById('mod-count').textContent = `${activeRig.mods.filter(m => m.status === 'Installed').length}/${activeRig.mods.length}`;
 
       document.getElementById('mods-list').innerHTML = activeRig.mods.length === 0
         ? `<div class="empty">No mods added yet for ${esc(activeRig.name)}.</div>`
         : activeRig.mods.map(m => {
             const tagCls = m.status === 'Installed' ? 'installed' : m.status === 'In Garage' ? 'garage' : 'wishlist';
-            return `
-              <div class="item-card">
-                <div class="item-top">
-                  <div>
-                    <span class="tag ${tagCls}">${esc(m.status)}</span>
-                    <span class="tag">${esc(m.cat)}</span>
-                    <div class="item-title">${esc(m.name)}</div>
-                    <div class="item-meta">
-                      ${m.cost ? `<span>💵 $${Number(m.cost).toFixed(2)}</span>` : ''}
-                      ${m.effect !== 'none' ? `<span>• 🧊 3D Linked</span>` : ''}
-                    </div>
-                    ${m.notes ? `<div class="item-notes">${esc(m.notes)}</div>` : ''}
-                  </div>
-                  <div style="display:flex; flex-direction:column; gap:5px;">
-                    <button class="secondary" onclick="cycleModStatus(${m.id})">Stage ↻</button>
-                    <button class="secondary" onclick="deleteMod(${m.id})">✕</button>
-                  </div>
-                </div>
-              </div>
-            `;
+            return `<div class="item-card"><div class="item-top"><div><span class="tag ${tagCls}">${esc(m.status)}</span> <span class="tag">${esc(m.cat)}</span><div class="item-title">${esc(m.name)}</div><div class="item-meta">${m.cost ? `<span>💵 $${Number(m.cost).toFixed(2)}</span>` : ''}${m.effect !== 'none' ? `<span>• 🧊 3D Linked</span>` : ''}</div>${m.notes ? `<div class="item-notes">${esc(m.notes)}</div>` : ''}</div><div style="display:flex; flex-direction:column; gap:5px;"><button class="secondary" onclick="cycleModStatus(${m.id})">Stage ↻</button><button class="secondary" onclick="deleteMod(${m.id})">✕</button></div></div></div>`;
           }).join('');
 
       buildCenteredRig();
       setTimeout(resizeRenderer, 10);
     }
 
-    // --- CAROUSEL SWIPE & CRAWL TOGGLE ---
-    function stepCarousel(dir) {
-      if (db.rigs.length <= 1) return;
-      carouselIndex = (carouselIndex + dir + db.rigs.length) % db.rigs.length;
-      renderAll();
-    }
+    // --- CONTROLS & EVENTS ---
+    document.getElementById('speed-btn').addEventListener('click', e => {
+      speedIdx = (speedIdx + 1) % SPEED_MODES.length;
+      e.target.textContent = SPEED_MODES[speedIdx].label;
+      e.target.classList.toggle('on', speedIdx > 0);
+    });
+    document.getElementById('cam-btn').addEventListener('click', e => {
+      camIdx = (camIdx + 1) % CAM_MODES.length;
+      e.target.textContent = `🎥 ${CAM_MODES[camIdx]}`;
+      e.target.classList.toggle('on', camIdx > 0);
+      applyCameraPreset(CAM_MODES[camIdx]);
+    });
+    document.getElementById('night-btn').addEventListener('click', e => {
+      isNightMode = !isNightMode;
+      e.target.textContent = isNightMode ? '🌙' : '☀️';
+      e.target.classList.toggle('on', isNightMode);
+      applyDayNightLighting();
+    });
+    document.getElementById('audio-btn').addEventListener('click', e => {
+      initEngineAudio();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      audioEnabled = !audioEnabled;
+      e.target.textContent = audioEnabled ? '🔊' : '🔇';
+      e.target.classList.toggle('on', audioEnabled);
+    });
 
+    function stepCarousel(dir) { if (db.rigs.length <= 1) return; carouselIndex = (carouselIndex + dir + db.rigs.length) % db.rigs.length; renderAll(); }
     document.getElementById('car-prev').addEventListener('click', () => stepCarousel(-1));
     document.getElementById('car-next').addEventListener('click', () => stepCarousel(1));
 
     let touchStartX = 0;
     const swipeZone = document.getElementById('carousel-swipe-zone');
     swipeZone.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
-    swipeZone.addEventListener('touchend', e => {
-      const dx = e.changedTouches[0].screenX - touchStartX;
-      if (Math.abs(dx) > 42) stepCarousel(dx < 0 ? 1 : -1);
-    }, { passive: true });
+    swipeZone.addEventListener('touchend', e => { const dx = e.changedTouches[0].screenX - touchStartX; if (Math.abs(dx) > 42) stepCarousel(dx < 0 ? 1 : -1); }, { passive: true });
+    document.getElementById('confirm-select-rig').addEventListener('click', () => { const s = getShowroomRig(); if (!s) return; db.activeId = s.id; saveDB(); renderAll(); });
 
-    document.getElementById('confirm-select-rig').addEventListener('click', () => {
-      const showRig = getShowroomRig();
-      if (!showRig) return;
-      db.activeId = showRig.id;
-      saveDB();
-      renderAll();
-    });
+    document.querySelectorAll('.dock-tab').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.dock-tab').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+      document.querySelectorAll('.dock-panel').forEach(p => p.classList.remove('active')); document.getElementById(btn.dataset.dock).classList.add('active');
+    }));
 
-    document.getElementById('crawl-toggle-btn').addEventListener('click', e => {
-      isCrawling = !isCrawling;
-      e.target.textContent = isCrawling ? '▶ Trail Crawl' : '❚❚ Parked';
-      e.target.classList.toggle('crawling', isCrawling);
-    });
+    document.getElementById('cfg-env').addEventListener('change', e => { getShowroomRig().config.env = e.target.value; saveDB(); renderAll(); });
+    document.getElementById('cfg-archetype').addEventListener('change', e => { getShowroomRig().config.archetype = e.target.value; saveDB(); renderAll(); });
+    document.querySelectorAll('#cfg-paint .swatch').forEach(b => b.addEventListener('click', () => { getShowroomRig().config.color = b.dataset.val; saveDB(); renderAll(); }));
+    document.querySelectorAll('#cfg-lift .chip').forEach(b => b.addEventListener('click', () => { getShowroomRig().config.lift = Number(b.dataset.val); saveDB(); renderAll(); }));
+    document.querySelectorAll('#cfg-tire .chip').forEach(b => b.addEventListener('click', () => { getShowroomRig().config.tire = Number(b.dataset.val); saveDB(); renderAll(); }));
+    document.querySelectorAll('#cfg-wheel .chip').forEach(b => b.addEventListener('click', () => { getShowroomRig().config.wheel = b.dataset.val; saveDB(); renderAll(); }));
+    document.querySelectorAll('[data-addon]').forEach(b => b.addEventListener('click', () => { const cfg = getShowroomRig().config; cfg.addons[b.dataset.addon] = !cfg.addons[b.dataset.addon]; saveDB(); renderAll(); }));
 
-    // --- DOCK TABS & CUSTOMIZER EVENTS ---
-    document.querySelectorAll('.dock-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.dock-tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.querySelectorAll('.dock-panel').forEach(p => p.classList.remove('active'));
-        document.getElementById(btn.dataset.dock).classList.add('active');
-      });
-    });
+    document.getElementById('update-odo-btn').addEventListener('click', () => { const r = getShowroomRig(); const v = prompt(`Update ${r.unit.toLowerCase()} for ${r.name}:`, r.odo); if (v !== null && !isNaN(Number(v)) && Number(v) >= 0) { r.odo = Number(v); saveDB(); renderAll(); } });
+    document.getElementById('edit-specs-btn').addEventListener('click', () => { const r = getShowroomRig(); const v = prompt('Edit Fluids & Torque Cheat Sheet:', r.specs); if (v !== null) { r.specs = v; saveDB(); renderAll(); } });
+    document.getElementById('web-spec-btn').addEventListener('click', () => { const r = getShowroomRig(); window.open(`https://www.google.com/search?q=${encodeURIComponent(`${r.name} ${r.motor} fluid capacities oil weight torque specs`)}`, '_blank'); });
 
-    document.getElementById('cfg-env').addEventListener('change', e => {
-      getShowroomRig().config.env = e.target.value;
-      saveDB();
-      renderAll();
-    });
-    document.getElementById('cfg-archetype').addEventListener('change', e => {
-      getShowroomRig().config.archetype = e.target.value;
-      saveDB();
-      renderAll();
-    });
-    document.querySelectorAll('#cfg-paint .swatch').forEach(b => {
-      b.addEventListener('click', () => { getShowroomRig().config.color = b.dataset.val; saveDB(); renderAll(); });
-    });
-    document.querySelectorAll('#cfg-lift .chip').forEach(b => {
-      b.addEventListener('click', () => { getShowroomRig().config.lift = Number(b.dataset.val); saveDB(); renderAll(); });
-    });
-    document.querySelectorAll('#cfg-tire .chip').forEach(b => {
-      b.addEventListener('click', () => { getShowroomRig().config.tire = Number(b.dataset.val); saveDB(); renderAll(); });
-    });
-    document.querySelectorAll('#cfg-wheel .chip').forEach(b => {
-      b.addEventListener('click', () => { getShowroomRig().config.wheel = b.dataset.val; saveDB(); renderAll(); });
-    });
-    document.querySelectorAll('[data-addon]').forEach(b => {
-      b.addEventListener('click', () => {
-        const cfg = getShowroomRig().config;
-        cfg.addons[b.dataset.addon] = !cfg.addons[b.dataset.addon];
-        saveDB();
-        renderAll();
-      });
-    });
+    window.logIntervalDone = function(id) { const r = getActiveRig(), it = r.intervals.find(i => i.id === id); if (!it) return; it.last = r.odo; r.history.unshift({ id: Date.now(), task: it.name, cat: 'Engine / Cooling', date: new Date().toISOString().split('T')[0], odo: r.odo, cost: 0, notes: 'Logged from recurring interval tracker' }); saveDB(); renderAll(); };
+    window.deleteHistory = function(id) { getActiveRig().history = getActiveRig().history.filter(h => h.id !== id); saveDB(); renderAll(); };
+    window.cycleModStatus = function(id) { const m = getActiveRig().mods.find(x => x.id === id); if (!m) return; const o = ['Wishlist', 'In Garage', 'Installed']; m.status = o[(o.indexOf(m.status) + 1) % o.length]; saveDB(); renderAll(); };
+    window.deleteMod = function(id) { getActiveRig().mods = getActiveRig().mods.filter(m => m.id !== id); saveDB(); renderAll(); };
 
-    document.getElementById('update-odo-btn').addEventListener('click', () => {
-      const rig = getShowroomRig();
-      const val = prompt(`Update ${rig.unit.toLowerCase()} for ${rig.name}:`, rig.odo);
-      if (val !== null && !isNaN(Number(val)) && Number(val) >= 0) {
-        rig.odo = Number(val);
-        saveDB();
-        renderAll();
-      }
-    });
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById(btn.dataset.page).classList.add('active');
+      if (btn.dataset.page === 'page-garage') setTimeout(resizeRenderer, 15);
+    }));
 
-    document.getElementById('edit-specs-btn').addEventListener('click', () => {
-      const rig = getShowroomRig();
-      const val = prompt('Edit Fluids & Torque Cheat Sheet:', rig.specs);
-      if (val !== null) {
-        rig.specs = val;
-        saveDB();
-        renderAll();
-      }
-    });
+    document.querySelectorAll('.seg-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+      document.getElementById('maint-intervals-view').style.display = btn.dataset.sub === 'intervals' ? 'block' : 'none';
+      document.getElementById('maint-history-view').style.display = btn.dataset.sub === 'history' ? 'block' : 'none';
+    }));
 
-    document.getElementById('web-spec-btn').addEventListener('click', () => {
-      const rig = getShowroomRig();
-      const q = encodeURIComponent(`${rig.name} ${rig.motor} fluid capacities oil weight torque specs`);
-      window.open(`https://www.google.com/search?q=${q}`, '_blank');
-    });
-
-    // --- GLOBAL MAINTENANCE & MOD ACTIONS ---
-    window.logIntervalDone = function(id) {
-      const rig = getActiveRig();
-      const item = rig.intervals.find(i => i.id === id);
-      if (!item) return;
-      item.last = rig.odo;
-      rig.history.unshift({
-        id: Date.now(),
-        task: item.name,
-        cat: 'Engine / Cooling',
-        date: new Date().toISOString().split('T')[0],
-        odo: rig.odo,
-        cost: 0,
-        notes: 'Logged from recurring interval tracker'
-      });
-      saveDB();
-      renderAll();
-    };
-
-    window.deleteHistory = function(id) {
-      const rig = getActiveRig();
-      rig.history = rig.history.filter(h => h.id !== id);
-      saveDB();
-      renderAll();
-    };
-
-    window.cycleModStatus = function(id) {
-      const rig = getActiveRig();
-      const mod = rig.mods.find(m => m.id === id);
-      if (!mod) return;
-      const order = ['Wishlist', 'In Garage', 'Installed'];
-      mod.status = order[(order.indexOf(mod.status) + 1) % order.length];
-      saveDB();
-      renderAll();
-    };
-
-    window.deleteMod = function(id) {
-      const rig = getActiveRig();
-      rig.mods = rig.mods.filter(m => m.id !== id);
-      saveDB();
-      renderAll();
-    };
-
-    // Navigation & Sub-tabs
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-        document.getElementById(btn.dataset.page).classList.add('active');
-        if (btn.dataset.page === 'page-garage') setTimeout(resizeRenderer, 15);
-      });
-    });
-
-    document.querySelectorAll('.seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('maint-intervals-view').style.display = btn.dataset.sub === 'intervals' ? 'block' : 'none';
-        document.getElementById('maint-history-view').style.display = btn.dataset.sub === 'history' ? 'block' : 'none';
-      });
-    });
-
-    document.getElementById('sync-btn').addEventListener('click', () => {
-      const u = new URL(window.location.href);
-      u.searchParams.set('v', Date.now());
-      window.location.replace(u.toString());
-    });
-
-    // Forms
+    document.getElementById('sync-btn').addEventListener('click', () => { const u = new URL(window.location.href); u.searchParams.set('v', Date.now()); window.location.replace(u.toString()); });
     document.getElementById('m-date').valueAsDate = new Date();
-
-    document.getElementById('onboard-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const rig = createRigObject('ob');
-      db.rigs.push(rig);
-      db.activeId = rig.id;
-      carouselIndex = 0;
-      saveDB();
-      renderAll();
-    });
+    document.getElementById('onboard-form').addEventListener('submit', e => { e.preventDefault(); const r = createRigObject('ob'); db.rigs.push(r); db.activeId = r.id; carouselIndex = 0; saveDB(); renderAll(); });
 
     const modal = document.getElementById('add-rig-modal');
     document.getElementById('open-add-rig').addEventListener('click', () => modal.classList.add('open'));
     document.getElementById('close-add-rig').addEventListener('click', () => modal.classList.remove('open'));
+    document.getElementById('modal-rig-form').addEventListener('submit', e => { e.preventDefault(); const r = createRigObject('md'); db.rigs.push(r); db.activeId = r.id; carouselIndex = db.rigs.length - 1; e.target.reset(); modal.classList.remove('open'); saveDB(); renderAll(); });
 
-    document.getElementById('modal-rig-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const rig = createRigObject('md');
-      db.rigs.push(rig);
-      db.activeId = rig.id;
-      carouselIndex = db.rigs.length - 1;
-      e.target.reset();
-      modal.classList.remove('open');
-      saveDB();
-      renderAll();
-    });
-
-    document.getElementById('interval-form').addEventListener('submit', e => {
-      e.preventDefault();
-      getActiveRig().intervals.unshift({
-        id: 'int_' + Date.now(),
-        name: document.getElementById('int-name').value.trim(),
-        every: Number(document.getElementById('int-every').value),
-        last: Number(document.getElementById('int-last').value)
-      });
-      e.target.reset();
-      saveDB();
-      renderAll();
-    });
-
-    document.getElementById('maint-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const rig = getActiveRig();
-      rig.history.unshift({
-        id: Date.now(),
-        task: document.getElementById('m-task').value.trim(),
-        cat: document.getElementById('m-cat').value,
-        date: document.getElementById('m-date').value,
-        odo: Number(document.getElementById('m-odo').value) || rig.odo,
-        cost: Number(document.getElementById('m-cost').value) || 0,
-        notes: document.getElementById('m-notes').value.trim()
-      });
-      e.target.reset();
-      document.getElementById('m-date').valueAsDate = new Date();
-      saveDB();
-      renderAll();
-    });
-
+    document.getElementById('interval-form').addEventListener('submit', e => { e.preventDefault(); getActiveRig().intervals.unshift({ id: 'int_' + Date.now(), name: document.getElementById('int-name').value.trim(), every: Number(document.getElementById('int-every').value), last: Number(document.getElementById('int-last').value) }); e.target.reset(); saveDB(); renderAll(); });
+    document.getElementById('maint-form').addEventListener('submit', e => { e.preventDefault(); const r = getActiveRig(); r.history.unshift({ id: Date.now(), task: document.getElementById('m-task').value.trim(), cat: document.getElementById('m-cat').value, date: document.getElementById('m-date').value, odo: Number(document.getElementById('m-odo').value) || r.odo, cost: Number(document.getElementById('m-cost').value) || 0, notes: document.getElementById('m-notes').value.trim() }); e.target.reset(); document.getElementById('m-date').valueAsDate = new Date(); saveDB(); renderAll(); });
     document.getElementById('m-filter').addEventListener('change', renderAll);
+    document.getElementById('mod-form').addEventListener('submit', e => { e.preventDefault(); getActiveRig().mods.unshift({ id: Date.now(), name: document.getElementById('mod-name').value.trim(), status: document.getElementById('mod-status').value, cost: Number(document.getElementById('mod-cost').value) || 0, effect: document.getElementById('mod-effect').value, cat: document.getElementById('mod-cat').value, notes: document.getElementById('mod-notes').value.trim() }); e.target.reset(); saveDB(); renderAll(); });
+    document.getElementById('preview-mods-btn').addEventListener('click', e => { previewPlanned = !previewPlanned; e.target.textContent = `Preview Planned: ${previewPlanned ? 'ON' : 'OFF'}`; e.target.classList.toggle('active', previewPlanned); buildCenteredRig(); });
 
-    document.getElementById('mod-form').addEventListener('submit', e => {
-      e.preventDefault();
-      getActiveRig().mods.unshift({
-        id: Date.now(),
-        name: document.getElementById('mod-name').value.trim(),
-        status: document.getElementById('mod-status').value,
-        cost: Number(document.getElementById('mod-cost').value) || 0,
-        effect: document.getElementById('mod-effect').value,
-        cat: document.getElementById('mod-cat').value,
-        notes: document.getElementById('mod-notes').value.trim()
-      });
-      e.target.reset();
-      saveDB();
-      renderAll();
-    });
-
-    document.getElementById('preview-mods-btn').addEventListener('click', e => {
-      previewPlanned = !previewPlanned;
-      e.target.textContent = `Preview Planned: ${previewPlanned ? 'ON' : 'OFF'}`;
-      e.target.classList.toggle('active', previewPlanned);
-      buildCenteredRig();
-    });
-
-    // Share & Backup
-    document.getElementById('copy-rig-json').addEventListener('click', () => {
-      const rigCopy = JSON.parse(JSON.stringify(getActiveRig()));
-      rigCopy.id = 'shared_' + Date.now();
-      navigator.clipboard.writeText(JSON.stringify(rigCopy)).then(() => {
-        alert('Active rig code copied! Text it to a friend so they can import it into their showroom.');
-      });
-    });
-
-    document.getElementById('download-all-json').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `garage-backup-${new Date().toISOString().split('T')[0]}.json`;
-      a.click();
-    });
-
+    document.getElementById('copy-rig-json').addEventListener('click', () => { const c = JSON.parse(JSON.stringify(getActiveRig())); c.id = 'shared_' + Date.now(); navigator.clipboard.writeText(JSON.stringify(c)).then(() => alert('Active rig code copied!')); });
+    document.getElementById('download-all-json').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' })); a.download = `garage-backup-${new Date().toISOString().split('T')[0]}.json`; a.click(); });
     document.getElementById('import-json-btn').addEventListener('click', () => {
       try {
-        const parsed = JSON.parse(document.getElementById('import-box').value.trim());
-        if (parsed.rigs && Array.isArray(parsed.rigs)) {
-          db = parsed;
-          carouselIndex = 0;
-        } else if (parsed.name && parsed.config) {
-          parsed.id = 'imp_' + Date.now();
-          db.rigs.push(parsed);
-          db.activeId = parsed.id;
-          carouselIndex = db.rigs.length - 1;
-        } else {
-          throw new Error('Invalid format');
-        }
-        document.getElementById('import-box').value = '';
-        saveDB();
-        renderAll();
-        alert('Imported into your showroom!');
-      } catch (err) {
-        alert('Could not read JSON. Make sure you pasted the full code block.');
-      }
+        const p = JSON.parse(document.getElementById('import-box').value.trim());
+        if (p.rigs && Array.isArray(p.rigs)) { db = p; carouselIndex = 0; }
+        else if (p.name && p.config) { p.id = 'imp_' + Date.now(); db.rigs.push(p); db.activeId = p.id; carouselIndex = db.rigs.length - 1; }
+        else throw new Error('Invalid');
+        document.getElementById('import-box').value = ''; saveDB(); renderAll(); alert('Imported into your showroom!');
+      } catch (err) { alert('Could not read JSON. Make sure you pasted the full code block.'); }
     });
+    document.getElementById('delete-rig-btn').addEventListener('click', () => { const r = getActiveRig(); if (confirm(`Remove ${r.name}?`)) { db.rigs = db.rigs.filter(x => x.id !== r.id); db.activeId = db.rigs.length ? db.rigs[0].id : null; carouselIndex = 0; saveDB(); renderAll(); } });
 
-    document.getElementById('delete-rig-btn').addEventListener('click', () => {
-      const rig = getActiveRig();
-      if (confirm(`Remove ${rig.name} from your garage?`)) {
-        db.rigs = db.rigs.filter(r => r.id !== rig.id);
-        db.activeId = db.rigs.length ? db.rigs[0].id : null;
-        carouselIndex = 0;
-        saveDB();
-        renderAll();
-      }
-    });
-
-    if (db.rigs.length > 0) {
-      const idx = db.rigs.findIndex(r => r.id === db.activeId);
-      carouselIndex = idx >= 0 ? idx : 0;
-    }
+    if (db.rigs.length > 0) { const idx = db.rigs.findIndex(r => r.id === db.activeId); carouselIndex = idx >= 0 ? idx : 0; }
     renderAll();
   </script>
 </body>
