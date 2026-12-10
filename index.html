@@ -825,9 +825,9 @@
           <label>Trail Setting</label>
           <select id="ob-env">
             <option value="mountains">Alpine Mountain Pass</option>
+            <option value="snow">Snow Wheeling / Winter Pass</option>
             <option value="desert">Moab Red Rock</option>
             <option value="forest">Pine Forest Trail</option>
-            <option value="saltflats">Salt Flats</option>
             <option value="shop">Shop / Garage Bay</option>
           </select>
         </div>
@@ -917,9 +917,9 @@
             <span class="dock-lbl">Setting</span>
             <select id="cfg-env" style="max-width: 215px; padding: 5px 8px; font-size: 0.78rem;">
               <option value="mountains">Alpine Mountain Pass</option>
+              <option value="snow">Snow Wheeling / Winter Pass</option>
               <option value="desert">Moab Red Rock</option>
               <option value="forest">Pine Forest Trail</option>
-              <option value="saltflats">Salt Flats</option>
               <option value="shop">Shop / Garage Bay</option>
             </select>
           </div>
@@ -1262,9 +1262,9 @@
           <label>Trail Setting</label>
           <select id="md-env">
             <option value="mountains">Alpine Mountain Pass</option>
+            <option value="snow">Snow Wheeling / Winter Pass</option>
             <option value="desert">Moab Red Rock</option>
             <option value="forest">Pine Forest Trail</option>
-            <option value="saltflats">Salt Flats</option>
             <option value="shop">Shop / Garage Bay</option>
           </select>
         </div>
@@ -1291,7 +1291,7 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    const DB_KEY = 'virtual_garage_trail_v4';
+    const DB_KEY = 'virtual_garage_trail_v5';
 
     const PRESETS = {
       '4runner85': {
@@ -1313,7 +1313,7 @@
         name: '1996 Toyota Land Cruiser FZJ80',
         motor: '4.5L 1FZ-FE • Full-Time 4WD',
         arch: 'suv_classic',
-        env: 'mountains',
+        env: 'snow',
         color: '#3e4a3d',
         tire: 33,
         wheel: 'chrome',
@@ -1398,7 +1398,7 @@
     const container = document.getElementById('canvas-wrap');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x1b2430);
-    scene.fog = new THREE.FogExp2(0x1b2430, 0.022);
+    scene.fog = new THREE.FogExp2(0x1b2430, 0.021);
 
     const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 140);
     camera.position.set(4.6, 2.2, 4.9);
@@ -1430,7 +1430,6 @@
     rimLight.position.set(-7, 5, -6);
     scene.add(rimLight);
 
-    // Environment & Trail Belt Groups
     const envBackdropGroup = new THREE.Group();
     const trailBeltGroup = new THREE.Group();
     const rigHolder = new THREE.Group();
@@ -1438,40 +1437,95 @@
     scene.add(trailBeltGroup);
     scene.add(rigHolder);
 
-    // Procedural Obstacle Field (Staggered rocks/ledges that scroll along Z)
     const BELT_LEN = 36;
-    let trailObstacles = []; // { x, zBase, radius, height }
+    let trailObstacles = [];
     let scrollDistance = 0;
     let activeEnvType = '';
 
+    // Deterministic pseudo-random helper for craggy rock vertices
+    function seededNoise(seed) {
+      const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+      return x - Math.floor(x);
+    }
+
+    // Builds a jagged, flat-shaded realistic rock cluster with main boulder + side slabs + rubble
+    function createRealisticRockCluster(ob, primaryMat, secondaryMat, snowTopMat) {
+      const cluster = new THREE.Group();
+
+      function makeCraggyStone(rx, ry, rz, detail, seedOffset, mat) {
+        const geo = new THREE.IcosahedronGeometry(1, detail);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i);
+          const vy = pos.getY(i);
+          const vz = pos.getZ(i);
+          const n = 0.78 + 0.36 * seededNoise(seedOffset + Math.round(vx * 13 + vy * 29 + vz * 47));
+          // Flatten bottom slightly so rock sits embedded in dirt/snow
+          const yScale = vy < 0 ? ry * 0.55 : ry * n;
+          pos.setXYZ(i, vx * rx * n, yScale, vz * rz * n);
+        }
+        geo.computeVertexNormals();
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        return mesh;
+      }
+
+      // Main primary rock under tire path
+      const mainStone = makeCraggyStone(ob.r * 0.92, ob.h * 1.05, ob.r * 0.85, 1, ob.seed, primaryMat);
+      mainStone.rotation.y = seededNoise(ob.seed + 1) * Math.PI * 2;
+      cluster.add(mainStone);
+
+      // Secondary angled ledge slab beside/underneath
+      const slab = makeCraggyStone(ob.r * 0.65, ob.h * 0.68, ob.r * 0.58, 1, ob.seed + 17, secondaryMat);
+      slab.position.set((seededNoise(ob.seed + 2) - 0.5) * 0.45, 0, (seededNoise(ob.seed + 3) - 0.5) * 0.4);
+      slab.rotation.set(0.12, seededNoise(ob.seed + 4) * 3, -0.15);
+      cluster.add(slab);
+
+      // 3 smaller base rubble stones
+      for (let k = 0; k < 3; k++) {
+        const ang = (k / 3) * Math.PI * 2 + seededNoise(ob.seed + k);
+        const dist = ob.r * 0.72;
+        const pebble = makeCraggyStone(0.18 + k * 0.04, 0.10 + k * 0.02, 0.16, 0, ob.seed + 30 + k, k % 2 === 0 ? primaryMat : secondaryMat);
+        pebble.position.set(Math.cos(ang) * dist, 0.02, Math.sin(ang) * dist);
+        cluster.add(pebble);
+      }
+
+      // Optional snow dusting on top of boulder in winter snow-wheeling mode
+      if (snowTopMat) {
+        const snowCap = makeCraggyStone(ob.r * 0.68, ob.h * 0.35, ob.r * 0.62, 1, ob.seed + 9, snowTopMat);
+        snowCap.position.y = ob.h * 0.64;
+        cluster.add(snowCap);
+      }
+
+      return cluster;
+    }
+
     function generateTrailObstacles(envType) {
       trailObstacles = [];
-      if (envType === 'shop' || envType === 'saltflats') return;
+      if (envType === 'shop') return;
 
-      // Deterministic staggered boulder / ledge pattern across left & right wheel tracks
       const patterns = [
-        { x: -0.82, z: 4.0, r: 0.72, h: 0.18 },
-        { x:  0.84, z: 7.2, r: 0.78, h: 0.21 },
-        { x: -0.78, z: 10.8, r: 0.85, h: 0.24 },
-        { x:  0.80, z: 13.5, r: 0.68, h: 0.16 },
-        { x: -0.85, z: 17.4, r: 0.82, h: 0.22 },
-        { x:  0.82, z: 21.0, r: 0.90, h: 0.25 },
-        { x: -0.80, z: 24.8, r: 0.74, h: 0.19 },
-        { x:  0.78, z: 28.6, r: 0.84, h: 0.23 },
-        { x: -0.82, z: 32.2, r: 0.76, h: 0.17 }
+        { x: -0.82, z: 4.0,  r: 0.74, h: 0.19, seed: 11 },
+        { x:  0.84, z: 7.2,  r: 0.80, h: 0.22, seed: 23 },
+        { x: -0.78, z: 10.8, r: 0.86, h: 0.24, seed: 37 },
+        { x:  0.80, z: 13.5, r: 0.70, h: 0.17, seed: 41 },
+        { x: -0.85, z: 17.4, r: 0.84, h: 0.23, seed: 53 },
+        { x:  0.82, z: 21.0, r: 0.90, h: 0.25, seed: 67 },
+        { x: -0.80, z: 24.8, r: 0.76, h: 0.20, seed: 79 },
+        { x:  0.78, z: 28.6, r: 0.85, h: 0.23, seed: 89 },
+        { x: -0.82, z: 32.2, r: 0.78, h: 0.18, seed: 97 }
       ];
-      const scaleH = envType === 'desert' ? 1.15 : envType === 'mountains' ? 1.05 : 0.85;
+      const scaleH = envType === 'desert' ? 1.15 : envType === 'mountains' ? 1.05 : envType === 'snow' ? 0.92 : 0.88;
       patterns.forEach(p => {
-        trailObstacles.push({ x: p.x, zBase: p.z, r: p.r, h: p.h * scaleH });
+        trailObstacles.push({ x: p.x, zBase: p.z, r: p.r, h: p.h * scaleH, seed: p.seed });
       });
     }
 
-    // Sample terrain height under any wheel (x, z)
     function sampleGroundHeight(wx, wz) {
       let maxH = 0;
       for (let i = 0; i < trailObstacles.length; i++) {
         const ob = trailObstacles[i];
-        // Wrapped Z position in [-BELT_LEN/2, BELT_LEN/2]
         let zCur = ((ob.zBase - scrollDistance) % BELT_LEN + BELT_LEN) % BELT_LEN - (BELT_LEN / 2);
         const dx = wx - ob.x;
         const dz = wz - zCur;
@@ -1479,7 +1533,7 @@
         const rSq = ob.r * ob.r;
         if (distSq < rSq) {
           const t = 1 - (distSq / rSq);
-          const h = ob.h * t * t; // Smooth dome rock profile
+          const h = ob.h * t * t;
           if (h > maxH) maxH = h;
         }
       }
@@ -1496,11 +1550,11 @@
       generateTrailObstacles(envType);
 
       const themes = {
-        mountains: { sky: 0x1d2938, fog: 0x1d2938, ground: 0x3b352d, track: 0x4d4438, rock: 0x625d56, light: 0xfff3e0, hemiSky: 0xbfd8ff },
-        desert:    { sky: 0x362318, fog: 0x362318, ground: 0x7c4328, track: 0x945232, rock: 0xa65c38, light: 0xffdfb8, hemiSky: 0xffcfa3 },
-        forest:    { sky: 0x16221b, fog: 0x16221b, ground: 0x262b20, track: 0x383226, rock: 0x4c4e48, light: 0xe8f5dc, hemiSky: 0x9ec4a3 },
-        saltflats: { sky: 0x232d3b, fog: 0x232d3b, ground: 0xc9ccd1, track: 0xd8dce0, rock: 0x737880, light: 0xffffff, hemiSky: 0xdbe8ff },
-        shop:      { sky: 0x121211, fog: 0x121211, ground: 0x1c1b19, track: 0x252320, rock: 0x33302b, light: 0xfff0dd, hemiSky: 0x99958c }
+        mountains: { sky: 0x1d2938, fog: 0x1d2938, ground: 0x3b352d, track: 0x4d4438, rock1: 0x68635c, rock2: 0x4f4b45, light: 0xfff3e0, hemiSky: 0xbfd8ff },
+        snow:      { sky: 0x223042, fog: 0x223042, ground: 0xdce4ed, track: 0xb9c7d6, rock1: 0x5c636e, rock2: 0x434952, light: 0xf7fbff, hemiSky: 0xd4e8ff },
+        desert:    { sky: 0x362318, fog: 0x362318, ground: 0x7c4328, track: 0x945232, rock1: 0xa65c38, rock2: 0x824224, light: 0xffdfb8, hemiSky: 0xffcfa3 },
+        forest:    { sky: 0x16221b, fog: 0x16221b, ground: 0x262b20, track: 0x383226, rock1: 0x565952, rock2: 0x3e423b, light: 0xe8f5dc, hemiSky: 0x9ec4a3 },
+        shop:      { sky: 0x121211, fog: 0x121211, ground: 0x1c1b19, track: 0x252320, rock1: 0x33302b, rock2: 0x262421, light: 0xfff0dd, hemiSky: 0x99958c }
       };
       const t = themes[envType] || themes.mountains;
 
@@ -1512,18 +1566,22 @@
       // Base Ground Plane
       const groundMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(140, 140),
-        new THREE.MeshStandardMaterial({ color: t.ground, roughness: 0.94 })
+        new THREE.MeshStandardMaterial({ color: t.ground, roughness: envType === 'snow' ? 0.85 : 0.94 })
       );
       groundMesh.rotation.x = -Math.PI / 2;
       groundMesh.position.y = -0.005;
       groundMesh.receiveShadow = true;
       envBackdropGroup.add(groundMesh);
 
-      // Two-Track Trail Ribbon (except in shop)
+      // Two-Track Trail Ribbon (Packed dirt or icy snow ruts)
       if (envType !== 'shop') {
-        const trackMat = new THREE.MeshStandardMaterial({ color: t.track, roughness: 0.92 });
+        const trackMat = new THREE.MeshStandardMaterial({
+          color: t.track,
+          roughness: envType === 'snow' ? 0.55 : 0.92,
+          metalness: envType === 'snow' ? 0.08 : 0
+        });
         [-0.82, 0.82].forEach(xTrack => {
-          const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 90), trackMat);
+          const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 90), trackMat);
           strip.rotation.x = -Math.PI / 2;
           strip.position.set(xTrack, 0.001, 0);
           strip.receiveShadow = true;
@@ -1534,33 +1592,47 @@
         envBackdropGroup.add(grid);
       }
 
-      // Distant Horizon Geometry (Mountains, Mesas, or Ridges)
-      if (envType === 'mountains' || envType === 'forest' || envType === 'saltflats') {
-        const peakMat = new THREE.MeshStandardMaterial({ color: 0x484d54, roughness: 0.85 });
-        const snowMat = new THREE.MeshStandardMaterial({ color: 0xe6ecf2, roughness: 0.6 });
+      // Distant Horizon Geometry (Zero-Flicker Snow-Capped Mountains or Red Rock Mesas)
+      if (envType === 'mountains' || envType === 'snow' || envType === 'forest') {
+        const peakMat = new THREE.MeshStandardMaterial({ color: 0x484d54, roughness: 0.86, flatShading: true });
+        const snowMat = new THREE.MeshStandardMaterial({
+          color: 0xf0f5fa,
+          roughness: 0.55,
+          flatShading: true,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1
+        });
         const count = 18;
         for (let i = 0; i < count; i++) {
           const angle = (i / count) * Math.PI * 2;
-          const dist = envType === 'saltflats' ? 52 : 38 + (i % 3) * 6;
-          const h = envType === 'saltflats' ? 5 + (i % 4) * 2 : 13 + (i % 5) * 3.5;
-          const r = 9 + (i % 4) * 2.5;
+          const dist = 39 + (i % 3) * 6;
+          const h = 13.5 + (i % 5) * 3.5;
+          const r = 9.2 + (i % 4) * 2.4;
           const mGroup = new THREE.Group();
-          const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), peakMat);
+
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), peakMat);
           cone.position.y = h / 2 - 0.5;
           mGroup.add(cone);
 
-          if (envType === 'mountains' && h > 14) {
-            const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.38, h * 0.38, 6), snowMat);
-            cap.position.y = h * 0.81 - 0.5;
+          // Snow caps on Alpine Mountain Pass & Snow Wheeling peaks (offset cleanly to prevent Z-fighting)
+          if (envType === 'snow' || (envType === 'mountains' && h > 14)) {
+            const capRatio = envType === 'snow' ? 0.56 : 0.38;
+            const cap = new THREE.Mesh(
+              new THREE.ConeGeometry(r * (capRatio + 0.018), h * capRatio, 7),
+              snowMat
+            );
+            cap.position.y = h * (1 - capRatio * 0.49) - 0.46;
             mGroup.add(cap);
           }
+
           mGroup.position.set(Math.cos(angle) * dist, 0, Math.sin(angle) * dist);
           mGroup.rotation.y = i * 0.7;
           envBackdropGroup.add(mGroup);
         }
       } else if (envType === 'desert') {
-        const mesaMat = new THREE.MeshStandardMaterial({ color: 0x8f4324, roughness: 0.88 });
-        const capMat = new THREE.MeshStandardMaterial({ color: 0xb55a34, roughness: 0.82 });
+        const mesaMat = new THREE.MeshStandardMaterial({ color: 0x8f4324, roughness: 0.88, flatShading: true });
+        const capMat = new THREE.MeshStandardMaterial({ color: 0xb55a34, roughness: 0.82, flatShading: true });
         for (let i = 0; i < 12; i++) {
           const angle = (i / 12) * Math.PI * 2;
           const dist = 36 + (i % 3) * 7;
@@ -1568,28 +1640,34 @@
           const rTop = 4.5 + (i % 3) * 1.5;
           const mesa = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rTop * 1.65, h, 7), mesaMat);
           mesa.position.set(Math.cos(angle) * dist, h / 2 - 0.2, Math.sin(angle) * dist);
-          const cap = new THREE.Mesh(new THREE.CylinderGeometry(rTop * 1.02, rTop * 1.02, 1.1, 7), capMat);
-          cap.position.set(mesa.position.x, h - 0.6, mesa.position.z);
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(rTop * 1.03, rTop * 1.03, 1.1, 7), capMat);
+          cap.position.set(mesa.position.x, h - 0.58, mesa.position.z);
           envBackdropGroup.add(mesa, cap);
         }
       }
 
-      // Scrolling Trail Obstacles (Rocks/Ledges) + Perimeter Trees/Boulders
-      const rockMat = new THREE.MeshStandardMaterial({ color: t.rock, roughness: 0.88 });
+      // Realistic Flat-Shaded Craggy Rock Clusters on the Scrolling Trail
+      const rockPrimaryMat = new THREE.MeshStandardMaterial({ color: t.rock1, roughness: 0.90, flatShading: true });
+      const rockSecondaryMat = new THREE.MeshStandardMaterial({ color: t.rock2, roughness: 0.94, flatShading: true });
+      const snowDustMat = envType === 'snow'
+        ? new THREE.MeshStandardMaterial({ color: 0xeaf1f8, roughness: 0.75, flatShading: true })
+        : null;
+
       trailObstacles.forEach(ob => {
-        const rGeo = new THREE.DodecahedronGeometry(ob.r, 1);
-        rGeo.scale(1, ob.h / ob.r, 1);
-        const rockMesh = new THREE.Mesh(rGeo, rockMat);
-        rockMesh.castShadow = true;
-        rockMesh.receiveShadow = true;
-        rockMesh.userData = { x: ob.x, zBase: ob.zBase };
-        trailBeltGroup.add(rockMesh);
+        const rockCluster = createRealisticRockCluster(ob, rockPrimaryMat, rockSecondaryMat, snowDustMat);
+        rockCluster.userData = { x: ob.x, zBase: ob.zBase };
+        trailBeltGroup.add(rockCluster);
       });
 
-      // Perimeter Pine Trees / Desert Boulders along the scrolling belt
-      if (envType === 'mountains' || envType === 'forest') {
+      // Perimeter Trees / Snow-Draped Pines / Desert Boulders
+      if (envType === 'mountains' || envType === 'forest' || envType === 'snow') {
         const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3d2b1f, roughness: 0.9 });
-        const pineMat = new THREE.MeshStandardMaterial({ color: envType === 'forest' ? 0x1e3b24 : 0x26422c, roughness: 0.85 });
+        const pineMat = new THREE.MeshStandardMaterial({
+          color: envType === 'forest' ? 0x1e3b24 : envType === 'snow' ? 0x223b2b : 0x26422c,
+          roughness: 0.85,
+          flatShading: true
+        });
+        const treeSnowMat = new THREE.MeshStandardMaterial({ color: 0xf0f5fa, roughness: 0.65, flatShading: true });
         const treeSpots = [
           { x: -4.2, z: 2 }, { x: 4.5, z: 5 }, { x: -5.4, z: 9 }, { x: 4.0, z: 12 },
           { x: -3.8, z: 16 }, { x: 5.2, z: 19 }, { x: -4.8, z: 23 }, { x: 4.3, z: 27 },
@@ -1602,10 +1680,19 @@
           trunk.position.y = 0.6 * sc;
           tg.add(trunk);
           [1.4, 2.2, 2.9].forEach((py, tier) => {
-            const cone = new THREE.Mesh(new THREE.ConeGeometry((1.15 - tier * 0.28) * sc, 1.4 * sc, 7), pineMat);
+            const coneR = (1.15 - tier * 0.28) * sc;
+            const coneH = 1.4 * sc;
+            const cone = new THREE.Mesh(new THREE.ConeGeometry(coneR, coneH, 7), pineMat);
             cone.position.y = py * sc;
             cone.castShadow = true;
             tg.add(cone);
+
+            // Add snow boughs in Winter Snow Wheeling setting
+            if (envType === 'snow') {
+              const sBough = new THREE.Mesh(new THREE.ConeGeometry(coneR * 0.62, coneH * 0.45, 7), treeSnowMat);
+              sBough.position.y = (py * sc) + coneH * 0.28;
+              tg.add(sBough);
+            }
           });
           tg.userData = { x: sp.x, zBase: sp.z };
           trailBeltGroup.add(tg);
@@ -1615,17 +1702,20 @@
           { x: -3.8, z: 3 }, { x: 4.2, z: 8 }, { x: -4.6, z: 14 }, { x: 3.9, z: 20 }, { x: -4.1, z: 26 }, { x: 4.5, z: 32 }
         ];
         sideSpots.forEach((sp, idx) => {
-          const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7 + (idx % 3) * 0.3, 0), rockMat);
-          b.position.y = 0.35;
-          b.castShadow = true;
-          b.userData = { x: sp.x, zBase: sp.z };
-          trailBeltGroup.add(b);
+          const sideCluster = createRealisticRockCluster(
+            { r: 0.85 + (idx % 3) * 0.25, h: 0.65 + (idx % 2) * 0.25, seed: 200 + idx },
+            rockPrimaryMat,
+            rockSecondaryMat,
+            null
+          );
+          sideCluster.userData = { x: sp.x, zBase: sp.z };
+          trailBeltGroup.add(sideCluster);
         });
       }
     }
 
     // --- ARTICULATED RIG BUILDER ---
-    let activeAnimRig = null; // Holds references to axles, wheels, sprung body for real-time articulation
+    let activeAnimRig = null;
 
     function makeBox(w, h, d, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -1684,7 +1774,6 @@
         const bikeChassis = new THREE.Group();
         root.add(bikeChassis);
 
-        // Trellis Frame & Finned Engine Block
         bikeChassis.add(makeBox(0.24, 0.44, 0.72, axleMat, 0, 0.72, 0, 0.15));
         bikeChassis.add(makeBox(0.32, 0.34, 0.44, new THREE.MeshStandardMaterial({ color: 0x82868a, metalness: 0.7, roughness: 0.35 }), 0, 0.56, 0.05));
         bikeChassis.add(makeBox(0.18, 0.24, 0.22, trimMat, 0, 0.68, 0.18, -0.25));
@@ -1697,11 +1786,9 @@
         bikeChassis.add(makeBox(0.22, 0.05, 0.58, paintMat, 0, 0.94, -0.82, 0.24));
         bikeChassis.add(makeBox(0.30, 0.20, 0.46, new THREE.MeshStandardMaterial({ color: 0xf2f0eb }), 0, 0.82, -0.52));
 
-        // Exhaust
         bikeChassis.add(makeBox(0.08, 0.08, 0.52, wheelMat, 0.19, 0.54, 0.02, 0.1));
         bikeChassis.add(makeBox(0.11, 0.13, 0.62, wheelMat, 0.20, 0.85, -0.55, 0.18));
 
-        // Fender, Forks, Bars
         bikeChassis.add(makeBox(0.18, 0.05, 0.52, paintMat, 0, 0.96, 0.78, -0.12));
         const forkMat = new THREE.MeshStandardMaterial({ color: 0xc99b3b, metalness: 0.78, roughness: 0.24 });
         bikeChassis.add(makeBox(0.06, 0.94 + liftOffset, 0.06, forkMat, -0.11, 0.78, 0.68, -0.38));
@@ -1726,7 +1813,6 @@
           const tGeo = new THREE.TorusGeometry(radius - 0.05, width, 12, 28);
           tGeo.rotateY(Math.PI / 2);
           wg.add(new THREE.Mesh(tGeo, rubberMat));
-          // Knobby lugs for visible wheel spin
           for (let i = 0; i < 14; i++) {
             const a = (i / 14) * Math.PI * 2;
             const knob = new THREE.Mesh(new THREE.BoxGeometry(width * 1.6, 0.04, 0.05), rubberMat);
@@ -1778,13 +1864,11 @@
         sprung.position.y = baseSprungY;
         root.add(sprung);
 
-        // Frame Rails & Crossmembers
         sprung.add(makeBox(0.11, 0.13, bodyLen - 0.1, axleMat, -0.44, 0.55, 0));
         sprung.add(makeBox(0.11, 0.13, bodyLen - 0.1, axleMat,  0.44, 0.55, 0));
         sprung.add(makeBox(0.95, 0.09, 0.12, axleMat, 0, 0.55, 0.4));
         sprung.add(makeBox(0.95, 0.09, 0.12, axleMat, 0, 0.55, -0.6));
 
-        // Body Tub + Rocker Trim
         sprung.add(makeBox(bodyW, isModern ? 0.56 : 0.48, bodyLen, paintMat, 0, isModern ? 0.88 : 0.84, 0));
         sprung.add(makeBox(bodyW + 0.02, 0.07, bodyLen - 0.2, trimMat, 0, 0.63, 0));
 
@@ -1792,12 +1876,10 @@
           sprung.add(makeBox(bodyW + 0.015, 0.055, bodyLen - 0.25, stripeMat, 0, 0.98, -0.05));
         }
 
-        // Hood & Cowl
         const hoodZ = isModern ? 1.54 : 1.32;
         sprung.add(makeBox(bodyW - 0.04, 0.14, 1.32, paintMat, 0, isModern ? 1.20 : 1.11, hoodZ, 0.04));
         sprung.add(makeBox(bodyW * 0.52, 0.04, 1.05, paintMat, 0, isModern ? 1.27 : 1.17, hoodZ - 0.05, 0.04));
 
-        // Grille, Headlights & Turn Signals
         sprung.add(makeBox(bodyW - 0.08, isModern ? 0.44 : 0.34, 0.08, trimMat, 0, isModern ? 0.98 : 0.92, bodyLen / 2 + 0.01));
         sprung.add(makeBox(0.58, 0.12, 0.09, wheelMat, 0, isModern ? 1.02 : 0.94, bodyLen / 2 + 0.015));
         const lightMat = new THREE.MeshStandardMaterial({ color: 0xfff8e6, emissive: 0xffeed0, emissiveIntensity: 0.5 });
@@ -1807,7 +1889,6 @@
         sprung.add(makeBox(0.11, 0.14, 0.09, amberMat, -(bodyW * 0.45), isModern ? 1.02 : 0.94, bodyLen / 2 + 0.015));
         sprung.add(makeBox(0.11, 0.14, 0.09, amberMat,  (bodyW * 0.45), isModern ? 1.02 : 0.94, bodyLen / 2 + 0.015));
 
-        // Cab & Glass
         const cabLen = isModern ? 1.72 : 1.12;
         const cabZ = isModern ? 0.22 : 0.15;
         const roofY = isModern ? 1.78 : 1.66;
@@ -1817,7 +1898,6 @@
         sprung.add(makeBox(bodyW - 0.12, 0.62, 0.15, paintMat, 0, roofY - 0.29, cabZ - cabLen / 2, isModern ? 0 : 0.16));
         sprung.add(makeBox(bodyW - 0.14, 0.46, cabLen - 0.24, glassMat, 0, roofY - 0.30, cabZ + 0.03));
 
-        // SUV Shell vs Pickup Bed
         if (cfg.archetype === 'suv_classic') {
           sprung.add(makeBox(1.32, 0.06, 0.06, trimMat, 0, 1.60, -1.15));
           sprung.add(makeBox(0.06, 0.55, 0.06, trimMat, -0.63, 1.33, -1.15));
@@ -1831,7 +1911,6 @@
           sprung.add(makeBox(bodyW - 0.24, 0.36, 1.45, trimMat, 0, isModern ? 1.02 : 0.92, -(bodyLen / 2 - 0.82)));
         }
 
-        // Bumpers & Add-ons
         if (cfg.addons.winchBumper) {
           sprung.add(makeBox(bodyW + 0.14, 0.22, 0.26, trimMat, 0, 0.68, bodyLen / 2 + 0.12));
           sprung.add(makeBox(0.46, 0.18, 0.22, wheelMat, 0, 0.82, bodyLen / 2 + 0.14));
@@ -1853,7 +1932,6 @@
           sprung.add(makeBox(0.12, 0.07, 1.65, trimMat,  (bodyW / 2 + 0.06), 0.56, 0));
         }
 
-        // Fender Flares & Mirrors
         wheelZ.forEach(zPos => {
           [-(bodyW / 2 + 0.02), (bodyW / 2 + 0.02)].forEach(xPos => {
             sprung.add(makeBox(0.12, 0.10, 0.85, trimMat, xPos, isModern ? 1.04 : 0.96, zPos));
@@ -1862,7 +1940,6 @@
         sprung.add(makeBox(0.18, 0.14, 0.08, trimMat, -(bodyW / 2 + 0.08), roofY - 0.44, cabZ + cabLen / 2 - 0.1));
         sprung.add(makeBox(0.18, 0.14, 0.08, trimMat,  (bodyW / 2 + 0.08), roofY - 0.44, cabZ + cabLen / 2 - 0.1));
 
-        // Independent Articulating Front & Rear Solid Axles
         function createTruckWheel() {
           const wg = new THREE.Group();
           const tGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.29, 28);
@@ -1946,10 +2023,9 @@
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      const crawlSpeed = (isCrawling && activeEnvType !== 'shop') ? 1.35 : 0; // Meters per second
+      const crawlSpeed = (isCrawling && activeEnvType !== 'shop') ? 1.35 : 0;
       scrollDistance += crawlSpeed * dt;
 
-      // Update scrolling trail obstacles & trees
       trailBeltGroup.children.forEach(obj => {
         const ud = obj.userData;
         if (!ud) return;
@@ -1957,7 +2033,6 @@
         obj.position.set(ud.x, obj.position.y, zCur);
       });
 
-      // Update Rig Suspension Articulation & Wheel Spin
       if (activeAnimRig) {
         if (activeAnimRig.isBike) {
           const r = activeAnimRig;
@@ -1984,13 +2059,11 @@
           r.rearAxle.leftWheel.rotation.x += spinDelta;
           r.rearAxle.rightWheel.rotation.x += spinDelta;
 
-          // Sample exact terrain height under each of the 4 tires
           const hFL = sampleGroundHeight(-r.trackHalfW, r.frontAxle.zPos);
           const hFR = sampleGroundHeight( r.trackHalfW, r.frontAxle.zPos);
           const hRL = sampleGroundHeight(-r.trackHalfW, r.rearAxle.zPos);
           const hRR = sampleGroundHeight( r.trackHalfW, r.rearAxle.zPos);
 
-          // Solid front & rear axles tilt independently to keep tires planted!
           const frontCenterH = (hFL + hFR) * 0.5;
           const frontTiltZ = Math.atan2(hFR - hFL, r.trackHalfW * 2);
           r.frontAxle.axleGroup.position.y = r.tireRadius + frontCenterH;
@@ -2001,7 +2074,6 @@
           r.rearAxle.axleGroup.position.y = r.tireRadius + rearCenterH;
           r.rearAxle.axleGroup.rotation.z = rearTiltZ;
 
-          // Sprung chassis averages wheel heights with soft suspension damping
           const avgH = (hFL + hFR + hRL + hRR) * 0.25;
           const targetY = r.baseSprungY + avgH * 0.72;
           const wheelbase = r.frontAxle.zPos - r.rearAxle.zPos;
@@ -2122,7 +2194,6 @@
       document.getElementById('vp-badge-left').textContent = `${isSelected ? '★ ' : ''}RIG ${carouselIndex + 1} / ${db.rigs.length}`;
       document.getElementById('select-rig-bar').classList.toggle('visible', !isSelected);
 
-      // Carousel Title, Dots & 4-Stat Bar
       document.getElementById('car-rig-name').textContent = showRig.name;
       document.getElementById('car-dots').innerHTML = db.rigs.map((_, i) => `<span class="dot ${i === carouselIndex ? 'active' : ''}"></span>`).join('');
 
@@ -2138,7 +2209,6 @@
       healthEl.textContent = dueCount === 0 ? 'All Good' : `${dueCount} Due`;
       healthEl.style.color = dueCount === 0 ? 'var(--green)' : 'var(--amber)';
 
-      // Customizer Dock
       document.getElementById('cfg-env').value = showRig.config.env || 'mountains';
       document.getElementById('cfg-archetype').value = showRig.config.archetype;
       document.getElementById('row-tires').style.display = isBike ? 'none' : 'flex';
@@ -2153,7 +2223,6 @@
 
       document.getElementById('specs-display').textContent = showRig.specs || 'No specs saved yet.';
 
-      // Maintenance & Mods Pages
       const intList = document.getElementById('intervals-list');
       intList.innerHTML = activeRig.intervals.length === 0
         ? `<div class="empty">No recurring intervals tracked for ${esc(activeRig.name)}.</div>`
