@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Garage Log</title>
+
+  <!-- iOS Web App Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Garage Log" />
+  <meta name="theme-color" content="#141413" />
+
+  <!-- Inline SVG App Icon for iOS Home Screen -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231c1b18'/%3E%3Cpath d='M126 62a26 26 0 0 1-33.6 24.8L58 121.2a8 8 0 0 1-11.3-11.3l34.4-34.4A26 26 0 0 1 106 42l-13 13 10 10 13-13a26 26 0 0 1 10 10z' fill='%23e8a838'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #141413;
+      --surface: #1f1e1b;
+      --surface-elevated: #2a2824;
+      --border: #38352f;
+      --text: #f3efe6;
+      --muted: #9c9588;
+      --accent: #e8a838;
+      --accent-dark: #b87e1b;
+      --danger: #d9534f;
+      --safe-top: env(safe-area-inset-top, 20px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: calc(var(--safe-top) + 16px) 16px calc(var(--safe-bottom) + 24px);
+      max-width: 540px;
+      margin-left: auto;
+      margin-right: auto;
+      overscroll-behavior-y: none;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      background: var(--surface-elevated);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 16px; /* Prevents iOS auto-zoom on focus */
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      width: 100%;
+      margin-top: 12px;
+      background: var(--accent);
+      color: #141413;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.primary:active {
+      background: var(--accent-dark);
+      transform: scale(0.99);
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 20px 0 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .entry {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .entry-title {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .entry-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .entry-notes {
+      font-size: 0.85rem;
+      color: #d4cfc3;
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+
+    .delete-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .delete-btn:active {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+      font-size: 0.9rem;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🔧 Garage Log</h1>
+    <span class="badge" id="count-badge">0 Entries</span>
+  </header>
+
+  <div class="card">
+    <form id="log-form">
+      <div class="form-grid">
+        <div class="full-width">
+          <label for="task">Service / Part / Mod</label>
+          <input type="text" id="task" placeholder="e.g., Front Axle Knuckle Rebuild" required />
+        </div>
+
+        <div>
+          <label for="date">Date</label>
+          <input type="date" id="date" required />
+        </div>
+
+        <div>
+          <label for="mileage">Odometer / Hours</label>
+          <input type="number" id="mileage" placeholder="e.g., 184500" inputmode="numeric" />
+        </div>
+
+        <div class="full-width">
+          <label for="notes">Specs / Torque / Notes</label>
+          <input type="text" id="notes" placeholder="e.g., 80W-90 gear oil, trunnion bearing preload" />
+        </div>
+      </div>
+
+      <button type="submit" class="primary">+ Save Entry</button>
+    </form>
+  </div>
+
+  <div class="log-header">
+    <span>Service History</span>
+    <span id="storage-status">Saved Locally</span>
+  </div>
+
+  <div id="entries-list"></div>
+
+  <script>
+    const STORAGE_KEY = 'garage_log_v1';
+    const form = document.getElementById('log-form');
+    const entriesList = document.getElementById('entries-list');
+    const countBadge = document.getElementById('count-badge');
+    const dateInput = document.getElementById('date');
+
+    // Default date to today
+    dateInput.valueAsDate = new Date();
+
+    function getEntries() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveEntries(entries) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      render();
+    }
+
+    function deleteEntry(id) {
+      const updated = getEntries().filter(item => item.id !== id);
+      saveEntries(updated);
+    }
+
+    function render() {
+      const entries = getEntries();
+      countBadge.textContent = `${entries.length} ${entries.length === 1 ? 'Entry' : 'Entries'}`;
+
+      if (entries.length === 0) {
+        entriesList.innerHTML = `<div class="empty-state">No logs yet. Add your first maintenance item above to test local storage.</div>`;
+        return;
+      }
+
+      entriesList.innerHTML = entries.map(item => `
+        <div class="entry">
+          <div>
+            <div class="entry-title">${escapeHTML(item.task)}</div>
+            <div class="entry-meta">
+              <span>📅 ${escapeHTML(item.date)}</span>
+              ${item.mileage ? `<span>• 🛣️ ${Number(item.mileage).toLocaleString()} mi</span>` : ''}
+            </div>
+            ${item.notes ? `<div class="entry-notes">${escapeHTML(item.notes)}</div>` : ''}
+          </div>
+          <button class="delete-btn" onclick="deleteEntry(${item.id})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newEntry = {
+        id: Date.now(),
+        task: document.getElementById('task').value.trim(),
+        date: document.getElementById('date').value,
+        mileage: document.getElementById('mileage').value.trim(),
+        notes: document.getElementById('notes').value.trim()
+      };
+
+      const entries = getEntries();
+      entries.unshift(newEntry);
+      saveEntries(entries);
+
+      document.getElementById('task').value = '';
+      document.getElementById('mileage').value = '';
+      document.getElementById('notes').value = '';
+    });
+
+    render();
+  </script>
+</body>
+</html>
