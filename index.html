@@ -319,8 +319,8 @@
           <div style="display:flex; gap:6px;"><input type="text" id="md-vin" placeholder="17-char VIN (optional)" maxlength="17" /><button type="button" class="secondary" id="md-lookup-btn" style="white-space:nowrap;">Auto-Fill</button></div>
           <div id="md-lookup-status" style="font-size:0.72rem; color:var(--muted); margin-top:4px;"></div>
         </div>
-        <div class="full"><label>Vehicle Name</label><input type="text" id="md-name" placeholder="e.g., 1985 Toyota 4Runner" required /></div>
-        <div><label>Motor / Drivetrain</label><input type="text" id="md-motor" placeholder="e.g., 2.4L 22R-E • 4WD" required /></div>
+        <div class="full"><label>Vehicle Name</label><input type="text" id="md-name" placeholder="e.g., 1st Gen Toyota Tundra" required /></div>
+        <div><label>Motor / Drivetrain</label><input type="text" id="md-motor" placeholder="e.g., 4.7L 2UZ-FE V8 • 4WD" required /></div>
         <div><label>3D Model Style</label><select id="md-arch"></select></div>
         <div>
           <label>Trail Setting</label>
@@ -337,7 +337,7 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    const DB_KEY = 'virtual_garage_trail_v12';
+    const DB_KEY = 'virtual_garage_trail_v13';
     const PRESETS = {
       '4runner85': { grp:'Solid Axle Hero Rigs', name:'1985 Toyota 4Runner SR5 (2-Door)', motor:'2.4L 22R-E • 4WD', arch:'4runner85', env:'mountains', color:'#b9471c', tire:29, wheel:'chrome', unit:'Miles', specs:'Engine Oil: 4.9 qt 10W-30\nFront/Rear Diff: 80W-90 GL-5 (2.3 qt F / 2.5 qt R)\nTransfer Case: 75W-90 GL-4 (1.7 qt)\nLug Nuts: 76 ft-lbs • Knuckle Studs: 71 ft-lbs', intervals:[{id:'int_kn',name:'Front Axle Knuckle & Birfield Service',every:30000,last:0},{id:'int_oil',name:'Engine Oil & Filter (10W-30)',every:3000,last:0}] },
       'hdj81':     { grp:'Solid Axle Hero Rigs', name:'JDM 80 Series Land Cruiser HDJ81', motor:'4.2L 1HD-T Turbo Diesel • 4WD', arch:'hdj81', env:'snow', color:'#3e4a3d', tire:33, wheel:'chrome', unit:'Miles', specs:'Engine Oil: 9.8 qt 15W-40 Diesel\nFront/Rear Diff: 80W-90 GL-5 (2.8 qt F / 3.4 qt R)\nFuel Filter: Every 10k mi • BEB Check: Crucial on 1HD-T', intervals:[{id:'int_oil',name:'15W-40 Diesel Oil & Filter',every:5000,last:0},{id:'int_fuel',name:'Diesel Fuel Filter & Water Sep',every:10000,last:0}] },
@@ -374,7 +374,7 @@
     }
     populateSelects();
 
-    let db = JSON.parse(localStorage.getItem(DB_KEY)) || JSON.parse(localStorage.getItem('virtual_garage_trail_v11')) || { activeId:null, rigs:[] };
+    let db = JSON.parse(localStorage.getItem(DB_KEY)) || JSON.parse(localStorage.getItem('virtual_garage_trail_v12')) || { activeId:null, rigs:[] };
     db.rigs.forEach(r => { if (r.config.archetype === 'suv_classic') r.config.archetype = '4runner85'; if (!r.config.diff) r.config.diff = 'hardcore'; });
 
     let carouselIndex = 0, previewPlanned = false, speedIdx = 1, isNightMode = false, camIdx = 0;
@@ -745,7 +745,6 @@
       return cfg;
     }
 
-    // --- CLEAN, WELL-PROPORTIONED 3D MODELS ---
     function buildCenteredRig() {
       while (rigHolder.children.length) rigHolder.remove(rigHolder.children[0]);
       activeAnimRig = null; const rig = getShowroomRig(); if (!rig) return;
@@ -829,7 +828,6 @@
         return;
       }
 
-      // --- CLEAN 4x4 TRUCK, 2-DOOR 4RUNNER, HDJ81, TJ & TRANSIT SPECS ---
       const SPECS = {
         '4runner85':      { len:3.98, w:1.62, wZ:[1.30,-1.24], front:'leaf', rear:'leaf', cabLen:1.12, cabZ:0.24,  roofY:1.66, rhd:false, isDiesel:false, rollGain:1.0  },
         'hdj81':          { len:4.36, w:1.76, wZ:[1.42,-1.36], front:'coil', rear:'coil', cabLen:2.68, cabZ:-0.48, roofY:1.76, rhd:true,  isDiesel:true,  rollGain:1.05 },
@@ -847,7 +845,6 @@
       const tireScale=cfg.tire/29, baseR=0.42, newR=baseR*tireScale, liftMeters=cfg.lift*0.032, baseSprungY=(newR-baseR)+liftMeters;
       const sprung = new THREE.Group(); sprung.position.y = baseSprungY; root.add(sprung);
 
-      // Frame, Transfer Case, Skid & Exhaust
       sprung.add(
         makeBox(0.11,0.13,bodyLen-0.14,castIronMat,-0.44,0.54,0), makeBox(0.11,0.13,bodyLen-0.14,castIronMat,0.44,0.54,0),
         makeBox(0.95,0.09,0.12,castIronMat,0,0.54,0.45), makeBox(0.95,0.09,0.12,castIronMat,0,0.54,-0.55),
@@ -859,15 +856,13 @@
         const fDiff=new THREE.Mesh(new THREE.SphereGeometry(0.14,12,10),castIronMat); fDiff.position.set(0,0.48,wheelZ[0]); sprung.add(fDiff);
       }
 
-      // Main Side Panels with Wheel Arch Cutouts
       const lowerY=0.60, upperY=1.10, archR=0.50, beltMidY=(lowerY+upperY)/2, beltH=upperY-lowerY;
       sprung.add(makeBox(bodyW-0.28,0.26,bodyLen-0.12,bedlinerMat,0,0.76,0));
       const leftPanel=createCutoutSidePanel(bodyLen,lowerY,upperY,wheelZ[0],wheelZ[1],archR,0.14,paintMat); leftPanel.position.x=-(bodyW/2)+0.14;
       const rightPanel=createCutoutSidePanel(bodyLen,lowerY,upperY,wheelZ[0],wheelZ[1],archR,0.14,paintMat); rightPanel.position.x=(bodyW/2);
-      const frontFaceZ=bodyLen/2+0.01, rearFaceZ=-(bodyLen/2+0.01);
+      const frontFaceZ=bodyLen/2+0.01;
       sprung.add(leftPanel, rightPanel, makeBox(bodyW-0.04,beltH,0.12,paintMat,0,beltMidY,bodyLen/2-0.06), makeBox(bodyW-0.04,beltH,0.12,paintMat,0,beltMidY,-(bodyLen/2-0.06)));
 
-      // Clean Hood, Grille & Headlights per Model
       if (arch === 'tj') {
         sprung.add(makeBox(bodyW*0.64,0.22,1.18,paintMat,0,upperY+0.06,1.05,0.02), makeBox(bodyW*0.66,0.44,0.08,paintMat,0,upperY-0.08,frontFaceZ));
         for (let s=-3; s<=3; s++) sprung.add(makeBox(0.042,0.28,0.09,bedlinerMat,s*0.09,upperY-0.08,frontFaceZ+0.01));
@@ -894,7 +889,6 @@
           sprung.add(makeBox(0.11,0.15,0.09,amberMat,-(bodyW*0.46),upperY-0.14,frontFaceZ+0.005), makeBox(0.11,0.15,0.09,amberMat,(bodyW*0.46),upperY-0.14,frontFaceZ+0.005));
           sprung.add(makeBox(0.03,0.18,0.03,bedlinerMat,-(bodyW/2-0.08),upperY+0.14,bodyLen/2-0.32), makeBox(0.11,0.08,0.05,bedlinerMat,-(bodyW/2-0.06),upperY+0.24,bodyLen/2-0.32));
         } else {
-          // 1985 4Runner (2-Door) & Classic Pickup: Retro stripe + classic grille/lights
           sprung.add(makeBox(bodyW+0.03,0.05,bodyLen-0.25,new THREE.MeshStandardMaterial({color:0xf0a848}),0,0.98,-0.05));
           sprung.add(makeBox(bodyW-0.12,0.34,0.08,bedlinerMat,0,upperY-0.18,frontFaceZ), makeBox(0.58,0.08,0.09,wheelMat,0,upperY-0.16,frontFaceZ+0.01));
           sprung.add(makeBox(0.28,0.17,0.09,lightMat,-(bodyW*0.34),upperY-0.16,frontFaceZ+0.01), makeBox(0.28,0.17,0.09,lightMat,(bodyW*0.34),upperY-0.16,frontFaceZ+0.01));
@@ -904,7 +898,6 @@
         attachHeadlightSpot(sprung, (bodyW*0.34),upperY-0.14,frontFaceZ+0.05);
       }
 
-      // Cab, Steering Wheel (RHD on HDJ81), Roll Bar / 2-Door 4Runner Shell / Wagon / Van / Bed
       const cabLen=sp.cabLen, cabZ=sp.cabZ, roofY=sp.roofY, steerX=sp.rhd?0.34:-0.34;
       const cabMidY=(upperY+roofY)/2, cabSpanY=Math.max(0.45, roofY-upperY);
 
@@ -921,7 +914,6 @@
       } else if (arch === 'hdj81' || arch === 'transit16') {
         sprung.add(makeBox(bodyW-0.12,0.08,cabLen,paintMat,0,roofY,cabZ), makeBox(bodyW-0.10,cabSpanY,cabLen-0.10,paintMat,0,cabMidY,cabZ), makeBox(bodyW-0.08,cabSpanY*0.58,cabLen*0.76,glassMat,0,cabMidY+0.02,cabZ+0.10));
       } else if (arch === '4runner85') {
-        // 2-Door 1985 4Runner: Front 2-door cab + removable fiberglass rear shell over roll bar
         sprung.add(makeBox(bodyW-0.16,0.08,1.12,paintMat,0,roofY,0.24), makeBox(bodyW-0.14,cabSpanY*0.72,0.92,glassMat,0,cabMidY,0.26));
         sprung.add(makeBox(1.32,0.06,0.06,bedlinerMat,0,1.58,-0.42), makeBox(0.06,0.52,0.06,bedlinerMat,-0.63,1.32,-0.42), makeBox(0.06,0.52,0.06,bedlinerMat,0.63,1.32,-0.42));
         if (cfg.addons.shellTop) {
@@ -940,7 +932,6 @@
       if (cfg.addons.sliders) sprung.add(makeBox(0.12,0.07,bodyLen*0.38,bedlinerMat,-(bodyW/2+0.06),0.56,0), makeBox(0.12,0.07,bodyLen*0.38,bedlinerMat,(bodyW/2+0.06),0.56,0));
       sprung.add(makeBox(0.18,0.14,0.08,bedlinerMat,-(bodyW/2+0.08),roofY-0.36,cabZ+cabLen/2-0.1), makeBox(0.18,0.14,0.08,bedlinerMat,(bodyW/2+0.08),roofY-0.36,cabZ+cabLen/2-0.1));
 
-      // --- WHEELS & SUSPENSION ---
       function createDetailedTruckWheel(showLockingHub) {
         const wg=new THREE.Group(), tGeo=new THREE.CylinderGeometry(0.42,0.42,0.29,28); tGeo.rotateZ(Math.PI/2); const tire=new THREE.Mesh(tGeo,rubberMat); tire.castShadow=true; wg.add(tire);
         for (let i=0;i<12;i++){const a=(i/12)*Math.PI*2,lug=new THREE.Mesh(new THREE.BoxGeometry(0.31,0.06,0.08),rubberMat); lug.position.set(0,Math.cos(a)*0.40,Math.sin(a)*0.40); lug.rotation.x=-a; wg.add(lug);}
@@ -1001,7 +992,7 @@
     function resizeRenderer() { if (!container.clientWidth||!container.clientHeight) return; camera.aspect=container.clientWidth/container.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(container.clientWidth,container.clientHeight); }
     window.addEventListener('resize', resizeRenderer);
 
-    // --- ANIMATION LOOP ---
+    // --- ANIMATION LOOP (WHEELS ROLL WITH BODY & SUSPENSION) ---
     let lastTime = performance.now();
     function animate(now) {
       requestAnimationFrame(animate);
@@ -1053,7 +1044,9 @@
 
           function animateSolidAxle(ax, centerH, tiltZ, isFront) {
             ax.leftWheel.rotation.x+=spinDelta; ax.rightWheel.rotation.x+=spinDelta;
-            ax.axleGroup.position.y=r.tireRadius+centerH; ax.axleGroup.rotation.z=tiltZ; ax.axleGroup.updateMatrixWorld();
+            // Solid axle & wheels follow ground tilt plus subtle chassis roll coupling
+            const coupledTilt = tiltZ + r.smoothRoll * 0.25;
+            ax.axleGroup.position.y=r.tireRadius+centerH; ax.axleGroup.rotation.z=coupledTilt; ax.axleGroup.updateMatrixWorld();
             const zOff = isFront ? -0.08 : 0.08;
             [[-1,ax.shockL,ax.coilL,ax.linkL],[1,ax.shockR,ax.coilR,ax.linkR]].forEach(([s,sh,cl,lk])=>{
               tmpA.set(s*0.36,0.04,zOff); ax.axleGroup.localToWorld(tmpA); tmpB.set(s*0.42,0.58,ax.zPos+zOff*1.8); r.sprung.localToWorld(tmpB); alignBar(sh,tmpA,tmpB);
@@ -1068,7 +1061,10 @@
           if (r.hasIFS) {
             const updateSide = (ifsSide, hW) => {
               const s=ifsSide.side, hubY=r.tireRadius+hW, knX=s*(r.trackHalfW-0.14);
-              ifsSide.wheel.rotation.x+=spinDelta; ifsSide.hubGroup.position.set(s*r.trackHalfW,hubY,frontZ);
+              ifsSide.wheel.rotation.x+=spinDelta;
+              ifsSide.hubGroup.position.set(s*r.trackHalfW,hubY,frontZ);
+              // IFS wheel & knuckle roll with the body/control arms while keeping contact patch grounded
+              ifsSide.hubGroup.rotation.z = r.smoothRoll * 0.65;
               tmpA.set(s*0.36,0.44,frontZ+0.18); r.sprung.localToWorld(tmpA); tmpB.set(knX,hubY-0.09,frontZ); alignBar(ifsSide.lcaF,tmpA,tmpB);
               tmpC.set(s*0.36,0.44,frontZ-0.18); r.sprung.localToWorld(tmpC); alignBar(ifsSide.lcaR,tmpC,tmpB);
               tmpA.set(s*0.42,0.72,frontZ+0.14); r.sprung.localToWorld(tmpA); tmpD.set(knX,hubY+0.14,frontZ); alignBar(ifsSide.ucaF,tmpA,tmpD);
