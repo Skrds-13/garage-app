@@ -129,7 +129,7 @@
   <section id="onboarding-screen" class="onboarding-wrap" style="display:none;">
     <div class="hero-banner">
       <h1>Welcome to Your Garage</h1>
-      <p>Build a 3D model of your truck, van, 2-door SUV, or dirt bike with clean geometry, solid-axle/coil/IFS suspension, and hardcore trails.</p>
+      <p>Build a 3D model of your truck, van, 2-door SUV, or dirt bike with tailored silhouettes, solid-axle/coil/IFS suspension, and hardcore trails.</p>
     </div>
     <div class="card">
       <h2 class="card-title" style="margin-bottom:10px;">Add Your First Vehicle or Bike</h2>
@@ -337,7 +337,7 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    const DB_KEY = 'virtual_garage_trail_v13';
+    const DB_KEY = 'virtual_garage_trail_v14';
     const PRESETS = {
       '4runner85': { grp:'Solid Axle Hero Rigs', name:'1985 Toyota 4Runner SR5 (2-Door)', motor:'2.4L 22R-E • 4WD', arch:'4runner85', env:'mountains', color:'#b9471c', tire:29, wheel:'chrome', unit:'Miles', specs:'Engine Oil: 4.9 qt 10W-30\nFront/Rear Diff: 80W-90 GL-5 (2.3 qt F / 2.5 qt R)\nTransfer Case: 75W-90 GL-4 (1.7 qt)\nLug Nuts: 76 ft-lbs • Knuckle Studs: 71 ft-lbs', intervals:[{id:'int_kn',name:'Front Axle Knuckle & Birfield Service',every:30000,last:0},{id:'int_oil',name:'Engine Oil & Filter (10W-30)',every:3000,last:0}] },
       'hdj81':     { grp:'Solid Axle Hero Rigs', name:'JDM 80 Series Land Cruiser HDJ81', motor:'4.2L 1HD-T Turbo Diesel • 4WD', arch:'hdj81', env:'snow', color:'#3e4a3d', tire:33, wheel:'chrome', unit:'Miles', specs:'Engine Oil: 9.8 qt 15W-40 Diesel\nFront/Rear Diff: 80W-90 GL-5 (2.8 qt F / 3.4 qt R)\nFuel Filter: Every 10k mi • BEB Check: Crucial on 1HD-T', intervals:[{id:'int_oil',name:'15W-40 Diesel Oil & Filter',every:5000,last:0},{id:'int_fuel',name:'Diesel Fuel Filter & Water Sep',every:10000,last:0}] },
@@ -374,7 +374,7 @@
     }
     populateSelects();
 
-    let db = JSON.parse(localStorage.getItem(DB_KEY)) || JSON.parse(localStorage.getItem('virtual_garage_trail_v12')) || { activeId:null, rigs:[] };
+    let db = JSON.parse(localStorage.getItem(DB_KEY)) || JSON.parse(localStorage.getItem('virtual_garage_trail_v13')) || { activeId:null, rigs:[] };
     db.rigs.forEach(r => { if (r.config.archetype === 'suv_classic') r.config.archetype = '4runner85'; if (!r.config.diff) r.config.diff = 'hardcore'; });
 
     let carouselIndex = 0, previewPlanned = false, speedIdx = 1, isNightMode = false, camIdx = 0;
@@ -745,6 +745,161 @@
       return cfg;
     }
 
+    // --- DEDICATED SPECIFIC MODEL BUILDERS ---
+    function buildSpecificTruckBody(arch, sprung, bodyLen, bodyW, wheelZ, lowerY, upperY, paintMat, bedlinerMat, glassMat, wheelMat, lightMat, amberMat, attachHeadlightSpot) {
+      const frontFaceZ = bodyLen/2 + 0.01;
+      const rearFaceZ  = -(bodyLen/2 + 0.01);
+      const beltMidY   = (lowerY + upperY) / 2;
+      const beltH      = upperY - lowerY;
+
+      // Base lower body tub + wheel-arch cutout side panels + front/rear end bulkheads
+      sprung.add(makeBox(bodyW-0.28, 0.26, bodyLen-0.12, bedlinerMat, 0, 0.76, 0));
+      const leftPanel  = createCutoutSidePanel(bodyLen, lowerY, upperY, wheelZ[0], wheelZ[1], 0.50, 0.14, paintMat); leftPanel.position.x = -(bodyW/2) + 0.14;
+      const rightPanel = createCutoutSidePanel(bodyLen, lowerY, upperY, wheelZ[0], wheelZ[1], 0.50, 0.14, paintMat); rightPanel.position.x = (bodyW/2);
+      sprung.add(leftPanel, rightPanel, makeBox(bodyW-0.04, beltH, 0.12, paintMat, 0, beltMidY, bodyLen/2-0.06), makeBox(bodyW-0.04, beltH, 0.12, paintMat, 0, beltMidY, -(bodyLen/2-0.06)));
+
+      // 1) 1985 Toyota 4Runner SR5 (2-Door): Boxy nose, long 2-door cab, distinct removable rear shell over bed
+      if (arch === '4runner85' || arch === 'pickup_classic') {
+        const is4R = arch === '4runner85';
+        const roofY = 1.66, cabH = roofY - upperY, cabMid = (upperY + roofY) / 2;
+        sprung.add(
+          makeBox(bodyW-0.06, 0.11, 1.32, paintMat, 0, upperY+0.04, 1.32, 0.03),
+          makeBox(bodyW-0.12, 0.34, 0.08, bedlinerMat, 0, upperY-0.18, frontFaceZ),
+          makeBox(0.58, 0.08, 0.09, wheelMat, 0, upperY-0.16, frontFaceZ+0.01),
+          makeBox(0.28, 0.17, 0.09, lightMat, -(bodyW*0.34), upperY-0.16, frontFaceZ+0.01),
+          makeBox(0.28, 0.17, 0.09, lightMat,  (bodyW*0.34), upperY-0.16, frontFaceZ+0.01),
+          makeBox(0.11, 0.13, 0.09, amberMat, -(bodyW*0.45), upperY-0.16, frontFaceZ+0.01),
+          makeBox(0.11, 0.13, 0.09, amberMat,  (bodyW*0.45), upperY-0.16, frontFaceZ+0.01),
+          makeBox(bodyW-0.18, cabH, 0.08, paintMat, 0, cabMid, 0.82, -0.26),
+          makeBox(bodyW-0.30, cabH-0.10, 0.09, glassMat, 0, cabMid, 0.825, -0.26)
+        );
+        attachHeadlightSpot(sprung, -(bodyW*0.34), upperY-0.14, frontFaceZ+0.05);
+        attachHeadlightSpot(sprung,  (bodyW*0.34), upperY-0.14, frontFaceZ+0.05);
+
+        if (is4R) {
+          // True 2-door cab (z: 0.18 to 0.78) + separate rear shell (z: -1.88 to -0.32)
+          sprung.add(
+            makeBox(bodyW-0.16, 0.08, 0.64, paintMat, 0, roofY, 0.48),
+            makeBox(bodyW-0.14, cabH*0.72, 0.52, glassMat, 0, cabMid, 0.50),
+            makeBox(0.03, cabH*0.85, 0.05, paintMat, -(bodyW/2+0.005), cabMid, 0.18),
+            makeBox(0.03, cabH*0.85, 0.05, paintMat,  (bodyW/2+0.005), cabMid, 0.18)
+          );
+          if (rig.config.addons.shellTop) {
+            sprung.add(
+              makeBox(bodyW-0.10, 0.08, 1.56, bedlinerMat, 0, roofY+0.02, -1.10),
+              makeBox(bodyW-0.08, cabH, 1.52, bedlinerMat, 0, cabMid, -1.10),
+              makeBox(bodyW-0.06, cabH*0.58, 1.24, glassMat, 0, cabMid+0.02, -1.10),
+              makeBox(bodyW-0.14, cabH*0.64, 0.08, glassMat, 0, cabMid+0.02, rearFaceZ)
+            );
+          }
+        } else {
+          sprung.add(makeBox(bodyW-0.16, 0.08, 1.06, paintMat, 0, roofY, 0.24), makeBox(bodyW-0.14, cabH*0.74, 0.86, glassMat, 0, cabMid, 0.25), makeBox(bodyW-0.28, 0.12, 1.48, bedlinerMat, 0, 0.86, -1.18));
+        }
+        return { roofY, cabZ:0.48, cabLen:0.64, rhd:false };
+      }
+
+      // 2) JDM 80 Series Land Cruiser (HDJ81): Long 4-door wagon roof, RHD steering, fender mirror, wide flares
+      if (arch === 'hdj81') {
+        const roofY = 1.76, cabH = roofY - upperY, cabMid = (upperY + roofY) / 2;
+        sprung.add(
+          makeBox(bodyW-0.06, 0.12, 1.26, paintMat, 0, upperY+0.04, 1.54, 0.04),
+          makeBox(bodyW-0.14, 0.36, 0.08, bedlinerMat, 0, upperY-0.15, frontFaceZ),
+          makeBox(0.68, 0.08, 0.10, wheelMat, 0, upperY-0.15, frontFaceZ+0.01),
+          makeBox(0.28, 0.16, 0.09, lightMat, -(bodyW*0.34), upperY-0.14, frontFaceZ+0.005),
+          makeBox(0.28, 0.16, 0.09, lightMat,  (bodyW*0.34), upperY-0.14, frontFaceZ+0.005),
+          makeBox(0.11, 0.15, 0.09, amberMat, -(bodyW*0.46), upperY-0.14, frontFaceZ+0.005),
+          makeBox(0.11, 0.15, 0.09, amberMat,  (bodyW*0.46), upperY-0.14, frontFaceZ+0.005),
+          makeBox(0.03, 0.18, 0.03, bedlinerMat, -(bodyW/2-0.08), upperY+0.14, 1.82),
+          makeBox(0.11, 0.08, 0.05, bedlinerMat, -(bodyW/2-0.06), upperY+0.24, 1.82),
+          makeBox(bodyW-0.18, cabH, 0.08, paintMat, 0, cabMid, 0.92, -0.28),
+          makeBox(bodyW-0.30, cabH-0.10, 0.09, glassMat, 0, cabMid, 0.925, -0.28),
+          makeBox(bodyW-0.12, 0.08, 2.74, paintMat, 0, roofY, -0.48),
+          makeBox(bodyW-0.10, cabH, 2.68, paintMat, 0, cabMid, -0.48),
+          makeBox(bodyW-0.08, cabH*0.58, 2.28, glassMat, 0, cabMid+0.02, -0.44)
+        );
+        wheelZ.forEach(z => [-1,1].forEach(s => sprung.add(makeBox(0.15, 0.11, 0.96, paintMat, s*(bodyW/2+0.04), upperY-0.06, z))));
+        attachHeadlightSpot(sprung, -(bodyW*0.34), upperY-0.14, frontFaceZ+0.05);
+        attachHeadlightSpot(sprung,  (bodyW*0.34), upperY-0.14, frontFaceZ+0.05);
+        return { roofY, cabZ:-0.48, cabLen:2.74, rhd:true };
+      }
+
+      // 3) 2016 Ford Transit Mid-Roof Quigley 4x4: Short sloped nose + tall continuous mid-roof van body
+      if (arch === 'transit16') {
+        const roofY = 2.22, vanH = roofY - upperY, vanMid = (upperY + roofY) / 2;
+        sprung.add(
+          makeBox(bodyW-0.08, 0.14, 0.66, paintMat, 0, upperY+0.06, 2.06, 0.24),
+          makeBox(bodyW*0.54, 0.34, 0.09, bedlinerMat, 0, upperY-0.20, frontFaceZ),
+          makeBox(0.32, 0.24, 0.09, lightMat, -(bodyW*0.37), upperY-0.14, frontFaceZ+0.005, 0, 0, 0.15),
+          makeBox(0.32, 0.24, 0.09, lightMat,  (bodyW*0.37), upperY-0.14, frontFaceZ+0.005, 0, 0, -0.15),
+          makeBox(bodyW-0.18, vanH*0.86, 0.08, paintMat, 0, vanMid+0.05, 1.72, -0.26),
+          makeBox(bodyW-0.30, vanH*0.76, 0.09, glassMat, 0, vanMid+0.05, 1.725, -0.26),
+          makeBox(bodyW-0.10, 0.09, 3.96, paintMat, 0, roofY, -0.34),
+          makeBox(bodyW-0.08, vanH, 3.90, paintMat, 0, vanMid, -0.34),
+          makeBox(bodyW-0.06, vanH*0.42, 3.20, glassMat, 0, vanMid+0.12, -0.25),
+          makeBox(0.03, vanH*0.92, 0.03, bedlinerMat, bodyW/2+0.01, vanMid, -0.25)
+        );
+        attachHeadlightSpot(sprung, -(bodyW*0.37), upperY-0.14, frontFaceZ+0.05);
+        attachHeadlightSpot(sprung,  (bodyW*0.37), upperY-0.14, frontFaceZ+0.05);
+        return { roofY, cabZ:-0.34, cabLen:3.96, rhd:false };
+      }
+
+      // 4) Distinct Modern / Full-Size Pickups: 1st Gen Tundra, 2nd Gen Frontier, 3rd Gen Tacoma, 2013 F-150
+      const roofY = arch==='f150_13' ? 1.80 : 1.76;
+      const cabH  = roofY - upperY, cabMid = (upperY + roofY) / 2;
+      const hoodLen = 1.34;
+      sprung.add(makeBox(bodyW-0.06, 0.12, hoodLen, paintMat, 0, upperY+0.04, bodyLen/2 - hoodLen/2, 0.04));
+
+      if (arch === 'tacoma3') {
+        sprung.add(
+          makeBox(0.46, 0.07, 0.54, paintMat, 0, upperY+0.12, bodyLen/2-0.78, 0.04),
+          makeBox(bodyW*0.56, 0.44, 0.09, bedlinerMat, 0, upperY-0.16, frontFaceZ),
+          makeBox(0.32, 0.11, 0.09, lightMat, -(bodyW*0.37), upperY-0.08, frontFaceZ+0.005),
+          makeBox(0.32, 0.11, 0.09, lightMat,  (bodyW*0.37), upperY-0.08, frontFaceZ+0.005)
+        );
+        [-0.18,0,0.18].forEach(ax => sprung.add(makeBox(0.06, 0.03, 0.11, amberMat, ax, upperY+0.01, frontFaceZ+0.01)));
+        wheelZ.forEach(z => [-1,1].forEach(s => sprung.add(makeBox(0.12, 0.10, 0.92, bedlinerMat, s*(bodyW/2+0.03), upperY-0.06, z))));
+      } else if (arch === 'frontier2') {
+        sprung.add(
+          makeBox(bodyW-0.14, 0.40, 0.08, bedlinerMat, 0, upperY-0.16, frontFaceZ),
+          makeBox(0.08, 0.42, 0.10, wheelMat, -0.26, upperY-0.16, frontFaceZ+0.01, 0, 0, -0.22),
+          makeBox(0.08, 0.42, 0.10, wheelMat,  0.26, upperY-0.16, frontFaceZ+0.01, 0, 0,  0.22),
+          makeBox(0.28, 0.18, 0.09, lightMat, -(bodyW*0.36), upperY-0.12, frontFaceZ+0.005),
+          makeBox(0.28, 0.18, 0.09, lightMat,  (bodyW*0.36), upperY-0.12, frontFaceZ+0.005)
+        );
+        wheelZ.forEach(z => [-1,1].forEach(s => sprung.add(makeBox(0.14, 0.12, 0.92, bedlinerMat, s*(bodyW/2+0.03), upperY-0.06, z))));
+      } else if (arch === 'f150_13') {
+        sprung.add(
+          makeBox(bodyW*0.60, 0.44, 0.09, bedlinerMat, 0, upperY-0.16, frontFaceZ),
+          makeBox(bodyW*0.54, 0.05, 0.11, wheelMat, 0, upperY-0.06, frontFaceZ+0.01),
+          makeBox(bodyW*0.54, 0.05, 0.11, wheelMat, 0, upperY-0.24, frontFaceZ+0.01),
+          makeBox(0.30, 0.26, 0.09, lightMat, -(bodyW*0.38), upperY-0.14, frontFaceZ+0.005),
+          makeBox(0.30, 0.26, 0.09, lightMat,  (bodyW*0.38), upperY-0.14, frontFaceZ+0.005)
+        );
+      } else {
+        // 1st Gen Tundra & Generic Modern Pickup
+        sprung.add(
+          makeBox(bodyW-0.16, 0.36, 0.08, bedlinerMat, 0, upperY-0.16, frontFaceZ),
+          makeBox(bodyW*0.56, 0.04, 0.10, wheelMat, 0, upperY-0.12, frontFaceZ+0.01),
+          makeBox(bodyW*0.56, 0.04, 0.10, wheelMat, 0, upperY-0.22, frontFaceZ+0.01),
+          makeBox(0.32, 0.18, 0.09, lightMat, -(bodyW*0.36), upperY-0.14, frontFaceZ+0.005),
+          makeBox(0.32, 0.18, 0.09, lightMat,  (bodyW*0.36), upperY-0.14, frontFaceZ+0.005)
+        );
+      }
+      attachHeadlightSpot(sprung, -(bodyW*0.36), upperY-0.14, frontFaceZ+0.05);
+      attachHeadlightSpot(sprung,  (bodyW*0.36), upperY-0.14, frontFaceZ+0.05);
+
+      const cabLen = arch==='f150_13' ? 1.84 : 1.68, cabZ = 0.22;
+      sprung.add(
+        makeBox(bodyW-0.16, 0.08, cabLen, paintMat, 0, roofY, cabZ),
+        makeBox(bodyW-0.18, cabH, 0.08, paintMat, 0, cabMid, cabZ+cabLen/2+0.06, -0.28),
+        makeBox(bodyW-0.30, cabH-0.10, 0.09, glassMat, 0, cabMid, cabZ+cabLen/2+0.065, -0.28),
+        makeBox(bodyW-0.12, cabH, 0.14, paintMat, 0, cabMid, cabZ-cabLen/2),
+        makeBox(bodyW-0.14, cabH*0.74, cabLen-0.24, glassMat, 0, cabMid, cabZ+0.03),
+        makeBox(bodyW-0.28, 0.12, 1.46, bedlinerMat, 0, 0.86, -(bodyLen/2-0.80))
+      );
+      return { roofY, cabZ, cabLen, rhd:false };
+    }
+
     function buildCenteredRig() {
       while (rigHolder.children.length) rigHolder.remove(rigHolder.children[0]);
       activeAnimRig = null; const rig = getShowroomRig(); if (!rig) return;
@@ -828,100 +983,58 @@
         return;
       }
 
-      const SPECS = {
-        '4runner85':      { len:3.98, w:1.62, wZ:[1.30,-1.24], front:'leaf', rear:'leaf', cabLen:1.12, cabZ:0.24,  roofY:1.66, rhd:false, isDiesel:false, rollGain:1.0  },
-        'hdj81':          { len:4.36, w:1.76, wZ:[1.42,-1.36], front:'coil', rear:'coil', cabLen:2.68, cabZ:-0.48, roofY:1.76, rhd:true,  isDiesel:true,  rollGain:1.05 },
-        'tj':             { len:3.42, w:1.58, wZ:[1.14,-1.08], front:'coil', rear:'coil', cabLen:1.66, cabZ:-0.52, roofY:1.68, rhd:false, isDiesel:false, rollGain:1.15 },
-        'tundra1':        { len:4.55, w:1.86, wZ:[1.52,-1.44], front:'ifs',  rear:'leaf', cabLen:1.62, cabZ:0.24,  roofY:1.76, rhd:false, isDiesel:false, rollGain:1.25 },
-        'frontier2':      { len:4.36, w:1.76, wZ:[1.46,-1.38], front:'ifs',  rear:'leaf', cabLen:1.64, cabZ:0.20,  roofY:1.74, rhd:false, isDiesel:false, rollGain:1.25 },
-        'tacoma3':        { len:4.44, w:1.78, wZ:[1.48,-1.40], front:'ifs',  rear:'leaf', cabLen:1.72, cabZ:0.22,  roofY:1.76, rhd:false, isDiesel:false, rollGain:1.25 },
-        'transit16':      { len:4.82, w:1.90, wZ:[1.58,-1.52], front:'ifs',  rear:'leaf', cabLen:3.70, cabZ:-0.32, roofY:2.22, rhd:false, isDiesel:false, rollGain:1.55 },
-        'f150_13':        { len:4.72, w:1.90, wZ:[1.56,-1.48], front:'ifs',  rear:'leaf', cabLen:1.86, cabZ:0.22,  roofY:1.80, rhd:false, isDiesel:false, rollGain:1.30 },
-        'pickup_classic': { len:4.08, w:1.64, wZ:[1.34,-1.28], front:'leaf', rear:'leaf', cabLen:1.14, cabZ:0.22,  roofY:1.66, rhd:false, isDiesel:false, rollGain:1.05 },
-        'pickup_modern':  { len:4.45, w:1.78, wZ:[1.48,-1.40], front:'ifs',  rear:'leaf', cabLen:1.72, cabZ:0.22,  roofY:1.78, rhd:false, isDiesel:false, rollGain:1.25 }
+      // --- 4x4 RIGS WITH DEDICATED MODEL PROFILES ---
+      const META = {
+        '4runner85':      { len:3.98, w:1.62, wZ:[1.30,-1.24], front:'leaf', rear:'leaf', isDiesel:false, rollGain:1.0  },
+        'hdj81':          { len:4.36, w:1.76, wZ:[1.42,-1.36], front:'coil', rear:'coil', isDiesel:true,  rollGain:1.05 },
+        'tj':             { len:3.42, w:1.58, wZ:[1.14,-1.08], front:'coil', rear:'coil', isDiesel:false, rollGain:1.15 },
+        'tundra1':        { len:4.55, w:1.86, wZ:[1.52,-1.44], front:'ifs',  rear:'leaf', isDiesel:false, rollGain:1.25 },
+        'frontier2':      { len:4.36, w:1.76, wZ:[1.46,-1.38], front:'ifs',  rear:'leaf', isDiesel:false, rollGain:1.25 },
+        'tacoma3':        { len:4.44, w:1.78, wZ:[1.48,-1.40], front:'ifs',  rear:'leaf', isDiesel:false, rollGain:1.25 },
+        'transit16':      { len:4.82, w:1.90, wZ:[1.58,-1.52], front:'ifs',  rear:'leaf', isDiesel:false, rollGain:1.55 },
+        'f150_13':        { len:4.72, w:1.90, wZ:[1.56,-1.48], front:'ifs',  rear:'leaf', isDiesel:false, rollGain:1.30 },
+        'pickup_classic': { len:4.08, w:1.64, wZ:[1.34,-1.28], front:'leaf', rear:'leaf', isDiesel:false, rollGain:1.05 },
+        'pickup_modern':  { len:4.45, w:1.78, wZ:[1.48,-1.40], front:'ifs',  rear:'leaf', isDiesel:false, rollGain:1.25 }
       };
-      const sp = SPECS[arch] || SPECS['4runner85'];
-      const bodyLen=sp.len, bodyW=sp.w, wheelZ=sp.wZ, trackHalfW=bodyW/2+0.05;
+      const mt = META[arch] || META['4runner85'];
+      const bodyLen=mt.len, bodyW=mt.w, wheelZ=mt.wZ, trackHalfW=bodyW/2+0.05;
       const tireScale=cfg.tire/29, baseR=0.42, newR=baseR*tireScale, liftMeters=cfg.lift*0.032, baseSprungY=(newR-baseR)+liftMeters;
       const sprung = new THREE.Group(); sprung.position.y = baseSprungY; root.add(sprung);
 
+      // Frame & Drivetrain
       sprung.add(
         makeBox(0.11,0.13,bodyLen-0.14,castIronMat,-0.44,0.54,0), makeBox(0.11,0.13,bodyLen-0.14,castIronMat,0.44,0.54,0),
         makeBox(0.95,0.09,0.12,castIronMat,0,0.54,0.45), makeBox(0.95,0.09,0.12,castIronMat,0,0.54,-0.55),
         makeBox(0.34,0.24,0.46,steelMat,0.05,0.52,0.12), makeBox(0.56,0.04,0.62,bedlinerMat,0,0.39,0.18),
         makeBox(0.16,0.12,0.65,steelMat,-0.26,0.48,-0.45), makeBox(0.06,0.06,1.05,steelMat,-0.28,0.48,-1.15)
       );
-      if (sp.front === 'ifs') {
+      if (mt.front === 'ifs') {
         sprung.add(makeBox(0.92,0.11,0.26,castIronMat,0,0.48,wheelZ[0]), makeBox(0.76,0.04,0.58,steelMat,0,0.38,wheelZ[0]+0.12,-0.28));
         const fDiff=new THREE.Mesh(new THREE.SphereGeometry(0.14,12,10),castIronMat); fDiff.position.set(0,0.48,wheelZ[0]); sprung.add(fDiff);
       }
 
-      const lowerY=0.60, upperY=1.10, archR=0.50, beltMidY=(lowerY+upperY)/2, beltH=upperY-lowerY;
-      sprung.add(makeBox(bodyW-0.28,0.26,bodyLen-0.12,bedlinerMat,0,0.76,0));
-      const leftPanel=createCutoutSidePanel(bodyLen,lowerY,upperY,wheelZ[0],wheelZ[1],archR,0.14,paintMat); leftPanel.position.x=-(bodyW/2)+0.14;
-      const rightPanel=createCutoutSidePanel(bodyLen,lowerY,upperY,wheelZ[0],wheelZ[1],archR,0.14,paintMat); rightPanel.position.x=(bodyW/2);
-      const frontFaceZ=bodyLen/2+0.01;
-      sprung.add(leftPanel, rightPanel, makeBox(bodyW-0.04,beltH,0.12,paintMat,0,beltMidY,bodyLen/2-0.06), makeBox(bodyW-0.04,beltH,0.12,paintMat,0,beltMidY,-(bodyLen/2-0.06)));
-
+      const lowerY=0.60, upperY=1.10;
+      let cabInfo = { roofY:1.72, cabZ:0.20, cabLen:1.60, rhd:false };
       if (arch === 'tj') {
-        sprung.add(makeBox(bodyW*0.64,0.22,1.18,paintMat,0,upperY+0.06,1.05,0.02), makeBox(bodyW*0.66,0.44,0.08,paintMat,0,upperY-0.08,frontFaceZ));
-        for (let s=-3; s<=3; s++) sprung.add(makeBox(0.042,0.28,0.09,bedlinerMat,s*0.09,upperY-0.08,frontFaceZ+0.01));
-        [-0.44,0.44].forEach(hx=>{ const hl=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.08,16),lightMat); hl.rotation.x=Math.PI/2; hl.position.set(hx,upperY-0.04,frontFaceZ+0.01); sprung.add(hl); attachHeadlightSpot(sprung,hx,upperY-0.04,frontFaceZ+0.06); });
+        const roofY=1.68, cabH=roofY-upperY, cabMid=(upperY+roofY)/2, cabLen=1.66, cabZ=-0.52;
+        sprung.add(makeBox(bodyW-0.28,0.26,bodyLen-0.12,bedlinerMat,0,0.76,0), makeBox(bodyW-0.04,upperY-lowerY,0.12,paintMat,0,(lowerY+upperY)/2,-(bodyLen/2-0.06)));
+        sprung.add(makeBox(bodyW*0.64,0.22,1.18,paintMat,0,upperY+0.06,1.05,0.02), makeBox(bodyW*0.66,0.44,0.08,paintMat,0,upperY-0.08,bodyLen/2+0.01));
+        for (let s=-3; s<=3; s++) sprung.add(makeBox(0.042,0.28,0.09,bedlinerMat,s*0.09,upperY-0.08,bodyLen/2+0.02));
+        [-0.44,0.44].forEach(hx=>{ const hl=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.08,16),lightMat); hl.rotation.x=Math.PI/2; hl.position.set(hx,upperY-0.04,bodyLen/2+0.02); sprung.add(hl); attachHeadlightSpot(sprung,hx,upperY-0.04,bodyLen/2+0.06); });
+        wheelZ.forEach(z=>[-1,1].forEach(s=>sprung.add(makeBox(0.22,0.05,0.88,bedlinerMat,s*(bodyW/2+0.05),upperY-0.04,z))));
+        [-0.58,0.58].forEach(rx=>sprung.add(makeBox(0.06,cabH,0.06,bedlinerMat,rx,cabMid,cabZ-0.15), makeBox(0.06,0.06,cabLen-0.2,bedlinerMat,rx,roofY-0.02,cabZ)));
+        sprung.add(makeBox(1.22,0.06,0.06,bedlinerMat,0,roofY-0.02,cabZ-0.15), makeBox(bodyW-0.18,cabH,0.08,paintMat,0,cabMid,cabZ+cabLen/2+0.06,-0.28), makeBox(bodyW-0.30,cabH-0.10,0.09,glassMat,0,cabMid,cabZ+cabLen/2+0.065,-0.28));
+        if (cfg.addons.shellTop) sprung.add(makeBox(bodyW-0.14,0.08,cabLen,bedlinerMat,0,roofY+0.02,cabZ), makeBox(bodyW-0.12,cabH-0.04,cabLen-0.08,bedlinerMat,0,cabMid,cabZ), makeBox(bodyW-0.10,cabH*0.60,cabLen-0.42,glassMat,0,cabMid+0.02,cabZ-0.08));
+        cabInfo = { roofY, cabZ, cabLen, rhd:false };
       } else {
-        const hoodLen = arch==='transit16' ? 0.68 : arch==='hdj81' ? 1.25 : 1.32;
-        sprung.add(makeBox(bodyW-0.06, 0.12, hoodLen, paintMat, 0, upperY+0.04, bodyLen/2-hoodLen/2, arch==='transit16'?0.22:0.04));
-        if (arch === 'tacoma3') {
-          sprung.add(makeBox(0.46,0.07,0.52,paintMat,0,upperY+0.12,bodyLen/2-0.78,0.04), makeBox(bodyW*0.56,0.44,0.09,bedlinerMat,0,upperY-0.16,frontFaceZ));
-          [-0.18,0,0.18].forEach(ax=>sprung.add(makeBox(0.06,0.03,0.11,amberMat,ax,upperY+0.01,frontFaceZ+0.01)));
-          sprung.add(makeBox(0.32,0.11,0.09,lightMat,-(bodyW*0.37),upperY-0.08,frontFaceZ+0.005), makeBox(0.32,0.11,0.09,lightMat,(bodyW*0.37),upperY-0.08,frontFaceZ+0.005));
-        } else if (arch === 'frontier2') {
-          sprung.add(makeBox(bodyW-0.14,0.40,0.08,bedlinerMat,0,upperY-0.16,frontFaceZ), makeBox(0.08,0.42,0.10,wheelMat,-0.26,upperY-0.16,frontFaceZ+0.01,0,0,-0.22), makeBox(0.08,0.42,0.10,wheelMat,0.26,upperY-0.16,frontFaceZ+0.01,0,0,0.22));
-          sprung.add(makeBox(0.28,0.18,0.09,lightMat,-(bodyW*0.36),upperY-0.12,frontFaceZ+0.005), makeBox(0.28,0.18,0.09,lightMat,(bodyW*0.36),upperY-0.12,frontFaceZ+0.005));
-        } else if (arch === 'tundra1' || arch === 'f150_13') {
-          sprung.add(makeBox(bodyW-0.16,0.38,0.08,bedlinerMat,0,upperY-0.16,frontFaceZ), makeBox(bodyW*0.56,0.05,0.10,wheelMat,0,upperY-0.16,frontFaceZ+0.01));
-          sprung.add(makeBox(0.30,0.20,0.09,lightMat,-(bodyW*0.36),upperY-0.14,frontFaceZ+0.005), makeBox(0.30,0.20,0.09,lightMat,(bodyW*0.36),upperY-0.14,frontFaceZ+0.005));
-        } else if (arch === 'transit16') {
-          sprung.add(makeBox(bodyW*0.54,0.34,0.09,bedlinerMat,0,upperY-0.20,frontFaceZ), makeBox(0.32,0.24,0.09,lightMat,-(bodyW*0.37),upperY-0.14,frontFaceZ+0.005,0,0,0.15), makeBox(0.32,0.24,0.09,lightMat,(bodyW*0.37),upperY-0.14,frontFaceZ+0.005,0,0,-0.15));
-          sprung.add(makeBox(0.03,0.95,0.03,bedlinerMat,bodyW/2+0.01,1.35,-0.25));
-        } else if (arch === 'hdj81') {
-          sprung.add(makeBox(bodyW-0.14,0.36,0.08,bedlinerMat,0,upperY-0.15,frontFaceZ), makeBox(0.68,0.08,0.10,wheelMat,0,upperY-0.15,frontFaceZ+0.01));
-          sprung.add(makeBox(0.28,0.16,0.09,lightMat,-(bodyW*0.34),upperY-0.14,frontFaceZ+0.005), makeBox(0.28,0.16,0.09,lightMat,(bodyW*0.34),upperY-0.14,frontFaceZ+0.005));
-          sprung.add(makeBox(0.11,0.15,0.09,amberMat,-(bodyW*0.46),upperY-0.14,frontFaceZ+0.005), makeBox(0.11,0.15,0.09,amberMat,(bodyW*0.46),upperY-0.14,frontFaceZ+0.005));
-          sprung.add(makeBox(0.03,0.18,0.03,bedlinerMat,-(bodyW/2-0.08),upperY+0.14,bodyLen/2-0.32), makeBox(0.11,0.08,0.05,bedlinerMat,-(bodyW/2-0.06),upperY+0.24,bodyLen/2-0.32));
-        } else {
-          sprung.add(makeBox(bodyW+0.03,0.05,bodyLen-0.25,new THREE.MeshStandardMaterial({color:0xf0a848}),0,0.98,-0.05));
-          sprung.add(makeBox(bodyW-0.12,0.34,0.08,bedlinerMat,0,upperY-0.18,frontFaceZ), makeBox(0.58,0.08,0.09,wheelMat,0,upperY-0.16,frontFaceZ+0.01));
-          sprung.add(makeBox(0.28,0.17,0.09,lightMat,-(bodyW*0.34),upperY-0.16,frontFaceZ+0.01), makeBox(0.28,0.17,0.09,lightMat,(bodyW*0.34),upperY-0.16,frontFaceZ+0.01));
-          sprung.add(makeBox(0.11,0.13,0.09,amberMat,-(bodyW*0.45),upperY-0.16,frontFaceZ+0.01), makeBox(0.11,0.13,0.09,amberMat,(bodyW*0.45),upperY-0.16,frontFaceZ+0.01));
-        }
-        attachHeadlightSpot(sprung,-(bodyW*0.34),upperY-0.14,frontFaceZ+0.05);
-        attachHeadlightSpot(sprung, (bodyW*0.34),upperY-0.14,frontFaceZ+0.05);
+        cabInfo = buildSpecificTruckBody(arch, sprung, bodyLen, bodyW, wheelZ, lowerY, upperY, paintMat, bedlinerMat, glassMat, wheelMat, lightMat, amberMat, attachHeadlightSpot);
       }
 
-      const cabLen=sp.cabLen, cabZ=sp.cabZ, roofY=sp.roofY, steerX=sp.rhd?0.34:-0.34;
-      const cabMidY=(upperY+roofY)/2, cabSpanY=Math.max(0.45, roofY-upperY);
-
-      sprung.add(makeBox(bodyW-0.36,0.20,0.34,bedlinerMat,0,upperY+0.05,cabZ+cabLen/2-0.14), makeBox(0.38,0.46,0.14,bedlinerMat,-0.34,upperY+0.16,cabZ-0.18,-0.14), makeBox(0.38,0.46,0.14,bedlinerMat,0.34,upperY+0.16,cabZ-0.18,-0.14));
+      // Interior Steering Wheel + Bolt-On Armor/Gear
+      const { roofY, cabZ, cabLen, rhd } = cabInfo;
+      const steerX = rhd ? 0.34 : -0.34;
+      sprung.add(makeBox(bodyW-0.36,0.20,0.34,bedlinerMat,0,upperY+0.05,cabZ+cabLen/2-0.14));
       const stWheel=new THREE.Mesh(new THREE.TorusGeometry(0.13,0.02,8,16),bedlinerMat); stWheel.position.set(steerX,upperY+0.18,cabZ+cabLen/2-0.34); stWheel.rotation.x=0.4; sprung.add(stWheel);
-
-      const wsH = arch==='transit16' ? 0.88 : 0.60;
-      sprung.add(makeBox(bodyW-0.18,wsH,0.08,paintMat,0,cabMidY,cabZ+cabLen/2+0.06,-0.28), makeBox(bodyW-0.30,wsH-0.10,0.09,glassMat,0,cabMidY,cabZ+cabLen/2+0.065,-0.28));
-
-      if (arch === 'tj') {
-        [-0.58,0.58].forEach(rx=>sprung.add(makeBox(0.06,cabSpanY,0.06,bedlinerMat,rx,cabMidY,cabZ-0.15), makeBox(0.06,0.06,cabLen-0.2,bedlinerMat,rx,roofY-0.02,cabZ)));
-        sprung.add(makeBox(1.22,0.06,0.06,bedlinerMat,0,roofY-0.02,cabZ-0.15));
-        if (cfg.addons.shellTop) sprung.add(makeBox(bodyW-0.14,0.08,cabLen,bedlinerMat,0,roofY+0.02,cabZ), makeBox(bodyW-0.12,cabSpanY-0.04,cabLen-0.08,bedlinerMat,0,cabMidY,cabZ), makeBox(bodyW-0.10,cabSpanY*0.60,cabLen-0.42,glassMat,0,cabMidY+0.02,cabZ-0.08));
-      } else if (arch === 'hdj81' || arch === 'transit16') {
-        sprung.add(makeBox(bodyW-0.12,0.08,cabLen,paintMat,0,roofY,cabZ), makeBox(bodyW-0.10,cabSpanY,cabLen-0.10,paintMat,0,cabMidY,cabZ), makeBox(bodyW-0.08,cabSpanY*0.58,cabLen*0.76,glassMat,0,cabMidY+0.02,cabZ+0.10));
-      } else if (arch === '4runner85') {
-        sprung.add(makeBox(bodyW-0.16,0.08,1.12,paintMat,0,roofY,0.24), makeBox(bodyW-0.14,cabSpanY*0.72,0.92,glassMat,0,cabMidY,0.26));
-        sprung.add(makeBox(1.32,0.06,0.06,bedlinerMat,0,1.58,-0.42), makeBox(0.06,0.52,0.06,bedlinerMat,-0.63,1.32,-0.42), makeBox(0.06,0.52,0.06,bedlinerMat,0.63,1.32,-0.42));
-        if (cfg.addons.shellTop) {
-          sprung.add(makeBox(bodyW-0.12,0.08,1.62,bedlinerMat,0,roofY+0.02,-1.12), makeBox(bodyW-0.10,cabSpanY,1.58,bedlinerMat,0,cabMidY,-1.12), makeBox(bodyW-0.08,cabSpanY*0.58,1.22,glassMat,0,cabMidY+0.02,-1.12));
-        }
-      } else {
-        sprung.add(makeBox(bodyW-0.16,0.08,cabLen,paintMat,0,roofY,cabZ), makeBox(bodyW-0.12,cabSpanY,0.15,paintMat,0,cabMidY,cabZ-cabLen/2), makeBox(bodyW-0.14,cabSpanY*0.74,cabLen-0.24,glassMat,0,cabMidY,cabZ+0.03), makeBox(bodyW-0.28,0.12,1.44,bedlinerMat,0,0.86,-(bodyLen/2-0.80)));
-      }
 
       if (cfg.addons.winchBumper) sprung.add(makeBox(bodyW+0.14,0.22,0.26,bedlinerMat,0,0.68,bodyLen/2+0.12), makeBox(0.46,0.18,0.22,wheelMat,0,0.82,bodyLen/2+0.14), makeBox(0.75,0.24,0.06,bedlinerMat,0,0.96,bodyLen/2+0.22));
       else sprung.add(makeBox(bodyW+0.10,0.14,0.16,(arch==='tj'||arch==='transit16')?bedlinerMat:wheelMat,0,0.64,bodyLen/2+0.08));
@@ -958,7 +1071,7 @@
       }
 
       let frontAxle=null, ifsFront=null;
-      if (sp.front === 'ifs') {
+      if (mt.front === 'ifs') {
         const zF=wheelZ[0];
         const buildIFSSide = (side) => {
           const hubGroup=new THREE.Group(); hubGroup.position.set(side*trackHalfW,newR,zF);
@@ -969,9 +1082,9 @@
           return { side, hubGroup, wheel, lcaF, lcaR, ucaF, ucaR, cv, coilover };
         };
         ifsFront = { zPos:zF, left:buildIFSSide(-1), right:buildIFSSide(1) };
-      } else { frontAxle = buildSolidAxle(wheelZ[0], 0.16, true, sp.front); }
+      } else { frontAxle = buildSolidAxle(wheelZ[0], 0.16, true, mt.front); }
 
-      const rearAxle = buildSolidAxle(wheelZ[1], 0, false, sp.rear);
+      const rearAxle = buildSolidAxle(wheelZ[1], 0, false, mt.rear);
       const frontShaft=createLinkBar(0.035,steelMat), rearShaft=createLinkBar(0.035,steelMat); root.add(frontShaft,rearShaft);
 
       if (arch==='4runner85' || arch==='tj' || arch==='hdj81') {
@@ -979,7 +1092,7 @@
         spare.position.set(arch==='tj'?0:0.24, 0.98, -(bodyLen/2+0.16)); sprung.add(spare);
       }
 
-      activeAnimRig = { isBike:false, isTwoStroke:false, isDiesel:sp.isDiesel, hasIFS:(sp.front==='ifs'), rollGain:sp.rollGain, sprung, baseSprungY, tireRadius:newR, trackHalfW, frontAxle, ifsFront, rearAxle, frontShaft, rearShaft, smoothY:baseSprungY, smoothPitch:0, smoothRoll:0, rollVel:0, headlights };
+      activeAnimRig = { isBike:false, isTwoStroke:false, isDiesel:mt.isDiesel, hasIFS:(mt.front==='ifs'), rollGain:mt.rollGain, sprung, baseSprungY, tireRadius:newR, trackHalfW, frontAxle, ifsFront, rearAxle, frontShaft, rearShaft, smoothY:baseSprungY, smoothPitch:0, smoothRoll:0, rollVel:0, headlights };
     }
 
     function applyCameraPreset(m) {
@@ -992,7 +1105,7 @@
     function resizeRenderer() { if (!container.clientWidth||!container.clientHeight) return; camera.aspect=container.clientWidth/container.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(container.clientWidth,container.clientHeight); }
     window.addEventListener('resize', resizeRenderer);
 
-    // --- ANIMATION LOOP (WHEELS ROLL WITH BODY & SUSPENSION) ---
+    // --- ANIMATION LOOP ---
     let lastTime = performance.now();
     function animate(now) {
       requestAnimationFrame(animate);
@@ -1044,7 +1157,6 @@
 
           function animateSolidAxle(ax, centerH, tiltZ, isFront) {
             ax.leftWheel.rotation.x+=spinDelta; ax.rightWheel.rotation.x+=spinDelta;
-            // Solid axle & wheels follow ground tilt plus subtle chassis roll coupling
             const coupledTilt = tiltZ + r.smoothRoll * 0.25;
             ax.axleGroup.position.y=r.tireRadius+centerH; ax.axleGroup.rotation.z=coupledTilt; ax.axleGroup.updateMatrixWorld();
             const zOff = isFront ? -0.08 : 0.08;
@@ -1063,7 +1175,6 @@
               const s=ifsSide.side, hubY=r.tireRadius+hW, knX=s*(r.trackHalfW-0.14);
               ifsSide.wheel.rotation.x+=spinDelta;
               ifsSide.hubGroup.position.set(s*r.trackHalfW,hubY,frontZ);
-              // IFS wheel & knuckle roll with the body/control arms while keeping contact patch grounded
               ifsSide.hubGroup.rotation.z = r.smoothRoll * 0.65;
               tmpA.set(s*0.36,0.44,frontZ+0.18); r.sprung.localToWorld(tmpA); tmpB.set(knX,hubY-0.09,frontZ); alignBar(ifsSide.lcaF,tmpA,tmpB);
               tmpC.set(s*0.36,0.44,frontZ-0.18); r.sprung.localToWorld(tmpC); alignBar(ifsSide.lcaR,tmpC,tmpB);
